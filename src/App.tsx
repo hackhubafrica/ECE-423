@@ -49,10 +49,28 @@ import {
   PowerProgressState,
   PowerQuizAttempt,
 } from './types/ece471';
+import { MpuStudySprintView } from './components/mpu/MpuStudySprintView';
+import { MpuTheoryView } from './components/mpu/MpuTheoryView';
+import { MpuLabsView } from './components/mpu/MpuLabsView';
+import { MpuBenchView } from './components/mpu/MpuBenchView';
+import { MpuSolverView } from './components/mpu/MpuSolverView';
+import { MpuQuizView } from './components/mpu/MpuQuizView';
+import { MPU_SYLLABUS_TOPICS } from './data/mpuSyllabusData';
+import { MPU_ESSAY_PROMPTS } from './data/mpuTheoryData';
+import { MPU_WORKED_EXAMPLES } from './data/mpuPracticeData';
+import {
+  MpuCourseCode,
+  MpuFailedAttempt,
+  MpuLabType,
+  MpuProgressState,
+  MpuQuizAttempt,
+} from './types/microprocessor';
 
 const STORAGE_KEY_423 = 'ece423_study_progress_v1';
 const STORAGE_KEY_433 = 'ece433_control_progress_v1';
 const STORAGE_KEY_471 = 'ece471_power_progress_v1';
+const STORAGE_KEY_382 = 'ece382_mpu_progress_v1';
+const STORAGE_KEY_481 = 'ece481_ifc_progress_v1';
 const COURSE_STORAGE_KEY = 'ece_active_course_v1';
 
 const DEFAULT_PROGRESS_423: StudyProgressState = {
@@ -82,13 +100,44 @@ const DEFAULT_PROGRESS_471: PowerProgressState = {
   resolvedWeakQuizIds: [],
 };
 
+const DEFAULT_PROGRESS_MPU: MpuProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
 function loadInitialCourse(): CourseId {
   try {
     const raw = window.localStorage.getItem(COURSE_STORAGE_KEY);
-    if (raw === 'ece433' || raw === 'ece471') return raw;
+    if (raw === 'ece433' || raw === 'ece471' || raw === 'ece382' || raw === 'ece481') return raw;
     return 'ece423';
   } catch {
     return 'ece423';
+  }
+}
+
+function loadInitialProgressMpu(storageKey: string): MpuProgressState {
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return DEFAULT_PROGRESS_MPU;
+    const parsed = JSON.parse(raw) as Partial<MpuProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_MPU;
   }
 }
 
@@ -195,6 +244,21 @@ export default function App() {
   const [pwrAutoStartQuiz, setPwrAutoStartQuiz] = useState<'cat_sprint' | null>(null);
   const [powerProgress, setPowerProgress] = useState<PowerProgressState>(loadInitialProgress471);
 
+  // ECE 382 & ECE 481 Microprocessor state
+  const [activeMpuLab382, setActiveMpuLab382] = useState<MpuLabType>(MpuLabType.CPU_BUS_FLOW);
+  const [activeMpuLab481, setActiveMpuLab481] = useState<MpuLabType>(MpuLabType.PIO_DECODER);
+  const [mpuRequestedCalcId, setMpuRequestedCalcId] = useState<string | undefined>(undefined);
+  const [mpuTheorySubTab, setMpuTheorySubTab] = useState<
+    'principles' | 'isa' | 'timeline' | 'essays'
+  >('principles');
+  const [mpuAutoStartQuiz, setMpuAutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [mpuProgress382, setMpuProgress382] = useState<MpuProgressState>(() =>
+    loadInitialProgressMpu(STORAGE_KEY_382)
+  );
+  const [mpuProgress481, setMpuProgress481] = useState<MpuProgressState>(() =>
+    loadInitialProgressMpu(STORAGE_KEY_481)
+  );
+
   // Reinforcement confetti + toast
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurstEvent | null>(null);
   const [reinforcementMsg, setReinforcementMsg] = useState<string | null>(null);
@@ -253,6 +317,22 @@ export default function App() {
       // Ignore storage quota issues cleanly
     }
   }, [powerProgress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_382, JSON.stringify(mpuProgress382));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [mpuProgress382]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_481, JSON.stringify(mpuProgress481));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [mpuProgress481]);
 
   // =========================================================================
   // ECE 423 Handlers
@@ -757,8 +837,179 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // =========================================================================
+  // ECE 382 & ECE 481 Handlers
+  // =========================================================================
+  const getMpuUpdater = (c: MpuCourseCode) =>
+    c === 'ece382' ? setMpuProgress382 : setMpuProgress481;
+  const getMpuProgress = (c: MpuCourseCode) =>
+    c === 'ece382' ? mpuProgress382 : mpuProgress481;
+
+  const handleToggleMpuTopic = (c: MpuCourseCode, topicId: string) => {
+    const cur = getMpuProgress(c);
+    const total = MPU_SYLLABUS_TOPICS.filter((t) => t.course === c).length;
+    const exists = cur.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = cur.completedTopics.length + 1;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const label = c === 'ece382' ? 'ECE 382' : 'ECE 481';
+      triggerReinforcement(
+        variant,
+        nextCount === total
+          ? `All ${total} ${label} topics mastered!`
+          : `${label} topic mastered · ${nextCount} / ${total} complete`
+      );
+    }
+    getMpuUpdater(c)((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleMpuExample = (c: MpuCourseCode, exId: string) => {
+    const cur = getMpuProgress(c);
+    const total = MPU_WORKED_EXAMPLES.filter((e) => e.course === c).length;
+    const exists = cur.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = cur.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `${c.toUpperCase()} worked problem mastered · ${nextCount} / ${total}`
+      );
+    }
+    getMpuUpdater(c)((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleMpuEssay = (c: MpuCourseCode, essayId: string) => {
+    const cur = getMpuProgress(c);
+    const total = MPU_ESSAY_PROMPTS.filter((e) => e.course === c).length;
+    const exists = cur.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = cur.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `${c.toUpperCase()} essay mastered · ${nextCount} / ${total}`
+      );
+    }
+    getMpuUpdater(c)((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordMpuFailure = (
+    c: MpuCourseCode,
+    failure: Omit<MpuFailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    getMpuUpdater(c)((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveMpuAttempt = (c: MpuCourseCode, id: string) => {
+    getMpuUpdater(c)((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveMpuQuizTopic = (c: MpuCourseCode, questionIds: string[]) => {
+    getMpuUpdater(c)((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveMpuQuizAttempt = (c: MpuCourseCode, attempt: MpuQuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const prefix = c === 'ece382' ? 'ECE 382' : 'ECE 481';
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? `${prefix} Sprint complete`
+        : attempt.mode === 'full_exam'
+        ? `${prefix} Assessment complete`
+        : `${prefix} Drill complete`;
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    getMpuUpdater(c)((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenMpuLab = (c: MpuCourseCode, lab: MpuLabType) => {
+    if (c === 'ece382') setActiveMpuLab382(lab);
+    else setActiveMpuLab481(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMpuCalculator = (calcId?: string) => {
+    setMpuRequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMpuTheory = (
+    subTab: 'principles' | 'isa' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setMpuTheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleStartCatQuiz = () => {
-    if (activeCourse === 'ece471') {
+    if (activeCourse === 'ece382' || activeCourse === 'ece481') {
+      setMpuAutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'ece471') {
       setPwrAutoStartQuiz('cat_sprint');
     } else if (activeCourse === 'ece433') {
       setCtrlAutoStartQuiz('cat_sprint');
@@ -832,10 +1083,40 @@ export default function App() {
             >
               ECE 471 · Electric Power Systems II (3 Units)
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'ece382'}
+              onClick={() => handleSwitchCourse('ece382')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeCourse === 'ece382'
+                  ? 'bg-indigo-700 text-white'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              ECE 382 · Microprocessor Systems (3 Units)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'ece481'}
+              onClick={() => handleSwitchCourse('ece481')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeCourse === 'ece481'
+                  ? 'bg-amber-700 text-white'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              ECE 481 · Microprocessor Interfacing (3 Units)
+            </button>
           </div>
 
           <div className="text-xs font-mono text-slate-500 tabular-nums">
-            {activeCourse === 'ece471'
+            {activeCourse === 'ece382'
+              ? `Mastered ${mpuProgress382.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece382').length} topics · ${mpuProgress382.quizAttempts.length} quizzes`
+              : activeCourse === 'ece481'
+              ? `Mastered ${mpuProgress481.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece481').length} topics · ${mpuProgress481.quizAttempts.length} quizzes`
+              : activeCourse === 'ece471'
               ? `Mastered ${powerProgress.completedTopics.length}/${POWER_SYLLABUS_TOPICS.length} topics · ${powerProgress.quizAttempts.length} quizzes`
               : activeCourse === 'ece433'
               ? `Mastered ${controlProgress.completedTopics.length}/${CONTROL_SYLLABUS_TOPICS.length} topics · ${controlProgress.quizAttempts.length} quizzes`
@@ -962,7 +1243,7 @@ export default function App() {
               />
             )}
           </>
-        ) : (
+        ) : activeCourse === 'ece471' ? (
           <>
             {activeTab === WorkspaceTab.SPRINT && (
               <PowerStudySprintView
@@ -1018,13 +1299,86 @@ export default function App() {
               />
             )}
           </>
+        ) : (
+          <>
+            {(() => {
+              const mpuCourse = activeCourse as MpuCourseCode;
+              const mpuProg = mpuCourse === 'ece382' ? mpuProgress382 : mpuProgress481;
+              const activeMpuLab = mpuCourse === 'ece382' ? activeMpuLab382 : activeMpuLab481;
+              const setMpuLab = mpuCourse === 'ece382' ? setActiveMpuLab382 : setActiveMpuLab481;
+              return (
+                <>
+                  {activeTab === WorkspaceTab.SPRINT && (
+                    <MpuStudySprintView
+                      course={mpuCourse}
+                      progress={mpuProg}
+                      onToggleTopic={(id) => handleToggleMpuTopic(mpuCourse, id)}
+                      onOpenLab={(lab) => handleOpenMpuLab(mpuCourse, lab)}
+                      onOpenCalculator={handleOpenMpuCalculator}
+                      onOpenTheory={handleOpenMpuTheory}
+                      onStartCatQuiz={handleStartCatQuiz}
+                      onResolveQuizTopic={(ids) => handleResolveMpuQuizTopic(mpuCourse, ids)}
+                      onResolveSolverAttempt={(id) => handleResolveMpuAttempt(mpuCourse, id)}
+                    />
+                  )}
+
+                  {activeTab === WorkspaceTab.THEORY && (
+                    <MpuTheoryView
+                      course={mpuCourse}
+                      initialSubTab={mpuTheorySubTab}
+                      masteredEssays={mpuProg.masteredEssays}
+                      onToggleMasteredEssay={(id) => handleToggleMpuEssay(mpuCourse, id)}
+                      onRecordEssayFailure={(f) => handleRecordMpuFailure(mpuCourse, f)}
+                      onOpenLab={(lab) => handleOpenMpuLab(mpuCourse, lab)}
+                      onOpenCalculator={handleOpenMpuCalculator}
+                    />
+                  )}
+
+                  {activeTab === WorkspaceTab.LABS && (
+                    <MpuLabsView
+                      course={mpuCourse}
+                      activeLab={activeMpuLab}
+                      onSelectLab={setMpuLab}
+                      onOpenTheory={handleOpenMpuTheory}
+                    />
+                  )}
+
+                  {activeTab === WorkspaceTab.BENCH && <MpuBenchView course={mpuCourse} />}
+
+                  {activeTab === WorkspaceTab.SOLVER && (
+                    <MpuSolverView
+                      course={mpuCourse}
+                      initialCalcId={mpuRequestedCalcId}
+                      masteredExamples={mpuProg.masteredExamples}
+                      onToggleMastered={(id) => handleToggleMpuExample(mpuCourse, id)}
+                      onRecordSolverFailure={(f) => handleRecordMpuFailure(mpuCourse, f)}
+                    />
+                  )}
+
+                  {activeTab === WorkspaceTab.QUIZ && (
+                    <MpuQuizView
+                      course={mpuCourse}
+                      autoStartMode={mpuAutoStartQuiz}
+                      onClearAutoStart={() => setMpuAutoStartQuiz(null)}
+                      attempts={mpuProg.quizAttempts}
+                      onSaveAttempt={(att) => handleSaveMpuQuizAttempt(mpuCourse, att)}
+                    />
+                  )}
+                </>
+              );
+            })()}
+          </>
         )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-slate-500">
           <span>
-            {activeCourse === 'ece471'
+            {activeCourse === 'ece382'
+              ? 'ECE 382 Microprocessor Systems & Assembly Language (3 Units) · Interactive Study & Simulation Lab'
+              : activeCourse === 'ece481'
+              ? 'ECE 481 Microprocessor Interfacing & Applications (3 Units) · Interactive Study & Simulation Lab'
+              : activeCourse === 'ece471'
               ? 'ECE 471 Electric Power Systems II (3 Units) · Interactive Study & Simulation Lab'
               : activeCourse === 'ece433'
               ? 'ECE 433 Control System II (3 Units) · Interactive Study & Simulation Lab'

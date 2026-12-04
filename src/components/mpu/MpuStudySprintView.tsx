@@ -1,0 +1,1062 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Clock,
+  Layers,
+  PlayCircle,
+  RotateCcw,
+  Shuffle,
+  Sliders,
+} from 'lucide-react';
+import {
+  IO_MAPPING_COMPARISON_ROWS,
+  MPU_MODULE_META,
+  MPU_MODULES_BY_COURSE,
+  MPU_SYLLABUS_TOPICS,
+  MPU_TONIGHT_TIMELINE,
+  PERIPHERAL_CHIP_ROWS,
+  Z80_INT_MODE_ROWS,
+  Z80_PIO_MODE_ROWS,
+} from '../../data/mpuSyllabusData';
+import { MPU_FLASHCARDS, MPU_INLINE_THEORY } from '../../data/mpuTheoryData';
+import { MPU_WORKED_EXAMPLES } from '../../data/mpuPracticeData';
+import {
+  MpuCourseCode,
+  MpuLabType,
+  MpuModule,
+  MpuProgressState,
+} from '../../types/microprocessor';
+import {
+  computeMpuWeakTopics,
+  MPU_SOLVER_TO_SYLLABUS,
+} from '../../utils/mpuWeakTopics';
+
+interface MpuStudySprintViewProps {
+  course: MpuCourseCode;
+  progress: MpuProgressState;
+  onToggleTopic: (topicId: string) => void;
+  onOpenLab: (lab: MpuLabType) => void;
+  onOpenCalculator: (calcId?: string) => void;
+  onOpenTheory: (subTab?: 'principles' | 'isa' | 'timeline' | 'essays') => void;
+  onStartCatQuiz: () => void;
+  onResolveQuizTopic: (questionIds: string[]) => void;
+  onResolveSolverAttempt: (id: string) => void;
+}
+
+export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
+  course,
+  progress,
+  onToggleTopic,
+  onOpenLab,
+  onOpenCalculator,
+  onOpenTheory,
+  onStartCatQuiz,
+  onResolveQuizTopic,
+  onResolveSolverAttempt,
+}) => {
+  const is382 = course === 'ece382';
+  const accentBtn = is382
+    ? 'bg-indigo-700 hover:bg-indigo-800 text-white'
+    : 'bg-amber-700 hover:bg-amber-800 text-white';
+  const accentText = is382 ? 'text-indigo-700' : 'text-amber-700';
+  const accentBar = is382 ? 'bg-indigo-600' : 'bg-amber-600';
+  const accentHoverBorder = is382
+    ? 'hover:border-indigo-400 hover:text-indigo-700'
+    : 'hover:border-amber-400 hover:text-amber-700';
+
+  const courseTopics = useMemo(
+    () => MPU_SYLLABUS_TOPICS.filter((t) => t.course === course),
+    [course]
+  );
+  const courseCards = useMemo(
+    () => MPU_FLASHCARDS.filter((c) => c.course === course),
+    [course]
+  );
+  const courseExamples = useMemo(
+    () => MPU_WORKED_EXAMPLES.filter((e) => e.course === course),
+    [course]
+  );
+  const courseModules = MPU_MODULES_BY_COURSE[course];
+
+  const [sprintMode, setSprintMode] = useState<'roadmap' | 'flashcards'>('roadmap');
+  const [selectedModule, setSelectedModule] = useState<'all' | MpuModule>('all');
+  const [comparisonTab, setComparisonTab] = useState<'io' | 'pio' | 'int' | 'chips'>(
+    is382 ? 'io' : 'pio'
+  );
+  const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
+  const [expandedTheoryIds, setExpandedTheoryIds] = useState<Record<string, boolean>>({});
+
+  const {
+    weakQuizTopics,
+    weakSolverItems,
+    weakSyllabusIds,
+    weakReasonsBySyllabusId,
+  } = useMemo(() => computeMpuWeakTopics(course, progress), [course, progress]);
+
+  const [deckScope, setDeckScope] = useState<'weak' | 'unmastered' | 'all'>(() =>
+    weakSyllabusIds.size > 0 ? 'weak' : 'all'
+  );
+  const [cardIdx, setCardIdx] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
+
+  const orderedCards = useMemo(() => {
+    const byId = new Map(courseCards.map((c) => [c.id, c]));
+    const baseList = shuffledIds
+      ? shuffledIds.map((id) => byId.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
+      : courseCards;
+    return baseList.filter((c) => {
+      if (deckScope === 'weak') return weakSyllabusIds.has(c.syllabusTopicId);
+      if (deckScope === 'unmastered') return !progress.completedTopics.includes(c.syllabusTopicId);
+      return true;
+    });
+  }, [courseCards, shuffledIds, deckScope, weakSyllabusIds, progress.completedTopics]);
+
+  const safeCardIdx =
+    orderedCards.length === 0 ? 0 : Math.min(cardIdx, orderedCards.length - 1);
+  const currentCard = orderedCards[safeCardIdx];
+
+  const totalTopics = courseTopics.length;
+  const completedCount = progress.completedTopics.filter((id) =>
+    courseTopics.some((t) => t.id === id)
+  ).length;
+  const masteryPct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+  const latestAttempt = progress.quizAttempts[0];
+  const totalWeakItems = weakQuizTopics.length + weakSolverItems.length;
+
+  const filteredTopics =
+    selectedModule === 'all'
+      ? courseTopics
+      : courseTopics.filter((t) => t.module === selectedModule);
+
+  const focusTopic = (syllabusTopicId: string) => {
+    setSprintMode('roadmap');
+    setSelectedModule('all');
+    setHighlightedTopicId(syllabusTopicId);
+    window.setTimeout(() => {
+      document
+        .getElementById(`mpu-topic-${syllabusTopicId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+  };
+
+  const openFlashcardsOnTopic = (syllabusTopicId?: string) => {
+    setSprintMode('flashcards');
+    if (syllabusTopicId) {
+      setDeckScope('all');
+      const idx = courseCards.findIndex((c) => c.syllabusTopicId === syllabusTopicId);
+      if (idx >= 0) setCardIdx(idx);
+      setIsFlipped(false);
+    }
+  };
+
+  const defaultLab = is382 ? MpuLabType.Z80_STEPPER : MpuLabType.PIO_DECODER;
+  const defaultCalc = is382 ? 'delay_loop' : 'io_decoder';
+
+  return (
+    <div className="space-y-10">
+      {/* Hero Banner */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 md:p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+              <span>
+                {is382
+                  ? 'ECE 382 Microprocessor Systems & Assembly Language Programming (3 Units)'
+                  : 'ECE 481 Microprocessor Interfacing & Applications (3 Units)'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {is382
+                  ? 'CPU Buses & ALU · Word Flow · Z80 Assembly & Stack · Machine Cycles · 74LS138 & DMA'
+                  : 'CAT II (Q1–Q4) & Past Exam (Q1–Q7) · Z80 PIO · 2732/74LS138 · IM 0–2 & Debounce · 8255/8253/ADC/Stepper'}
+              </span>
+            </div>
+
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-950 max-w-2xl">
+              {is382
+                ? 'Master Z80 architecture, instruction word flow, stack tracing, machine timing, and memory decoding'
+                : 'Master Z80 PIO interfacing, 74LS138 decoding, interrupt vectors, NAND debouncing, and LSI peripherals'}
+            </h1>
+
+            <p className="text-sm md:text-base leading-relaxed text-slate-600 max-w-2xl">
+              {is382
+                ? 'Run live Z80 assembly & stack traces (LD SP, 219AH), step internal PC/MAR/MDR/IR/ALU word flow, inspect M1 fetch vs Wait-State timing diagrams, and calculate 1-second delay loops.'
+                : 'Covers every ECE 481 CAT II and Final Exam question: Port 1 polling & 1 s blink assembly, 74LS138 PIO decoding (84H–87H), 2732 EPROM, IM 0/1/2 + RST 30H (F7H), NAND latch debouncing, keypad→7-seg, and 8255/8253/ADC/Stepper benches.'}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onOpenLab(defaultLab)}
+                className={`cursor-pointer inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${accentBtn}`}
+              >
+                <Sliders className="h-4 w-4" />
+                <span>{is382 ? 'Open Z80 & Bus Labs' : 'Open Interfacing Labs'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenCalculator(defaultCalc)}
+                className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <Calculator className={`h-4 w-4 ${accentText}`} />
+                <span>{is382 ? 'Timing & Stack Solvers' : 'CAT II & Exam Solvers'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onStartCatQuiz}
+                className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <PlayCircle className="h-4 w-4 text-sky-600" />
+                <span>{is382 ? 'Take ECE 382 Quiz' : 'Take CAT II / Exam Sprint'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">
+                {is382 ? 'ECE 382 Readiness' : 'ECE 481 Readiness'}
+              </span>
+              <span className={`font-mono text-sm font-semibold tabular-nums ${accentText}`}>
+                {masteryPct}%
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className={`h-full transition-all duration-300 ${accentBar}`}
+                style={{ width: `${masteryPct}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 pt-1 border-t border-slate-200">
+              <div>
+                <div className="text-[11px] text-slate-500">Topics</div>
+                <div className="font-mono text-base font-semibold text-slate-950 tabular-nums">
+                  {completedCount}/{totalTopics}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-500">Problems</div>
+                <div className="font-mono text-base font-semibold text-slate-950 tabular-nums">
+                  {progress.masteredExamples.filter((id) => courseExamples.some((e) => e.id === id)).length}/
+                  {courseExamples.length}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-500">Last Quiz</div>
+                <div className="font-mono text-base font-semibold text-slate-950 tabular-nums">
+                  {latestAttempt
+                    ? `${Math.round((latestAttempt.score / latestAttempt.total) * 100)}%`
+                    : '—'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Split: Syllabus Checklist / Flashcards + Weak Topics Sidebar */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-950">
+                {is382 ? 'ECE 382 Active Study Workspace' : 'ECE 481 Active Study Workspace'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Switch between the {totalTopics}-topic syllabus checklist or interactive microprocessor flashcards.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSprintMode('roadmap')}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  sprintMode === 'roadmap'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Syllabus Checklist ({completedCount}/{totalTopics})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSprintMode('flashcards')}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  sprintMode === 'flashcards'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>Flashcards ({courseCards.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {sprintMode === 'flashcards' ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                  {[
+                    { id: 'weak', label: `Weak Focus (${weakSyllabusIds.size})` },
+                    { id: 'unmastered', label: `Unmastered (${totalTopics - completedCount})` },
+                    { id: 'all', label: `All (${courseCards.length})` },
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
+                        setDeckScope(s.id as 'weak' | 'unmastered' | 'all');
+                        setCardIdx(0);
+                        setIsFlipped(false);
+                      }}
+                      className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        deckScope === s.id
+                          ? 'bg-white text-slate-950 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShuffledIds([...courseCards.map((c) => c.id)].sort(() => Math.random() - 0.5));
+                    setCardIdx(0);
+                    setIsFlipped(false);
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  <span>Shuffle</span>
+                </button>
+              </div>
+
+              {!currentCard ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center space-y-2">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-600 mx-auto" />
+                  <p className="text-sm font-semibold text-slate-900">No cards in this filter yet</p>
+                  <button
+                    type="button"
+                    onClick={() => setDeckScope('all')}
+                    className={`cursor-pointer mt-2 rounded-lg px-3.5 py-2 text-xs font-semibold ${accentBtn}`}
+                  >
+                    Show All Cards
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>
+                      Card{' '}
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                        {safeCardIdx + 1} / {orderedCards.length}
+                      </span>
+                    </span>
+                    <span>{MPU_MODULE_META[currentCard.module].shortTitle}</span>
+                  </div>
+
+                  {weakReasonsBySyllabusId[currentCard.syllabusTopicId] && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+                      <strong>Flagged Weak Topic:</strong>{' '}
+                      {weakReasonsBySyllabusId[currentCard.syllabusTopicId].join(' · ')}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setIsFlipped((f) => !f)}
+                    className="cursor-pointer w-full rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-left transition-colors hover:border-slate-300 space-y-4 min-h-[240px] flex flex-col justify-between"
+                  >
+                    {!isFlipped ? (
+                      <>
+                        <div className="space-y-2">
+                          <div className={`text-xs font-semibold ${accentText}`}>
+                            {currentCard.title} · Front
+                          </div>
+                          <div className="rounded-lg border border-slate-200 bg-white px-4 py-4 font-mono text-base md:text-lg font-semibold text-slate-950">
+                            {currentCard.formulaDisplay}
+                          </div>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 pt-1">
+                            {currentCard.variableLegend.map((v) => (
+                              <span key={v}>{v}</span>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-xs">
+                          <span className="font-medium text-slate-700">{currentCard.promptQuestion}</span>
+                          <span className={`font-semibold shrink-0 ml-3 ${accentText}`}>
+                            Click to flip →
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="space-y-3">
+                          <div className="text-xs font-semibold text-sky-700">
+                            {currentCard.title} · Back
+                          </div>
+                          <div>
+                            <div className="text-[11px] font-semibold text-slate-500">Practical Application</div>
+                            <p className="text-sm text-slate-900">{currentCard.practicalApplication}</p>
+                          </div>
+                          <div>
+                            <div className="text-[11px] font-semibold text-slate-500">System Consequence</div>
+                            <p className="text-xs leading-relaxed text-slate-700">
+                              {currentCard.systemConsequence}
+                            </p>
+                          </div>
+                          <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-950">
+                            <strong>Exam Trap:</strong> {currentCard.catTrap}
+                          </div>
+                        </div>
+                        <div className={`text-xs font-semibold text-right pt-2 border-t border-slate-200 ${accentText}`}>
+                          Click to flip back ↺
+                        </div>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCardIdx((i) => (i - 1 + orderedCards.length) % orderedCards.length);
+                          setIsFlipped(false);
+                        }}
+                        className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Prev</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCardIdx((i) => (i + 1) % orderedCards.length);
+                          setIsFlipped(false);
+                        }}
+                        className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      >
+                        <span>Next</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {currentCard.recommendedLab && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLab(currentCard.recommendedLab!)}
+                          className={`cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ${accentHoverBorder}`}
+                        >
+                          Lab
+                        </button>
+                      )}
+                      {currentCard.recommendedCalc && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCalculator(currentCard.recommendedCalc)}
+                          className={`cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ${accentHoverBorder}`}
+                        >
+                          Solver
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onToggleTopic(currentCard.syllabusTopicId)}
+                        className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
+                          progress.completedTopics.includes(currentCard.syllabusTopicId)
+                            ? 'bg-emerald-600 text-white'
+                            : accentBtn
+                        }`}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>
+                          {progress.completedTopics.includes(currentCard.syllabusTopicId)
+                            ? 'Topic Mastered'
+                            : 'Mark Mastered'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Revision Sequence */}
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-950">
+                      {is382 ? 'ECE 382 Study Sequence' : 'ECE 481 CAT II & Final Exam Study Sequence'}
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {is382
+                        ? 'Structured 100-minute sprint across buses, addressing, timing, and memory decoding.'
+                        : 'High-yield 100-minute sprint covering CAT II (Q1–Q4) and Past Exam (Q1–Q7) patterns.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenTheory('isa')}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 ${accentHoverBorder}`}
+                    >
+                      <BookOpen className={`h-3.5 w-3.5 ${accentText}`} />
+                      <span>Instruction Set</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenTheory('essays')}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 ${accentHoverBorder}`}
+                    >
+                      <span>Past Paper Essays</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {MPU_TONIGHT_TIMELINE[course].map((block) => (
+                    <div
+                      key={block.step}
+                      className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5"
+                    >
+                      <div className={`flex items-center gap-2 text-xs font-mono font-semibold ${accentText}`}>
+                        <Clock className="h-3.5 w-3.5" />
+                        <span>{block.minutes}</span>
+                      </div>
+                      <div className="text-sm font-semibold text-slate-900">{block.step}</div>
+                      <p className="text-xs leading-relaxed text-slate-600">{block.focus}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Complete Syllabus Checklist */}
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-950">
+                      {is382 ? 'ECE 382 Syllabus Checklist' : 'ECE 481 Syllabus Checklist'}
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Check off topics as you master them or jump directly into Z80 labs and solvers.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedModule('all')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        selectedModule === 'all'
+                          ? 'bg-white text-slate-950 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      All ({totalTopics})
+                    </button>
+                    {courseModules.map((mod) => (
+                      <button
+                        key={mod}
+                        type="button"
+                        onClick={() => setSelectedModule(mod)}
+                        className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                          selectedModule === mod
+                            ? 'bg-white text-slate-950 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {MPU_MODULE_META[mod].shortTitle}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="divide-y divide-slate-200 border-t border-slate-200">
+                  {filteredTopics.map((topic) => {
+                    const done = progress.completedTopics.includes(topic.id);
+                    const theoryNote = MPU_INLINE_THEORY[topic.id];
+                    const isTheoryOpen = Boolean(expandedTheoryIds[topic.id]);
+                    const isHighlighted = highlightedTopicId === topic.id;
+                    const isFlaggedWeak = weakSyllabusIds.has(topic.id);
+
+                    return (
+                      <div
+                        key={topic.id}
+                        id={`mpu-topic-${topic.id}`}
+                        className={`py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${
+                          isHighlighted ? 'bg-indigo-50/60 -mx-3 px-3 rounded-lg' : ''
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => onToggleTopic(topic.id)}
+                            aria-label={`Mark ${topic.title} as mastered`}
+                            className="cursor-pointer mt-0.5 shrink-0"
+                          >
+                            {done ? (
+                              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                            ) : (
+                              <Circle className="h-5 w-5 text-slate-300 hover:text-slate-500" />
+                            )}
+                          </button>
+
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                              <span>{MPU_MODULE_META[topic.module].shortTitle}</span>
+                              <span aria-hidden="true">·</span>
+                              <span
+                                className={
+                                  topic.catPriority === 'Exam Core' || topic.catPriority === 'Critical'
+                                    ? 'font-semibold text-amber-700'
+                                    : 'font-medium text-slate-600'
+                                }
+                              >
+                                {topic.catPriority}
+                              </span>
+                              {isFlaggedWeak && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="font-semibold text-amber-700">Needs Review</span>
+                                </>
+                              )}
+                            </div>
+
+                            <h3
+                              className={`text-sm font-semibold ${
+                                done ? 'text-slate-500 line-through' : 'text-slate-950'
+                              }`}
+                            >
+                              {topic.title}
+                            </h3>
+                            <p className="text-xs leading-relaxed text-slate-600 max-w-2xl">
+                              {topic.summary}
+                            </p>
+                            {topic.keyFormula && (
+                              <div className={`pt-0.5 font-mono text-xs ${accentText}`}>
+                                {topic.keyFormula}
+                              </div>
+                            )}
+
+                            {theoryNote && (
+                              <div className="pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedTheoryIds((prev) => ({
+                                      ...prev,
+                                      [topic.id]: !prev[topic.id],
+                                    }))
+                                  }
+                                  className={`cursor-pointer inline-flex items-center gap-1 text-xs font-medium ${accentText}`}
+                                >
+                                  <BookOpen className="h-3.5 w-3.5" />
+                                  <span>{isTheoryOpen ? 'Hide Exam Note' : 'Key Law & Exam Tip'}</span>
+                                  {isTheoryOpen ? (
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                                {isTheoryOpen && (
+                                  <div className="mt-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1 text-xs text-slate-700 max-w-2xl">
+                                    <p>
+                                      <strong className="text-slate-900">Intuition:</strong> {theoryNote.intuition}
+                                    </p>
+                                    <p className="font-mono text-slate-900">{theoryNote.keyLaw}</p>
+                                    <p className="text-amber-800">
+                                      <strong>Exam Tip:</strong> {theoryNote.examTip}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pl-8 lg:pl-0 shrink-0">
+                          {topic.recommendedLab && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenLab(topic.recommendedLab!)}
+                              className={`cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 ${accentHoverBorder}`}
+                            >
+                              <span>Lab</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
+                          {topic.recommendedCalc && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenCalculator(topic.recommendedCalc)}
+                              className={`cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0 ${accentHoverBorder}`}
+                            >
+                              <span>Solver</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Weak Topics Sidebar */}
+        <aside
+          aria-label="Weak Topics Sidebar"
+          className="lg:col-span-4 lg:sticky lg:top-20 rounded-xl border border-slate-200 bg-white p-5 space-y-5"
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-950">Weak Topics</h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Aggregated from missed quizzes &amp; flagged solver checks
+              </p>
+            </div>
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold shrink-0 ${
+                totalWeakItems > 0
+                  ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {totalWeakItems > 0 ? (
+                <>
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span className="font-mono tabular-nums">{totalWeakItems} Flagged</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Clear</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Module Quiz Accuracy</span>
+              <span className="font-mono text-slate-500 tabular-nums">
+                {progress.quizAttempts.length} attempt(s)
+              </span>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 divide-y divide-slate-200">
+              {courseModules.map((mod) => {
+                let cor = 0;
+                let tot = 0;
+                progress.quizAttempts.forEach((a) => {
+                  cor += a.moduleBreakdown[mod]?.correct || 0;
+                  tot += a.moduleBreakdown[mod]?.total || 0;
+                });
+                const pct = tot > 0 ? Math.round((cor / tot) * 100) : null;
+                return (
+                  <div key={mod} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-slate-800 truncate">
+                      {MPU_MODULE_META[mod].shortTitle}
+                    </span>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        pct === null
+                          ? 'text-slate-400'
+                          : pct < 70
+                          ? 'text-amber-700'
+                          : 'text-emerald-700'
+                      }`}
+                    >
+                      {pct === null ? '—' : `${pct}% (${cor}/${tot})`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {totalWeakItems === 0 ? (
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-xs">
+              <p className="font-semibold text-slate-900">
+                No weak {is382 ? 'ECE 382' : 'ECE 481'} topics flagged yet
+              </p>
+              <p className="text-slate-600 leading-relaxed">
+                Run a timed quiz or flag tough questions inside Solver &amp; Theory to queue targeted remediation here.
+              </p>
+              <button
+                type="button"
+                onClick={onStartCatQuiz}
+                className={`cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${accentBtn}`}
+              >
+                <PlayCircle className="h-3.5 w-3.5" />
+                <span>Run Diagnostic Quiz</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {weakQuizTopics.map((item) => (
+                <div key={item.topic} className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] font-semibold text-amber-700">
+                        Missed {item.missCount}× · {MPU_MODULE_META[item.module].shortTitle}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => item.syllabusTopicId && focusTopic(item.syllabusTopicId)}
+                        className="cursor-pointer text-left text-xs font-bold text-slate-950"
+                      >
+                        {item.topic}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onResolveQuizTopic(item.questionIds)}
+                      title="Dismiss resolved item"
+                      className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-emerald-700"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.syllabusTopicId && (
+                      <button
+                        type="button"
+                        onClick={() => openFlashcardsOnTopic(item.syllabusTopicId)}
+                        className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                      >
+                        Flashcard
+                      </button>
+                    )}
+                    {item.recommendedLab && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLab(item.recommendedLab!)}
+                        className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                      >
+                        Lab
+                      </button>
+                    )}
+                    {item.recommendedCalc && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCalculator(item.recommendedCalc)}
+                        className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                      >
+                        Solver
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {weakSolverItems.map((item) => {
+                const sid = item.recommendedCalc
+                  ? MPU_SOLVER_TO_SYLLABUS[course][item.recommendedCalc]
+                  : undefined;
+                return (
+                  <div key={item.id} className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-semibold text-amber-700">
+                          Flagged {item.failCount}× · {item.source}
+                        </div>
+                        <div className="text-xs font-bold text-slate-950">{item.title}</div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">{item.lastReason}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onResolveSolverAttempt(item.id)}
+                        className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-emerald-700"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {sid && (
+                        <button
+                          type="button"
+                          onClick={() => focusTopic(sid)}
+                          className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                        >
+                          Syllabus
+                        </button>
+                      )}
+                      {item.recommendedCalc && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCalculator(item.recommendedCalc)}
+                          className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                        >
+                          Retry Solver
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => openFlashcardsOnTopic()}
+            className={`cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 ${accentHoverBorder}`}
+          >
+            <RotateCcw className={`h-3.5 w-3.5 ${accentText}`} />
+            <span>Drill Weak Topics in Flashcards</span>
+          </button>
+        </aside>
+      </section>
+
+      {/* High-Yield Comparison Matrices */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-950">
+              High-Yield Z80 &amp; Interfacing Comparison Tables
+            </h2>
+            <p className="text-xs text-slate-500">
+              Quick-reference exam matrices for I/O mapping, Z80 PIO modes, interrupt vectors, and LSI chips.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            {[
+              { id: 'io', label: 'Memory vs Peripheral I/O' },
+              { id: 'pio', label: 'Z80 PIO Modes 0–3' },
+              { id: 'int', label: 'NMI & IM 0/1/2' },
+              { id: 'chips', label: 'PIO / 8255 / 8253 / 8279 / 8251' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setComparisonTab(t.id as 'io' | 'pio' | 'int' | 'chips')}
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  comparisonTab === t.id
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          {comparisonTab === 'io' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">Feature</th>
+                  <th className="py-2.5 pr-4 font-semibold">Memory-Mapped I/O</th>
+                  <th className="py-2.5 font-semibold">Peripheral-Mapped (Isolated) I/O</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {IO_MAPPING_COMPARISON_ROWS.map((r) => (
+                  <tr key={r.feature}>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-950">{r.feature}</td>
+                    <td className="py-2.5 pr-4 font-mono text-slate-700">{r.memMapped}</td>
+                    <td className="py-2.5 font-mono text-slate-700">{r.peripheralMapped}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {comparisonTab === 'pio' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">Mode</th>
+                  <th className="py-2.5 pr-4 font-semibold">Function</th>
+                  <th className="py-2.5 pr-4 font-semibold">Control Word</th>
+                  <th className="py-2.5 pr-4 font-semibold">Handshake Signals</th>
+                  <th className="py-2.5 font-semibold">Ports</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {Z80_PIO_MODE_ROWS.map((r) => (
+                  <tr key={r.mode}>
+                    <td className="py-2.5 pr-4 font-bold text-slate-950">{r.mode}</td>
+                    <td className="py-2.5 pr-4 font-semibold text-amber-800">{r.name}</td>
+                    <td className="py-2.5 pr-4 font-mono text-slate-800">{r.controlWord}</td>
+                    <td className="py-2.5 pr-4 text-slate-600">{r.handshake}</td>
+                    <td className="py-2.5 text-slate-700">{r.ports}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {comparisonTab === 'int' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">Interrupt / Mode</th>
+                  <th className="py-2.5 pr-4 font-semibold">Maskability</th>
+                  <th className="py-2.5 pr-4 font-semibold">Trigger</th>
+                  <th className="py-2.5 font-semibold">Vectoring Mechanism</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {Z80_INT_MODE_ROWS.map((r) => (
+                  <tr key={r.mode}>
+                    <td className="py-2.5 pr-4 font-bold text-slate-950">{r.mode}</td>
+                    <td className="py-2.5 pr-4 text-slate-700">{r.maskable}</td>
+                    <td className="py-2.5 pr-4 font-mono text-slate-700">{r.trigger}</td>
+                    <td className="py-2.5 text-slate-700">{r.vectorTarget}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {comparisonTab === 'chips' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">IC</th>
+                  <th className="py-2.5 pr-4 font-semibold">Role</th>
+                  <th className="py-2.5 pr-4 font-semibold">Select Pins</th>
+                  <th className="py-2.5 font-semibold">Exam Focus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {PERIPHERAL_CHIP_ROWS.map((r) => (
+                  <tr key={r.chip}>
+                    <td className="py-2.5 pr-4 font-bold text-slate-950">{r.chip}</td>
+                    <td className="py-2.5 pr-4 text-slate-700">{r.role}</td>
+                    <td className="py-2.5 pr-4 font-mono text-slate-700">{r.selectPins}</td>
+                    <td className="py-2.5 text-slate-600">{r.highlight}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};

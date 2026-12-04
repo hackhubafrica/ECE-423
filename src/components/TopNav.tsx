@@ -36,6 +36,24 @@ const NAV_ITEMS_471: { id: WorkspaceTab; label: string }[] = [
   { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
 ];
 
+const NAV_ITEMS_382: { id: WorkspaceTab; label: string }[] = [
+  { id: WorkspaceTab.SPRINT, label: 'Study Sprint' },
+  { id: WorkspaceTab.THEORY, label: 'Theory & ISA' },
+  { id: WorkspaceTab.LABS, label: 'MPU Labs' },
+  { id: WorkspaceTab.BENCH, label: 'Z80 Bench' },
+  { id: WorkspaceTab.SOLVER, label: 'Solver & Timing' },
+  { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
+];
+
+const NAV_ITEMS_481: { id: WorkspaceTab; label: string }[] = [
+  { id: WorkspaceTab.SPRINT, label: 'Study Sprint' },
+  { id: WorkspaceTab.THEORY, label: 'Theory & Papers' },
+  { id: WorkspaceTab.LABS, label: 'Interfacing Labs' },
+  { id: WorkspaceTab.BENCH, label: 'Hardware Bench' },
+  { id: WorkspaceTab.SOLVER, label: 'CAT II & Exam Solver' },
+  { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
+];
+
 export const TopNav: React.FC<TopNavProps> = ({
   course = 'ece423',
   activeTab,
@@ -43,13 +61,21 @@ export const TopNav: React.FC<TopNavProps> = ({
   onStartCatQuiz,
 }) => {
   const navItems =
-    course === 'ece471'
+    course === 'ece382'
+      ? NAV_ITEMS_382
+      : course === 'ece481'
+      ? NAV_ITEMS_481
+      : course === 'ece471'
       ? NAV_ITEMS_471
       : course === 'ece433'
       ? NAV_ITEMS_433
       : NAV_ITEMS_423;
   const wordmark =
-    course === 'ece471'
+    course === 'ece382'
+      ? 'ECE 382 Lab'
+      : course === 'ece481'
+      ? 'ECE 481 Lab'
+      : course === 'ece471'
       ? 'ECE 471 Lab'
       : course === 'ece433'
       ? 'ECE 433 Lab'
