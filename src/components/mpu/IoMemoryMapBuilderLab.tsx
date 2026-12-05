@@ -53,12 +53,14 @@ export function createInitialIoMapBuilderState(): IoMemoryMapBuilderState {
 
 interface IoMemoryMapBuilderLabProps {
   onPpiBaseResolved?: (basePort: number) => void;
+  onPitBaseResolved?: (basePort: number) => void;
   externalState?: IoMemoryMapBuilderState;
   onStateChange?: React.Dispatch<React.SetStateAction<IoMemoryMapBuilderState>>;
 }
 
 export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
   onPpiBaseResolved,
+  onPitBaseResolved,
   externalState,
   onStateChange,
 }) => {
@@ -104,6 +106,16 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
       }
     }
   }, [config.mode, solved.chips.ppi_8255, onPpiBaseResolved]);
+
+  useEffect(() => {
+    if (!onPitBaseResolved) return;
+    if (config.mode === 'isolated_io' && solved.chips.pit_8253) {
+      const parsed = parseInt(solved.chips.pit_8253.primaryBaseHex.slice(0, -1), 16);
+      if (Number.isFinite(parsed)) {
+        onPitBaseResolved(parsed & 0xff);
+      }
+    }
+  }, [config.mode, solved.chips.pit_8253, onPitBaseResolved]);
 
   const width = solved.width;
   const activePreset = IO_MEMORY_MAP_PRESETS.find((p) => p.id === presetId);

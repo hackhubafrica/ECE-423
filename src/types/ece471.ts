@@ -5,6 +5,8 @@ export enum PowerModule {
   FAULTS = 'faults',
   TRANSIENTS = 'transients',
   PROTECTION = 'protection',
+  NETWORK_MODELS = 'network_models',
+  EMS_EMT = 'ems_emt',
 }
 
 export enum PowerLabType {
@@ -12,6 +14,8 @@ export enum PowerLabType {
   DISPATCH_AGC = 'dispatch_agc',
   SYMMETRICAL_FAULTS = 'symmetrical_faults',
   TRANSIENTS_PROTECTION = 'transients_protection',
+  TX_ZIP_NETWORKS = 'tx_zip_networks',
+  EMT_STATE_EST = 'emt_state_est',
 }
 
 export interface PowerSyllabusTopic {
@@ -131,7 +135,7 @@ export interface PowerFailedAttempt {
 
 export interface PowerQuizAttempt {
   id: string;
-  mode: 'cat_sprint' | 'faults_drill' | 'dispatch_prot_drill' | 'full_exam';
+  mode: 'cat_sprint' | 'faults_drill' | 'dispatch_prot_drill' | 'ems_emt_drill' | 'full_exam';
   timestamp: number;
   score: number;
   total: number;

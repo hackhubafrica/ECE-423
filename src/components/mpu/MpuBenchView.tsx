@@ -11,6 +11,11 @@ import {
 } from 'lucide-react';
 import { MpuCourseCode } from '../../types/microprocessor';
 import { solve74LS138Decoder, solveIoMemoryMap } from '../../utils/microprocessorMath';
+import {
+  applyPit8253Write,
+  INITIAL_PIT_8253_STATE,
+  Pit8253BenchState,
+} from '../../utils/multiCpuEngine';
 import { CpuBusFlowLab } from './CpuBusFlowLab';
 import {
   createInitialDecoderState,
@@ -29,6 +34,8 @@ import {
   Ppi8255BenchState,
   readPpi8255EffectivePorts,
 } from './IoPortsMonitorPanel';
+import { MultiCpuBench } from './MultiCpuBench';
+import { PeripheralRegisterMapPanel } from './PeripheralRegisterMapPanel';
 import { PeripheralsAndAppsBench } from './PeripheralsAndAppsBench';
 import { TimingAndInterruptLab } from './TimingAndInterruptLab';
 import { Z80PortActivityEvent, Z80StepperBench } from './Z80StepperBench';
@@ -39,7 +46,8 @@ export type MpuBenchTabId =
   | 'io_memory_map'
   | 'timing_int'
   | 'peripherals_apps'
-  | 'cpu_flow';
+  | 'cpu_flow'
+  | 'multi_cpu';
 
 export interface MpuBenchSnapshot {
   id: string;
@@ -49,6 +57,7 @@ export interface MpuBenchSnapshot {
   activeSim: MpuBenchTabId;
   ioPorts: {
     ppi8255: Ppi8255BenchState;
+    pit8253?: Pit8253BenchState;
     effectiveHex: {
       basePortHex: string;
       paHex: string;
@@ -149,6 +158,13 @@ const BENCH_NAV: {
     label: 'CPU Buses & Word Flow',
     description: 'Internal PC/MAR/MDR/IR/ALU state transitions across system buses.',
   },
+  {
+    id: 'multi_cpu',
+    shortCode: 'ARCH',
+    label: 'Multi-CPU (8085 · 8086 · ESP32)',
+    description:
+      'Simulate Intel 8085, Intel 8086 segmented addressing, and ESP32 Xtensa LX6 GPIO/Timer MMIO.',
+  },
 ];
 
 export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
@@ -161,6 +177,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
   );
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [ppiState, setPpiState] = useState<Ppi8255BenchState>(INITIAL_PPI_8255_STATE);
+  const [pitState, setPitState] = useState<Pit8253BenchState>(INITIAL_PIT_8253_STATE);
   const [ioMapState, setIoMapState] = useState<IoMemoryMapBuilderState>(
     createInitialIoMapBuilderState
   );
@@ -221,6 +238,17 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
       }
       return next;
     });
+
+    setPitState((prev) => {
+      let next = prev;
+      for (const ev of events) {
+        const offset = (ev.port - next.basePort) & 0xff;
+        if (offset >= 0 && offset <= 3 && ev.op === 'OUT') {
+          next = applyPit8253Write(next, offset as 0 | 1 | 2 | 3, ev.value, 'Z80 OUT');
+        }
+      }
+      return next;
+    });
   };
 
   const handlePpiBaseResolved = useCallback((base: number) => {
@@ -231,6 +259,18 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
             ...prev,
             basePort: base,
             lastEvent: `I/O Map synced 8255 PPI base → ${fmtHex2(base)}–${fmtHex2(base + 3)}`,
+          }
+    );
+  }, []);
+
+  const handlePitBaseResolved = useCallback((base: number) => {
+    setPitState((prev) =>
+      prev.basePort === base
+        ? prev
+        : {
+            ...prev,
+            basePort: base,
+            lastEvent: `I/O Map synced 8253 PIT base → ${fmtHex2(base)}–${fmtHex2(base + 3)}`,
           }
     );
   }, []);
@@ -265,6 +305,10 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
       activeSim,
       ioPorts: {
         ppi8255: { ...ppiState },
+        pit8253: {
+          ...pitState,
+          channels: pitState.channels.map((ch) => ({ ...ch })) as Pit8253BenchState['channels'],
+        },
         effectiveHex: {
           basePortHex,
           paHex,
@@ -310,6 +354,13 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
       ...snap.ioPorts.ppi8255,
       lastEvent: `Restored Snapshot "${snap.name}"`,
     });
+    if (snap.ioPorts.pit8253) {
+      setPitState({
+        ...snap.ioPorts.pit8253,
+        channels: snap.ioPorts.pit8253.channels.map((ch) => ({ ...ch })) as Pit8253BenchState['channels'],
+        lastEvent: `Restored 8253 PIT from "${snap.name}"`,
+      });
+    }
     setIoMapState({
       presetId: snap.memoryMaps.ioMemoryMap.presetId,
       config: {
@@ -340,7 +391,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
       setCopiedJsonId(snap.id);
       window.setTimeout(() => setCopiedJsonId(null), 1800);
     } catch {
-      // Fallback ignored if clipboard permissions are blocked
+      // Clipboard blocked in sandbox
     }
   };
 
@@ -427,7 +478,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                 Persisted I/O Port &amp; Memory Map Snapshots (localStorage)
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
-                Snapshots serialize your 8255 PPI ports (PA, PB, PC, CWR) and address decoder memory maps to{' '}
+                Snapshots serialize your 8255 PPI ports, 8253 PIT timer registers, and address decoder memory maps to{' '}
                 <span className="font-mono">localStorage[{BENCH_SNAPSHOTS_STORAGE_KEY}]</span>.
               </p>
             </div>
@@ -453,7 +504,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
 
           {restoredBanner && (
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
-              {restoredBanner} — 8255 I/O ports and decoder memory maps restored.
+              {restoredBanner} — 8255/8253 registers and decoder memory maps restored.
             </div>
           )}
 
@@ -485,12 +536,6 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                             : ''}
                           {snap.memoryMaps.ioMemoryMap.pitBaseHex
                             ? ` · 8253=${snap.memoryMaps.ioMemoryMap.pitBaseHex}`
-                            : ''}
-                          {snap.memoryMaps.ioMemoryMap.epromRangeHex
-                            ? ` · EPROM=${snap.memoryMaps.ioMemoryMap.epromRangeHex}`
-                            : ''}
-                          {snap.memoryMaps.ioMemoryMap.sramRangeHex
-                            ? ` · SRAM=${snap.memoryMaps.ioMemoryMap.sramRangeHex}`
                             : ''}
                           {' · '}74LS138: {snap.memoryMaps.decoder74LS138.baseAddressHex}–
                           {snap.memoryMaps.decoder74LS138.endAddressHex}
@@ -598,6 +643,13 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
             accentTheme={is382 ? 'indigo' : 'amber'}
           />
 
+          <PeripheralRegisterMapPanel
+            ppiState={ppiState}
+            onPpiChange={setPpiState}
+            pitState={pitState}
+            onPitChange={setPitState}
+          />
+
           {activeSim === 'z80_stepper' && (
             <Z80StepperBench
               initialPresetId={is382 ? 'ece382_alu_flags' : 'exam_q2_poll_delay'}
@@ -615,6 +667,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
           {activeSim === 'io_memory_map' && (
             <IoMemoryMapBuilderLab
               onPpiBaseResolved={handlePpiBaseResolved}
+              onPitBaseResolved={handlePitBaseResolved}
               externalState={ioMapState}
               onStateChange={setIoMapState}
             />
@@ -632,6 +685,13 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
             />
           )}
           {activeSim === 'cpu_flow' && <CpuBusFlowLab />}
+          {activeSim === 'multi_cpu' && (
+            <MultiCpuBench
+              onPort80Write={(val, archLabel) =>
+                setPpiState((prev) => applyPpi8255Write(prev, 0, val, `${archLabel} OUT`))
+              }
+            />
+          )}
         </div>
       </div>
     </div>

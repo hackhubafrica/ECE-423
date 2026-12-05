@@ -34,6 +34,16 @@ export const POWER_MODULE_META: Record<
     shortTitle: 'Protection Relays',
     examFocus: 'IDMT Overcurrent & Mho Zones',
   },
+  [PowerModule.NETWORK_MODELS]: {
+    title: 'Transformers, ZIP Loads & Grid Software',
+    shortTitle: 'Tx & ZIP Loads',
+    examFocus: '2×2 Y_bus, P-V Nose & MATPOWER/pandapower',
+  },
+  [PowerModule.EMS_EMT]: {
+    title: 'Z_bus Short-Circuit, EMT & State Estimation',
+    shortTitle: 'EMT & EMS WLS',
+    examFocus: 'IEC 60909, Dommel EMTP & Bad-Data WLS',
+  },
 };
 
 export const POWER_SYLLABUS_TOPICS: PowerSyllabusTopic[] = [
@@ -213,6 +223,65 @@ export const POWER_SYLLABUS_TOPICS: PowerSyllabusTopic[] = [
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
     recommendedCalc: 'pu_traveling_wave',
   },
+
+  // Module 7: Transformers, ZIP Loads & Grid Software
+  {
+    id: 'pwr_tx_tap_ybus',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'Tap-Changing & Phase-Shifting Transformers (2×2 Y_bus Block)',
+    keyFormula: 'Y_ii = y_t/a² ,  Y_ij = −y_t/(a·e⁻ʲθ) ,  Y_ji = −y_t/(a·e⁺ʲθ) ,  Y_jj = y_t',
+    catPriority: 'Exam Core',
+    summary:
+      'Model off-nominal tap ratios a and phase-shift angles θ via an asymmetric 2×2 admittance block where Y_ij ≠ Y_ji whenever θ ≠ 0—essential in MATPOWER, PYPOWER, pandapower, PyPSA, and GridCal.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'tx_ybus_2x2',
+  },
+  {
+    id: 'pwr_zip_loads',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'ZIP Load Modeling (Z-I-P) & Voltage Stability P-V Nose Curve',
+    keyFormula: 'P(V) = P₀[Z_p(V/V₀)² + I_p(V/V₀) + P_p]  (Z_p + I_p + P_p = 1)',
+    catPriority: 'High',
+    summary:
+      'Capture real feeder voltage dependency by blending constant impedance (Z), constant current (I), and constant power (P) loads—revealing why pure constant-P loads accelerate voltage collapse.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'zip_load',
+  },
+
+  // Module 8: Short-Circuit Z_bus, EMT & EMS State Estimation
+  {
+    id: 'pwr_zbus_short_circuit',
+    module: PowerModule.EMS_EMT,
+    title: 'Multi-Bus Z_bus Short-Circuit & IEC 60909 Peak Fault Duty',
+    keyFormula: 'I_k″ = c·E₀ / (√3|Z_kk + Z_f|) ,  i_p = κ·√2·I_k″ ,  V_i^(f) = V_i^(0) − Z_ik I_f',
+    catPriority: 'Exam Core',
+    summary:
+      'Invert nodal Y_bus into Z_bus to solve fault currents at any bus, compute IEC 60909 asymmetrical peak current i_p via X/R factor κ, and evaluate voltage sag across healthy buses.',
+    recommendedLab: PowerLabType.SYMMETRICAL_FAULTS,
+    recommendedCalc: 'power_faults',
+  },
+  {
+    id: 'pwr_emt_simulation',
+    module: PowerModule.EMS_EMT,
+    title: 'Electromagnetic Transient (EMT) Simulation & Dommel Trapezoidal Rule',
+    keyFormula: 'G_L = Δt/(2L) ,  G_C = 2C/Δt ,  i_hL(t) = i_L(t−Δt) + G_L v_L(t−Δt)',
+    catPriority: 'High',
+    summary:
+      'Replace differential equations with trapezoidal Norton companion resistors and history current sources at microsecond steps (Δt = 10–50 μs) to capture breaker closing surges, DC offsets, and LC ringing.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'emt_trapezoidal',
+  },
+  {
+    id: 'pwr_state_estimation',
+    module: PowerModule.EMS_EMT,
+    title: 'EMS Weighted Least Squares (WLS) State Estimation & Bad Data',
+    keyFormula: 'Δx = (Hᵀ R⁻¹ H)⁻¹ Hᵀ R⁻¹ [z − h(x)] ,  J(x̂) = rᵀ R⁻¹ r < χ²',
+    catPriority: 'Exam Core',
+    summary:
+      'Estimate true bus voltage magnitudes and angles from noisy redundant SCADA/PMU telemetry in Energy Management Systems, then flag and purge corrupted meters via χ² and normalized residuals r_i^N.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'wls_state_est',
+  },
 ];
 
 export const POWER_TONIGHT_TIMELINE = [
@@ -348,3 +417,50 @@ export const PROTECTION_ZONE_ROWS: ProtectionZoneRow[] = [
     primaryRole: 'Unit protection for transformers/generators; immune to external through-faults.',
   },
 ];
+
+export interface PowerSoftwareStackRow {
+  tool: string;
+  ecosystem: string;
+  txMatrixSupport: string;
+  zipLoadSupport: string;
+  advancedAnalysis: string;
+}
+
+export const POWER_SOFTWARE_STACK_ROWS: PowerSoftwareStackRow[] = [
+  {
+    tool: 'GNU Octave + MATPOWER',
+    ecosystem: 'Octave / MATLAB (.m struct mpc)',
+    txMatrixSupport: 'branch(:, TAP) & SHIFT → asymmetric 2×2 Y_bus in makeYbus.m',
+    zipLoadSupport: 'mpoption pf.zipv or ZIP load matrices (Z_p, I_p, P_p)',
+    advancedAnalysis: 'AC/DC OPF, continuation power flow (CPF), runse() state estimation',
+  },
+  {
+    tool: 'PYPOWER',
+    ecosystem: 'Python (NumPy/SciPy port of MATPOWER)',
+    txMatrixSupport: 'makeYbus stamps 2×2 tap+shift Y_ff, Y_ft, Y_tf, Y_tt blocks',
+    zipLoadSupport: 'Custom current/impedance injection callbacks or bus GS/NR ZIP hook',
+    advancedAnalysis: 'Fast NR/FDXB AC power flow, DC OPF, base engine under early pandapower',
+  },
+  {
+    tool: 'pandapower',
+    ecosystem: 'Python (DataFrames + PYPOWER/LightSim2grid)',
+    txMatrixSupport: 'create_transformer(..., tap_pos, shift_degree) + tap_step_percent',
+    zipLoadSupport: 'const_z_percent & const_i_percent directly on create_load()',
+    advancedAnalysis: 'IEC 60909 shortcircuit.calc_sc(), WLS estimation.estimate() + bad data',
+  },
+  {
+    tool: 'GridCal / VeraGrid',
+    ecosystem: 'Python GUI & Engine (VeraGridEngine)',
+    txMatrixSupport: 'Transformer2W(tap_module, tap_phase) + 3-winding + PST control',
+    zipLoadSupport: 'Load(P, Q, Ir, Ii, G, B) native simultaneous P+I+Z admittance model',
+    advancedAnalysis: 'NR/Helmholtz power flow, short-circuit, WLS State Estimation & RMS/EMT',
+  },
+  {
+    tool: 'PyPSA',
+    ecosystem: 'Python (Pandas/SciPy/Linopy)',
+    txMatrixSupport: 'Transformer(tap_ratio, phase_shift) → sub_network.calculate_Y()',
+    zipLoadSupport: 'Linear/AC power flow loads (P/Q), extensible via custom bus shunts',
+    advancedAnalysis: 'Multi-period sector-coupled OPF, SCLOPF contingency dispatch & capacity expansion',
+  },
+];
+

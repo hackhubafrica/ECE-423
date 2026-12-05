@@ -1709,4 +1709,780 @@ export function computeAsymmetricalFaultTransient(params: {
   };
 }
 
+// =========================================================================
+// 7. TRANSFORMER 2x2 ADMITTANCE MATRIX (TAP CHANGER & PHASE SHIFT)
+// =========================================================================
+export interface TransformerYbusInput {
+  rPu: number;
+  xPu: number;
+  bMagPu: number;
+  tapRatioA: number;
+  phaseShiftDeg: number;
+  vFromPu: number;
+  angFromDeg: number;
+  vToPu: number;
+  angToDeg: number;
+  sBaseMva: number;
+}
+
+export interface TransformerYbusResult {
+  ySeries: Cpx;
+  tapComplex: Cpx;
+  y11: Cpx;
+  y12: Cpx;
+  y21: Cpx;
+  y22: Cpx;
+  offDiagAsymmetryMag: number;
+  isAsymmetric: boolean;
+  pFromToMw: number;
+  qFromToMvar: number;
+  pToFromMw: number;
+  qToFromMvar: number;
+  pLossMw: number;
+  qLossMvar: number;
+}
+
+export function computeTransformerYbus2x2(
+  input: TransformerYbusInput
+): TransformerYbusResult {
+  const zSeries = cpx(Math.max(0, input.rPu), Math.max(1e-4, input.xPu));
+  const ySeries = cDiv(cpx(1, 0), zSeries);
+  const yShuntHalf = cpx(0, input.bMagPu / 2);
+
+  const a = Math.max(0.5, input.tapRatioA);
+  const thetaRad = (input.phaseShiftDeg * Math.PI) / 180;
+  const tapComplex = cpx(a * Math.cos(thetaRad), a * Math.sin(thetaRad)); // t = a e^{j\theta}
+  const tapConj = cpx(tapComplex.re, -tapComplex.im); // t^* = a e^{-j\theta}
+
+  // Exact 2x2 transformer Y_bus block:
+  // Y_ii = (y_t + y_m/2) / a^2
+  // Y_ij = -y_t / t^*   (from-bus off-diagonal uses conjugate)
+  // Y_ji = -y_t / t     (to-bus off-diagonal uses t -> asymmetric when theta != 0!)
+  // Y_jj = y_t + y_m/2
+  const y11 = cScale(cAdd(ySeries, yShuntHalf), 1 / (a * a));
+  const y12 = cScale(cDiv(ySeries, tapConj), -1);
+  const y21 = cScale(cDiv(ySeries, tapComplex), -1);
+  const y22 = cAdd(ySeries, yShuntHalf);
+
+  const offDiagAsymmetryMag = cMag(cSub(y12, y21));
+  const isAsymmetric = Math.abs(input.phaseShiftDeg) > 1e-4;
+
+  const v1 = cpxFromPolar(input.vFromPu, input.angFromDeg);
+  const v2 = cpxFromPolar(input.vToPu, input.angToDeg);
+
+  // I_1 = Y_11 V_1 + Y_12 V_2 ; I_2 = Y_21 V_1 + Y_22 V_2
+  const i1 = cAdd(cMul(y11, v1), cMul(y12, v2));
+  const i2 = cAdd(cMul(y21, v1), cMul(y22, v2));
+
+  // S = V * I^*
+  const s12 = cMul(v1, cpx(i1.re, -i1.im));
+  const s21 = cMul(v2, cpx(i2.re, -i2.im));
+
+  const sBase = Math.max(1, input.sBaseMva);
+  const pFromToMw = s12.re * sBase;
+  const qFromToMvar = s12.im * sBase;
+  const pToFromMw = s21.re * sBase;
+  const qToFromMvar = s21.im * sBase;
+
+  return {
+    ySeries,
+    tapComplex,
+    y11,
+    y12,
+    y21,
+    y22,
+    offDiagAsymmetryMag,
+    isAsymmetric,
+    pFromToMw,
+    qFromToMvar,
+    pToFromMw,
+    qToFromMvar,
+    pLossMw: pFromToMw + pToFromMw,
+    qLossMvar: qFromToMvar + qToFromMvar,
+  };
+}
+
+// =========================================================================
+// 8. ZIP LOAD MODEL & P-V VOLTAGE STABILITY NOSE CURVE
+// =========================================================================
+export interface ZipLoadInput {
+  zPct: number;
+  iPct: number;
+  pPct: number;
+  vBusPu: number;
+  p0Pu: number;
+  q0Pu: number;
+  eSourcePu: number;
+  xLinePu: number;
+}
+
+export interface ZipLoadStabilityResult {
+  zFrac: number;
+  iFrac: number;
+  pFrac: number;
+  pAtVPu: number;
+  qAtVPu: number;
+  currentMagPu: number;
+  purePMaxPu: number;
+  purePVCritPu: number;
+  zipPMaxPu: number;
+  zipVCritPu: number;
+  pvNoseCurve: {
+    pLoadPu: number;
+    vPurePUpper: number | null;
+    vPurePLower: number | null;
+    vZipUpper: number | null;
+    vZipLower: number | null;
+  }[];
+  voltageResponseCurve: {
+    vPu: number;
+    pZipPu: number;
+    iZipPu: number;
+    iPurePPu: number;
+  }[];
+}
+
+export function computeZipLoadStability(
+  input: ZipLoadInput
+): ZipLoadStabilityResult {
+  const sumRaw = Math.max(1e-6, input.zPct + input.iPct + input.pPct);
+  const zFrac = Math.max(0, input.zPct) / sumRaw;
+  const iFrac = Math.max(0, input.iPct) / sumRaw;
+  const pFrac = Math.max(0, input.pPct) / sumRaw;
+
+  const v = Math.max(0.2, input.vBusPu);
+  const pFactor = zFrac * v * v + iFrac * v + pFrac;
+  const pAtVPu = input.p0Pu * pFactor;
+  const qAtVPu = input.q0Pu * pFactor;
+  const currentMagPu = Math.hypot(pAtVPu, qAtVPu) / v;
+
+  // Solve 2-bus radial lossless feeder: E = 1.05 pu, X = xLinePu, power factor cos(phi)
+  const E = Math.max(0.9, input.eSourcePu);
+  const X = Math.max(0.05, input.xLinePu);
+  const tanPhi = input.p0Pu > 1e-4 ? input.q0Pu / input.p0Pu : 0.25;
+
+  // Pure Constant-P P-V analytical curve:
+  // V^4 + (2*P*X*tanPhi - E^2)*V^2 + (P^2 * X^2 * (1 + tanPhi^2)) = 0
+  const solvePurePV = (P: number): { upper: number | null; lower: number | null } => {
+    const b = 2 * P * X * tanPhi - E * E;
+    const c = P * P * X * X * (1 + tanPhi * tanPhi);
+    const disc = b * b - 4 * c;
+    if (disc < 0 || b > 0) return { upper: null, lower: null };
+    const u1 = (-b + Math.sqrt(disc)) / 2;
+    const u2 = (-b - Math.sqrt(disc)) / 2;
+    return {
+      upper: u1 > 0 ? Number(Math.sqrt(u1).toFixed(3)) : null,
+      lower: u2 > 0 ? Number(Math.sqrt(u2).toFixed(3)) : null,
+    };
+  };
+
+  // Pure constant-P nose maximum: E^2 / (2*X*(sqrt(1+tanPhi^2) + tanPhi))
+  const purePMaxPu =
+    (E * E) / (2 * X * (Math.sqrt(1 + tanPhi * tanPhi) + tanPhi));
+  const purePVCritPu = E / Math.sqrt(2 * (1 + tanPhi / Math.sqrt(1 + tanPhi * tanPhi)));
+
+  // For arbitrary ZIP blend (Z_f V^2 + I_f V + P_f), sweep V from 0.05 to E to trace P_0(V) = P_grid(V)/factor(V)
+  const vSweepPts: { v: number; p0Capable: number }[] = [];
+  let zipPMaxPu = 0;
+  let zipVCritPu = 0.5;
+  for (let i = 10; i <= 220; i++) {
+    const vv = (E * i) / 220;
+    const A = X * X * (1 + tanPhi * tanPhi);
+    const B = 2 * X * tanPhi * vv * vv;
+    const C = vv * vv * (vv * vv - E * E);
+    const disc = B * B - 4 * A * C;
+    if (disc >= 0) {
+      const pDelivered = (-B + Math.sqrt(disc)) / (2 * A);
+      const scaleZip = Math.max(0.1, zFrac * vv * vv + iFrac * vv + pFrac);
+      const p0Capable = pDelivered / scaleZip;
+      if (p0Capable >= 0) {
+        vSweepPts.push({ v: vv, p0Capable });
+        if (p0Capable > zipPMaxPu) {
+          zipPMaxPu = p0Capable;
+          zipVCritPu = vv;
+        }
+      }
+    }
+  }
+
+  const maxPlotP = Math.max(purePMaxPu * 1.1, Math.min(zipPMaxPu * 1.05, purePMaxPu * 2.2));
+  const pvNoseCurve: ZipLoadStabilityResult['pvNoseCurve'] = [];
+  for (let k = 0; k <= 24; k++) {
+    const pTarget = (maxPlotP * k) / 24;
+    const pureRes = solvePurePV(pTarget);
+
+    const upperMatches = vSweepPts.filter((pt) => pt.v >= zipVCritPu && pt.p0Capable >= pTarget);
+    const lowerMatches = vSweepPts.filter((pt) => pt.v <= zipVCritPu && pt.p0Capable >= pTarget);
+
+    let vZipUpper: number | null = null;
+    if (pTarget <= zipPMaxPu && upperMatches.length > 0) {
+      let best = upperMatches[upperMatches.length - 1];
+      for (const m of upperMatches) {
+        if (Math.abs(m.p0Capable - pTarget) < Math.abs(best.p0Capable - pTarget)) {
+          best = m;
+        }
+      }
+      vZipUpper = Number(best.v.toFixed(3));
+    }
+
+    let vZipLower: number | null = null;
+    if (pTarget <= zipPMaxPu && lowerMatches.length > 0) {
+      let best = lowerMatches[0];
+      for (const m of lowerMatches) {
+        if (Math.abs(m.p0Capable - pTarget) < Math.abs(best.p0Capable - pTarget)) {
+          best = m;
+        }
+      }
+      vZipLower = Number(best.v.toFixed(3));
+    }
+
+    pvNoseCurve.push({
+      pLoadPu: Number(pTarget.toFixed(3)),
+      vPurePUpper: pureRes.upper,
+      vPurePLower: pureRes.lower,
+      vZipUpper,
+      vZipLower,
+    });
+  }
+
+  const voltageResponseCurve: ZipLoadStabilityResult['voltageResponseCurve'] = [];
+  for (let iv = 50; iv <= 115; iv += 5) {
+    const vv = iv / 100;
+    const fZip = zFrac * vv * vv + iFrac * vv + pFrac;
+    const pZip = input.p0Pu * fZip;
+    const sZip = Math.hypot(pZip, input.q0Pu * fZip);
+    const sPureP = Math.hypot(input.p0Pu, input.q0Pu);
+    voltageResponseCurve.push({
+      vPu: vv,
+      pZipPu: Number(pZip.toFixed(3)),
+      iZipPu: Number((sZip / vv).toFixed(3)),
+      iPurePPu: Number((sPureP / vv).toFixed(3)),
+    });
+  }
+
+  return {
+    zFrac,
+    iFrac,
+    pFrac,
+    pAtVPu,
+    qAtVPu,
+    currentMagPu,
+    purePMaxPu,
+    purePVCritPu,
+    zipPMaxPu,
+    zipVCritPu,
+    pvNoseCurve,
+    voltageResponseCurve,
+  };
+}
+
+// =========================================================================
+// 9. MULTI-BUS Z_BUS MATRIX SHORT-CIRCUIT & IEC 60909 FAULT DUTY
+// =========================================================================
+export interface ZbusShortCircuitInput {
+  faultBusIdx: 0 | 1 | 2 | 3;
+  iecCFactor: number;
+  faultResistancePu: number;
+  xrSystemRatio: number;
+  sBaseMva: number;
+  vBusKvList: [number, number, number, number];
+}
+
+export interface ZbusShortCircuitResult {
+  busNames: [string, string, string, string];
+  zBusX: number[][];
+  zkkMagPu: number;
+  iSymPu: number;
+  iSymKa: number;
+  kappaPeakFactor: number;
+  iPeakAsymKa: number;
+  sFaultMva: number;
+  busPostFaultV: {
+    busName: string;
+    vBaseKv: number;
+    vPostPu: number;
+    sagPct: number;
+  }[];
+}
+
+function invertRealMatrix(mat: number[][]): number[][] {
+  const n = mat.length;
+  const aug = mat.map((row, i) => [
+    ...row,
+    ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
+  ]);
+
+  for (let col = 0; col < n; col++) {
+    let pivotRow = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(aug[r][col]) > Math.abs(aug[pivotRow][col])) {
+        pivotRow = r;
+      }
+    }
+    if (Math.abs(aug[pivotRow][col]) < 1e-12) continue;
+    [aug[col], aug[pivotRow]] = [aug[pivotRow], aug[col]];
+    const piv = aug[col][col];
+    for (let c = 0; c < 2 * n; c++) aug[col][c] /= piv;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = aug[r][col];
+      for (let c = 0; c < 2 * n; c++) aug[r][c] -= f * aug[col][c];
+    }
+  }
+  return aug.map((row) => row.slice(n));
+}
+
+export function computeZbusShortCircuit(
+  input: ZbusShortCircuitInput
+): ZbusShortCircuitResult {
+  const busNames: [string, string, string, string] = [
+    'Bus 1 · Gen Terminal',
+    'Bus 2 · HV Step-Up',
+    'Bus 3 · Remote Sub',
+    'Bus 4 · Dist Feeder',
+  ];
+
+  const b1ref = 1 / 0.18;
+  const b3ref = 1 / 0.45;
+  const b12 = 1 / 0.10;
+  const b23 = 1 / 0.22;
+  const b34 = 1 / 0.12;
+
+  const bMat = [
+    [b1ref + b12, -b12, 0, 0],
+    [-b12, b12 + b23, -b23, 0],
+    [0, -b23, b23 + b34 + b3ref, -b34],
+    [0, 0, -b34, b34],
+  ];
+
+  const zBusX = invertRealMatrix(bMat);
+  const k = input.faultBusIdx;
+  const xkk = zBusX[k][k];
+  const rSystem = xkk / Math.max(1, input.xrSystemRatio);
+  const rTotal = rSystem + Math.max(0, input.faultResistancePu);
+  const zTotalMag = Math.hypot(rTotal, xkk);
+
+  const cFactor = Math.max(0.9, input.iecCFactor);
+  const iSymPu = cFactor / Math.max(1e-5, zTotalMag);
+  const vBusKv = input.vBusKvList[k];
+  const iBaseKa = input.sBaseMva / (Math.sqrt(3) * Math.max(0.4, vBusKv));
+  const iSymKa = iSymPu * iBaseKa;
+
+  const rxEffective = rTotal / Math.max(1e-5, xkk);
+  const kappaPeakFactor = 1.02 + 0.98 * Math.exp(-3 * rxEffective);
+  const iPeakAsymKa = kappaPeakFactor * Math.SQRT2 * iSymKa;
+  const sFaultMva = iSymPu * input.sBaseMva;
+
+  const iFaultComplex = cDiv(cpx(cFactor, 0), cpx(rTotal, xkk));
+  const busPostFaultV = busNames.map((busName, idx) => {
+    const zik = cpx(zBusX[idx][k] / Math.max(1, input.xrSystemRatio), zBusX[idx][k]);
+    const vDrop = cMul(zik, iFaultComplex);
+    const vPost = cSub(cpx(cFactor, 0), vDrop);
+    const vPostPu = Math.max(0, cMag(vPost));
+    return {
+      busName,
+      vBaseKv: input.vBusKvList[idx],
+      vPostPu,
+      sagPct: Math.max(0, (1 - vPostPu / cFactor) * 100),
+    };
+  });
+
+  return {
+    busNames,
+    zBusX,
+    zkkMagPu: zTotalMag,
+    iSymPu,
+    iSymKa,
+    kappaPeakFactor,
+    iPeakAsymKa,
+    sFaultMva,
+    busPostFaultV,
+  };
+}
+
+// =========================================================================
+// 10. DOMMEL EMTP TRAPEZOIDAL ELECTROMAGNETIC TRANSIENT (EMT) SIMULATOR
+// =========================================================================
+export interface EmtSimulationInput {
+  vLineRmsKv: number;
+  freqHz: 50 | 60;
+  closingAngleDeg: number;
+  dtUs: number;
+  lSourceMh: number;
+  rSourceOhm: number;
+  cShuntUf: number;
+  preInsertionR_Ohm: number;
+  totalTimeMs: number;
+}
+
+export interface EmtSimulationResult {
+  glS: number;
+  gcS: number;
+  fRingHz: number;
+  vPeakSteadyKv: number;
+  maxTransientKv: number;
+  overvoltagePu: number;
+  peakInrushKa: number;
+  waveform: {
+    tMs: number;
+    vBusKv: number;
+    vSteadyKv: number;
+    iLineKa: number;
+  }[];
+}
+
+export function simulateEmtTrapezoidal(
+  input: EmtSimulationInput
+): EmtSimulationResult {
+  const dt = Math.max(5e-6, input.dtUs * 1e-6);
+  const L = Math.max(1e-3, input.lSourceMh * 1e-3);
+  const C = Math.max(0.05e-6, input.cShuntUf * 1e-6);
+  const R = Math.max(0.05, input.rSourceOhm + Math.max(0, input.preInsertionR_Ohm));
+
+  // Dommel companion conductances:
+  // Inductor: G_L = dt / (2L) ; Capacitor: G_C = 2C / dt
+  const glS = dt / (2 * L);
+  const gcS = (2 * C) / dt;
+  const rTheveninL = R + 1 / glS;
+  const gBranch = 1 / rTheveninL;
+
+  const vPeakSteadyKv = (input.vLineRmsKv * Math.SQRT2) / Math.sqrt(3);
+  const omega = 2 * Math.PI * input.freqHz;
+  const phiRad = (input.closingAngleDeg * Math.PI) / 180;
+  const fRingHz = 1 / (2 * Math.PI * Math.sqrt(L * C));
+
+  const totalSec = Math.max(0.005, input.totalTimeMs * 1e-3);
+  const totalSteps = Math.min(2500, Math.round(totalSec / dt));
+  const sampleStride = Math.max(1, Math.floor(totalSteps / 180));
+
+  let vBus = 0;
+  let iL = 0;
+  let vLPrev = vPeakSteadyKv * Math.sin(phiRad);
+  let iC = 0;
+  let maxTransientKv = 0;
+  let peakInrushKa = 0;
+  const waveform: EmtSimulationResult['waveform'] = [
+    {
+      tMs: 0,
+      vBusKv: 0,
+      vSteadyKv: Number((vPeakSteadyKv * Math.sin(phiRad)).toFixed(2)),
+      iLineKa: 0,
+    },
+  ];
+
+  for (let step = 1; step <= totalSteps; step++) {
+    const t = step * dt;
+    const vs = vPeakSteadyKv * Math.sin(omega * t + phiRad);
+
+    // Dommel trapezoidal Norton equivalents:
+    // i_L(t) = G_L * v_L(t) + ihL  =>  v_L(t) = (i_L(t) - ihL)/G_L
+    // v_s(t) - v_C(t) = R*i_L(t) + v_L(t) => i_L(t) = gBranch * (v_s(t) - v_C(t) + ihL/G_L)
+    const ihL = iL + glS * vLPrev;
+    const ihC = -iC - gcS * vBus;
+
+    const rhs = gBranch * (vs + ihL / glS) - ihC;
+    const vNext = rhs / (gBranch + gcS);
+
+    const iNext = gBranch * (vs - vNext + ihL / glS);
+    const vLNext = vs - vNext - R * iNext;
+    const iCNext = gcS * vNext + ihC;
+
+    vBus = vNext;
+    iL = iNext;
+    vLPrev = vLNext;
+    iC = iCNext;
+
+    maxTransientKv = Math.max(maxTransientKv, Math.abs(vBus));
+    peakInrushKa = Math.max(peakInrushKa, Math.abs(iL));
+
+    if (step % sampleStride === 0 || step === totalSteps) {
+      waveform.push({
+        tMs: Number((t * 1000).toFixed(3)),
+        vBusKv: Number(vBus.toFixed(2)),
+        vSteadyKv: Number(vs.toFixed(2)),
+        iLineKa: Number(iL.toFixed(3)),
+      });
+    }
+  }
+
+  return {
+    glS,
+    gcS,
+    fRingHz,
+    vPeakSteadyKv,
+    maxTransientKv,
+    overvoltagePu: vPeakSteadyKv > 1e-4 ? maxTransientKv / vPeakSteadyKv : 1,
+    peakInrushKa,
+    waveform,
+  };
+}
+
+// =========================================================================
+// 11. EMS WEIGHTED LEAST SQUARES (WLS) STATE ESTIMATION & BAD DATA DETECTION
+// =========================================================================
+export interface WlsStateEstInput {
+  noiseSigmaPu: number;
+  badMeterIdx: number;
+  badErrorPu: number;
+  removeFlaggedMeter: boolean;
+}
+
+export interface WlsMeterRow {
+  idx: number;
+  label: string;
+  zTrue: number;
+  zMeasured: number;
+  zEstimated: number;
+  sigma: number;
+  residual: number;
+  normResidual: number;
+  isSuspect: boolean;
+  isRemoved: boolean;
+}
+
+export interface WlsStateEstResult {
+  convergedIters: number;
+  chiSqJ: number;
+  chiSqThreshold95: number;
+  dof: number;
+  badDataDetected: boolean;
+  flaggedMeterLabel: string | null;
+  maxNormResidual: number;
+  trueStates: { label: string; value: number; unit: string }[];
+  estStates: { label: string; value: number; unit: string; err: number }[];
+  meters: WlsMeterRow[];
+}
+
+function solveLinearNxN(aMat: number[][], bVec: number[]): number[] {
+  const n = bVec.length;
+  const aug = aMat.map((r, i) => [...r, bVec[i]]);
+  for (let col = 0; col < n; col++) {
+    let pivRow = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(aug[r][col]) > Math.abs(aug[pivRow][col])) pivRow = r;
+    }
+    [aug[col], aug[pivRow]] = [aug[pivRow], aug[col]];
+    const piv = aug[col][col];
+    if (Math.abs(piv) < 1e-12) continue;
+    for (let c = col; c <= n; c++) aug[col][c] /= piv;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = aug[r][col];
+      for (let c = col; c <= n; c++) aug[r][c] -= f * aug[col][c];
+    }
+  }
+  return aug.map((r) => r[n]);
+}
+
+export function solveWlsStateEstimation(
+  input: WlsStateEstInput
+): WlsStateEstResult {
+  const V1 = 1.02;
+  const b12 = 10.0;
+  const b13 = 5.0;
+  const b23 = 8.0;
+
+  const xTrue = [-0.082, -0.145, 0.992, 0.968];
+
+  const evalH = (x: number[]): number[] => {
+    const [th2, th3, v2, v3] = x;
+    const p12 = V1 * v2 * b12 * Math.sin(-th2);
+    const p13 = V1 * v3 * b13 * Math.sin(-th3);
+    const p23 = v2 * v3 * b23 * Math.sin(th2 - th3);
+    const p2 =
+      v2 * V1 * b12 * Math.sin(th2) + v2 * v3 * b23 * Math.sin(th2 - th3);
+    const p3 =
+      v3 * V1 * b13 * Math.sin(th3) + v3 * v2 * b23 * Math.sin(th3 - th2);
+    const q12 = V1 * (V1 - v2 * Math.cos(-th2)) * b12;
+    return [v2, v3, p12, p13, p23, p2, p3, q12];
+  };
+
+  const meterLabels = [
+    'Bus 2 Voltage |V₂| (pu)',
+    'Bus 3 Voltage |V₃| (pu)',
+    'Line 1→2 Flow P₁₂ (pu)',
+    'Line 1→3 Flow P₁₃ (pu)',
+    'Line 2→3 Flow P₂₃ (pu)',
+    'Bus 2 Net Inj P₂ (pu)',
+    'Bus 3 Net Inj P₃ (pu)',
+    'Line 1→2 Reactive Q₁₂ (pu)',
+  ];
+
+  const zTrue = evalH(xTrue);
+  const noiseTemplate = [0.65, -0.85, 1.1, -0.55, 0.4, -0.95, 0.72, -0.48];
+  const sigmaBase = Math.max(0.002, input.noiseSigmaPu);
+  const sigmas = meterLabels.map((_, idx) =>
+    idx < 2 ? sigmaBase * 0.75 : sigmaBase * 1.15
+  );
+
+  const zMeasured = zTrue.map((val, idx) => {
+    const err = idx === input.badMeterIdx ? input.badErrorPu : 0;
+    return val + noiseTemplate[idx] * sigmas[idx] + err;
+  });
+
+  const runWls = (activeIndices: number[]) => {
+    const x = [0, 0, 1.0, 1.0];
+    const m = activeIndices.length;
+    const n = 4;
+    let iters = 0;
+
+    const computeJacobian = (st: number[]) => {
+      const eps = 1e-6;
+      const base = evalH(st);
+      const H: number[][] = Array.from({ length: m }, () => Array(n).fill(0));
+      for (let j = 0; j < n; j++) {
+        const xp = [...st];
+        xp[j] += eps;
+        const hp = evalH(xp);
+        for (let row = 0; row < m; row++) {
+          const mIdx = activeIndices[row];
+          H[row][j] = (hp[mIdx] - base[mIdx]) / eps;
+        }
+      }
+      return H;
+    };
+
+    let HLast = computeJacobian(x);
+    let gainInv: number[][] = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (__, j) => (i === j ? 1 : 0))
+    );
+
+    for (let k = 0; k < 12; k++) {
+      iters = k + 1;
+      const hx = evalH(x);
+      HLast = computeJacobian(x);
+
+      const G: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
+      const rhs: number[] = Array(n).fill(0);
+
+      for (let r = 0; r < m; r++) {
+        const mIdx = activeIndices[r];
+        const w = 1 / (sigmas[mIdx] * sigmas[mIdx]);
+        const diff = zMeasured[mIdx] - hx[mIdx];
+        for (let i = 0; i < n; i++) {
+          rhs[i] += HLast[r][i] * w * diff;
+          for (let j = 0; j < n; j++) {
+            G[i][j] += HLast[r][i] * w * HLast[r][j];
+          }
+        }
+      }
+
+      const dx = solveLinearNxN(G, rhs);
+      for (let i = 0; i < n; i++) x[i] += dx[i];
+      gainInv = invertRealMatrix(G);
+      if (Math.max(...dx.map(Math.abs)) < 1e-7) break;
+    }
+
+    const hxFinal = evalH(x);
+    let chiSqJ = 0;
+    const normResMap: Record<number, number> = {};
+
+    for (let r = 0; r < m; r++) {
+      const mIdx = activeIndices[r];
+      const resid = zMeasured[mIdx] - hxFinal[mIdx];
+      const rVar = sigmas[mIdx] * sigmas[mIdx];
+      chiSqJ += (resid * resid) / rVar;
+
+      let hGinvHt = 0;
+      for (let i = 0; i < n; i++) {
+        let sumJ = 0;
+        for (let j = 0; j < n; j++) {
+          sumJ += gainInv[i][j] * HLast[r][j];
+        }
+        hGinvHt += HLast[r][i] * sumJ;
+      }
+      const omegaDiag = Math.max(1e-9, rVar - hGinvHt);
+      normResMap[mIdx] = Math.abs(resid) / Math.sqrt(omegaDiag);
+    }
+
+    return { x, hxFinal, chiSqJ, iters, normResMap };
+  };
+
+  const allIndices = [0, 1, 2, 3, 4, 5, 6, 7];
+  const pass1 = runWls(allIndices);
+  let bestFlagIdx = -1;
+  let maxNr1 = 0;
+  for (const idx of allIndices) {
+    if ((pass1.normResMap[idx] ?? 0) > maxNr1) {
+      maxNr1 = pass1.normResMap[idx];
+      bestFlagIdx = idx;
+    }
+  }
+
+  const shouldPurge =
+    input.removeFlaggedMeter && maxNr1 > 3.0 && bestFlagIdx >= 0;
+
+  const activeFinal = shouldPurge
+    ? allIndices.filter((i) => i !== bestFlagIdx)
+    : allIndices;
+  const finalRun = shouldPurge ? runWls(activeFinal) : pass1;
+  const dof = activeFinal.length - 4;
+  const chiSqThreshold95 = dof === 3 ? 7.815 : 9.488;
+
+  let maxNormResidual = 0;
+  let flaggedMeterLabel: string | null = null;
+  const meters: WlsMeterRow[] = allIndices.map((idx) => {
+    const isRemoved = shouldPurge && idx === bestFlagIdx;
+    const zEst = finalRun.hxFinal[idx];
+    const residual = zMeasured[idx] - zEst;
+    const normResidual = isRemoved ? 0 : finalRun.normResMap[idx] ?? 0;
+    const isSuspect = !isRemoved && normResidual > 3.0;
+    if (normResidual > maxNormResidual) {
+      maxNormResidual = normResidual;
+      if (isSuspect) flaggedMeterLabel = meterLabels[idx];
+    }
+    return {
+      idx,
+      label: meterLabels[idx],
+      zTrue: zTrue[idx],
+      zMeasured: zMeasured[idx],
+      zEstimated: zEst,
+      sigma: sigmas[idx],
+      residual,
+      normResidual,
+      isSuspect,
+      isRemoved,
+    };
+  });
+
+  const radToDeg = 180 / Math.PI;
+  const stateDefs = [
+    { label: 'Bus 2 Angle θ₂', idx: 0, scale: radToDeg, unit: '°' },
+    { label: 'Bus 3 Angle θ₃', idx: 1, scale: radToDeg, unit: '°' },
+    { label: 'Bus 2 Voltage |V₂|', idx: 2, scale: 1, unit: 'pu' },
+    { label: 'Bus 3 Voltage |V₃|', idx: 3, scale: 1, unit: 'pu' },
+  ];
+
+  const trueStates = stateDefs.map((s) => ({
+    label: s.label,
+    value: xTrue[s.idx] * s.scale,
+    unit: s.unit,
+  }));
+
+  const estStates = stateDefs.map((s) => {
+    const val = finalRun.x[s.idx] * s.scale;
+    const truth = xTrue[s.idx] * s.scale;
+    return {
+      label: s.label,
+      value: val,
+      unit: s.unit,
+      err: val - truth,
+    };
+  });
+
+  return {
+    convergedIters: finalRun.iters,
+    chiSqJ: finalRun.chiSqJ,
+    chiSqThreshold95,
+    dof,
+    badDataDetected: finalRun.chiSqJ > chiSqThreshold95 || maxNormResidual > 3.0,
+    flaggedMeterLabel,
+    maxNormResidual,
+    trueStates,
+    estStates,
+    meters,
+  };
+}
+
+
 

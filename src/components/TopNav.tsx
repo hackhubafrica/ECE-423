@@ -54,6 +54,33 @@ const NAV_ITEMS_481: { id: WorkspaceTab; label: string }[] = [
   { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
 ];
 
+const NAV_ITEMS_362: { id: WorkspaceTab; label: string }[] = [
+  { id: WorkspaceTab.SPRINT, label: 'Study Sprint' },
+  { id: WorkspaceTab.THEORY, label: 'Theory & Java/C++' },
+  { id: WorkspaceTab.LABS, label: 'DSA Labs' },
+  { id: WorkspaceTab.BENCH, label: 'Storage Bench' },
+  { id: WorkspaceTab.SOLVER, label: 'Solver & Examples' },
+  { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
+];
+
+const NAV_ITEMS_363: { id: WorkspaceTab; label: string }[] = [
+  { id: WorkspaceTab.SPRINT, label: 'Study Sprint' },
+  { id: WorkspaceTab.THEORY, label: 'Theory & Languages' },
+  { id: WorkspaceTab.LABS, label: 'OOP Labs' },
+  { id: WorkspaceTab.BENCH, label: 'Tri-Lang Bench' },
+  { id: WorkspaceTab.SOLVER, label: 'Solver & Examples' },
+  { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
+];
+
+const NAV_ITEMS_341: { id: WorkspaceTab; label: string }[] = [
+  { id: WorkspaceTab.SPRINT, label: 'Study Sprint' },
+  { id: WorkspaceTab.THEORY, label: 'Theory & Proofs' },
+  { id: WorkspaceTab.LABS, label: 'EM Wave Labs' },
+  { id: WorkspaceTab.BENCH, label: 'Equations Bench' },
+  { id: WorkspaceTab.SOLVER, label: 'Solvers & Examples' },
+  { id: WorkspaceTab.QUIZ, label: 'Timed Quiz' },
+];
+
 export const TopNav: React.FC<TopNavProps> = ({
   course = 'ece423',
   activeTab,
@@ -61,7 +88,13 @@ export const TopNav: React.FC<TopNavProps> = ({
   onStartCatQuiz,
 }) => {
   const navItems =
-    course === 'ece382'
+    course === 'ece341'
+      ? NAV_ITEMS_341
+      : course === 'coe363'
+      ? NAV_ITEMS_363
+      : course === 'coe362'
+      ? NAV_ITEMS_362
+      : course === 'ece382'
       ? NAV_ITEMS_382
       : course === 'ece481'
       ? NAV_ITEMS_481
@@ -71,7 +104,13 @@ export const TopNav: React.FC<TopNavProps> = ({
       ? NAV_ITEMS_433
       : NAV_ITEMS_423;
   const wordmark =
-    course === 'ece382'
+    course === 'ece341'
+      ? 'ECE 341 Lab'
+      : course === 'coe363'
+      ? 'COE 363 Lab'
+      : course === 'coe362'
+      ? 'COE 362 Lab'
+      : course === 'ece382'
       ? 'ECE 382 Lab'
       : course === 'ece481'
       ? 'ECE 481 Lab'

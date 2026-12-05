@@ -88,6 +88,31 @@ const TOPIC_TO_ROUTE: Record<
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
     recommendedCalc: 'pu_traveling_wave',
   },
+  'Transformers & Phase-Shift Y_bus': {
+    syllabusTopicId: 'pwr_tx_tap_ybus',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'tx_ybus_2x2',
+  },
+  'ZIP Loads & Voltage Stability': {
+    syllabusTopicId: 'pwr_zip_loads',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'zip_load',
+  },
+  'Z_bus Short-Circuit & IEC 60909': {
+    syllabusTopicId: 'pwr_zbus_short_circuit',
+    recommendedLab: PowerLabType.SYMMETRICAL_FAULTS,
+    recommendedCalc: 'power_faults',
+  },
+  'EMT Trapezoidal Simulation': {
+    syllabusTopicId: 'pwr_emt_simulation',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'emt_trapezoidal',
+  },
+  'EMS WLS State Estimation': {
+    syllabusTopicId: 'pwr_state_estimation',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'wls_state_est',
+  },
 };
 
 export const POWER_SOLVER_TO_SYLLABUS: Record<string, string> = {
@@ -100,6 +125,10 @@ export const POWER_SOLVER_TO_SYLLABUS: Record<string, string> = {
   symmetrical_comp: 'pwr_symmetrical_transform',
   power_faults: 'pwr_unbalanced_faults',
   pu_traveling_wave: 'pwr_bewley_lattice',
+  tx_ybus_2x2: 'pwr_tx_tap_ybus',
+  zip_load: 'pwr_zip_loads',
+  emt_trapezoidal: 'pwr_emt_simulation',
+  wls_state_est: 'pwr_state_estimation',
 };
 
 export function computePowerWeakTopics(progress: PowerProgressState) {

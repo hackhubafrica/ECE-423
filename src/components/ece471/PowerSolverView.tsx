@@ -6,16 +6,21 @@ import { PowerFailedAttempt, PowerModule } from '../../types/ece471';
 import {
   cAngDeg,
   cFmtPolar,
+  cFmtRect,
   cMag,
   computeBewleyLattice,
   computeLineParameters,
   computePeekCorona,
+  computeTransformerYbus2x2,
+  computeZipLoadStability,
   cpx,
   cpxFromPolar,
   decomposeSymmetrical,
   FaultType,
+  simulateEmtTrapezoidal,
   solveEconomicDispatch,
   solvePowerFault,
+  solveWlsStateEstimation,
 } from '../../utils/powerMath';
 
 interface PowerSolverViewProps {
@@ -36,7 +41,11 @@ type CalcKey =
   | 'econ_dispatch'
   | 'symmetrical_comp'
   | 'power_faults'
-  | 'pu_traveling_wave';
+  | 'pu_traveling_wave'
+  | 'tx_ybus_2x2'
+  | 'zip_load'
+  | 'emt_trapezoidal'
+  | 'wls_state_est';
 
 const CALC_TABS: { id: CalcKey; label: string }[] = [
   { id: 'dc_ac_resistance', label: '1. DC/AC Resistance (Q3)' },
@@ -48,6 +57,10 @@ const CALC_TABS: { id: CalcKey; label: string }[] = [
   { id: 'symmetrical_comp', label: '7. Fortescue 0/1/2' },
   { id: 'power_faults', label: '8. SLG / LL / DLG Faults' },
   { id: 'pu_traveling_wave', label: '9. Bewley Wave Lattice' },
+  { id: 'tx_ybus_2x2', label: '10. Tx 2×2 Y_bus' },
+  { id: 'zip_load', label: '11. ZIP Load Sag' },
+  { id: 'emt_trapezoidal', label: '12. Dommel EMT' },
+  { id: 'wls_state_est', label: '13. EMS WLS State Est' },
 ];
 
 export const PowerSolverView: React.FC<PowerSolverViewProps> = ({
@@ -263,6 +276,81 @@ export const PowerSolverView: React.FC<PowerSolverViewProps> = ({
     [bwV, bwZs, bwZc]
   );
 
+  // Calc 10: Transformer 2x2 Y_bus
+  const [txTap, setTxTap] = useState(1.05);
+  const [txShift, setTxShift] = useState(15);
+  const [txX, setTxX] = useState(0.1);
+  const txCalc = useMemo(
+    () =>
+      computeTransformerYbus2x2({
+        rPu: 0,
+        xPu: txX,
+        bMagPu: 0,
+        tapRatioA: txTap,
+        phaseShiftDeg: txShift,
+        vFromPu: 1.0,
+        angFromDeg: 0,
+        vToPu: 1.0,
+        angToDeg: 0,
+        sBaseMva: 100,
+      }),
+    [txTap, txShift, txX]
+  );
+
+  // Calc 11: ZIP Load
+  const [zipZ, setZipZ] = useState(40);
+  const [zipI, setZipI] = useState(30);
+  const [zipP, setZipP] = useState(30);
+  const [zipV, setZipV] = useState(0.85);
+  const zipCalc = useMemo(
+    () =>
+      computeZipLoadStability({
+        zPct: zipZ,
+        iPct: zipI,
+        pPct: zipP,
+        vBusPu: zipV,
+        p0Pu: 1.0,
+        q0Pu: 0.0,
+        eSourcePu: 1.05,
+        xLinePu: 0.3,
+      }),
+    [zipZ, zipI, zipP, zipV]
+  );
+
+  // Calc 12: Dommel EMT
+  const [emtDt, setEmtDt] = useState(20);
+  const [emtL, setEmtL] = useState(25);
+  const [emtC, setEmtC] = useState(8);
+  const emtCalc = useMemo(
+    () =>
+      simulateEmtTrapezoidal({
+        vLineRmsKv: 132,
+        freqHz: 50,
+        closingAngleDeg: 90,
+        dtUs: emtDt,
+        lSourceMh: emtL,
+        rSourceOhm: 2.0,
+        cShuntUf: emtC,
+        preInsertionR_Ohm: 0,
+        totalTimeMs: 20,
+      }),
+    [emtDt, emtL, emtC]
+  );
+
+  // Calc 13: EMS WLS State Estimation
+  const [seBadErr, setSeBadErr] = useState(0.35);
+  const [sePurge, setSePurge] = useState(false);
+  const seCalc = useMemo(
+    () =>
+      solveWlsStateEstimation({
+        noiseSigmaPu: 0.01,
+        badMeterIdx: 2,
+        badErrorPu: seBadErr,
+        removeFlaggedMeter: sePurge,
+      }),
+    [seBadErr, sePurge]
+  );
+
   // Hand check
   const [handInput, setHandInput] = useState('');
   const [handFeedback, setHandFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -288,6 +376,14 @@ export const PowerSolverView: React.FC<PowerSolverViewProps> = ({
         return { label: 'Fault current |I_f| (kA)', expected: fltCalc.faultCurrentKa, module: PowerModule.FAULTS };
       case 'pu_traveling_wave':
         return { label: 'First open-end Load V (kV)', expected: bwCalc.bounces[0]?.loadVoltageKv ?? 0, module: PowerModule.TRANSIENTS };
+      case 'tx_ybus_2x2':
+        return { label: 'Off-diagonal |Y₁₂ − Y₂₁| (pu)', expected: txCalc.offDiagAsymmetryMag, module: PowerModule.NETWORK_MODELS };
+      case 'zip_load':
+        return { label: 'ZIP load P(V) (pu)', expected: zipCalc.pAtVPu, module: PowerModule.NETWORK_MODELS };
+      case 'emt_trapezoidal':
+        return { label: 'Peak EMT bus voltage (kV)', expected: emtCalc.maxTransientKv, module: PowerModule.EMS_EMT };
+      case 'wls_state_est':
+        return { label: 'WLS objective J(x̂)', expected: seCalc.chiSqJ, module: PowerModule.EMS_EMT };
     }
   };
 
@@ -588,6 +684,105 @@ export const PowerSolverView: React.FC<PowerSolverViewProps> = ({
           </div>
         )}
 
+        {activeCalc === 'tx_ybus_2x2' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="text-[11px] text-slate-500">Tap ratio a</label>
+                <input type="number" step={0.01} value={txTap} onChange={(e) => setTxTap(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">Shift θ (deg)</label>
+                <input type="number" step={1} value={txShift} onChange={(e) => setTxShift(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">Leakage x (pu)</label>
+                <input type="number" step={0.01} value={txX} onChange={(e) => setTxX(Math.max(0.01, Number(e.target.value)))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs space-y-1.5">
+              <div>Y₁₁ = <strong>{cFmtRect(txCalc.y11, 3)}</strong> | Y₂₂ = <strong>{cFmtRect(txCalc.y22, 3)}</strong></div>
+              <div>Y₁₂ = <strong>{cFmtRect(txCalc.y12, 3)}</strong> | Y₂₁ = <strong>{cFmtRect(txCalc.y21, 3)}</strong></div>
+              <div>Asymmetry |Y₁₂ − Y₂₁|: <strong className="text-emerald-800">{txCalc.offDiagAsymmetryMag.toFixed(3)} pu</strong></div>
+            </div>
+          </div>
+        )}
+
+        {activeCalc === 'zip_load' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-4 gap-2 text-xs">
+              <div>
+                <label className="text-[11px] text-slate-500">Z%</label>
+                <input type="number" step={5} value={zipZ} onChange={(e) => setZipZ(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">I%</label>
+                <input type="number" step={5} value={zipI} onChange={(e) => setZipI(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">P%</label>
+                <input type="number" step={5} value={zipP} onChange={(e) => setZipP(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">V (pu)</label>
+                <input type="number" step={0.01} value={zipV} onChange={(e) => setZipV(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs space-y-1.5">
+              <div>ZIP Active Power P(V): <strong className="text-emerald-800">{zipCalc.pAtVPu.toFixed(4)} pu</strong></div>
+              <div>ZIP Current |I(V)|: <strong>{zipCalc.currentMagPu.toFixed(4)} pu</strong> vs Pure-P: <strong>{(1 / Math.max(0.2, zipV)).toFixed(4)} pu</strong></div>
+              <div>Nose Limit: ZIP P_max = <strong>{zipCalc.zipPMaxPu.toFixed(3)} pu</strong> (Pure-P = {zipCalc.purePMaxPu.toFixed(3)} pu)</div>
+            </div>
+          </div>
+        )}
+
+        {activeCalc === 'emt_trapezoidal' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="text-[11px] text-slate-500">Step Δt (μs)</label>
+                <input type="number" step={5} min={5} value={emtDt} onChange={(e) => setEmtDt(Math.max(5, Number(e.target.value)))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">Source L (mH)</label>
+                <input type="number" step={1} min={1} value={emtL} onChange={(e) => setEmtL(Math.max(1, Number(e.target.value)))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label className="text-[11px] text-slate-500">Shunt C (μF)</label>
+                <input type="number" step={0.5} min={0.5} value={emtC} onChange={(e) => setEmtC(Math.max(0.5, Number(e.target.value)))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs space-y-1.5">
+              <div>G_L = Δt/(2L) = <strong>{(emtCalc.glS * 1e3).toFixed(4)} mS</strong> | G_C = 2C/Δt = <strong>{emtCalc.gcS.toFixed(4)} S</strong></div>
+              <div>Ringing f₀ = <strong>{emtCalc.fRingHz.toFixed(0)} Hz</strong> | Peak Inrush = <strong>{emtCalc.peakInrushKa.toFixed(2)} kA</strong></div>
+              <div>Peak Transient Voltage: <strong className="text-emerald-800">{emtCalc.maxTransientKv.toFixed(2)} kV ({emtCalc.overvoltagePu.toFixed(2)} pu)</strong></div>
+            </div>
+          </div>
+        )}
+
+        {activeCalc === 'wls_state_est' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-2 gap-3 text-xs items-end">
+              <div>
+                <label className="text-[11px] text-slate-500">Meter #3 Bad Error (pu)</label>
+                <input type="number" step={0.05} value={seBadErr} onChange={(e) => setSeBadErr(Number(e.target.value))} className="w-full rounded border border-slate-200 px-2 py-1.5 font-mono" />
+              </div>
+              <button
+                type="button"
+                onClick={() => setSePurge((v) => !v)}
+                className="cursor-pointer rounded border border-emerald-600 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-900 hover:bg-emerald-100"
+              >
+                {sePurge ? 'Restore Bad Meter' : 'Purge Max r_i^N & Re-Solve'}
+              </button>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs space-y-1.5">
+              <div>WLS J(x̂) = <strong className="text-emerald-800">{seCalc.chiSqJ.toFixed(3)}</strong> (χ²_0.95 = {seCalc.chiSqThreshold95.toFixed(2)})</div>
+              <div>Max |r_i^N| = <strong>{seCalc.maxNormResidual.toFixed(2)}</strong> ({seCalc.badDataDetected ? 'BAD DATA FLAGGED' : 'CLEAN FIT'})</div>
+              <div>θ̂₂ = <strong>{seCalc.estStates[0].value.toFixed(2)}°</strong>, |V̂₂| = <strong>{seCalc.estStates[2].value.toFixed(4)} pu</strong></div>
+            </div>
+          </div>
+        )}
+
         {/* Hand-Calculation Check Box */}
         <div className="border-t border-slate-200 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -641,6 +836,8 @@ export const PowerSolverView: React.FC<PowerSolverViewProps> = ({
               { id: PowerModule.DISPATCH_AGC, label: 'Dispatch' },
               { id: PowerModule.FAULTS, label: 'Faults' },
               { id: PowerModule.TRANSIENTS, label: 'Transients' },
+              { id: PowerModule.NETWORK_MODELS, label: 'Tx & ZIP' },
+              { id: PowerModule.EMS_EMT, label: 'EMT & WLS' },
             ].map((f) => (
               <button
                 key={f.id}

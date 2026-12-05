@@ -108,6 +108,8 @@ export const PowerTheoryView: React.FC<PowerTheoryViewProps> = ({
               { id: PowerModule.SYMMETRICAL, label: 'Symmetrical' },
               { id: PowerModule.TRANSIENTS, label: 'Transients' },
               { id: PowerModule.PROTECTION, label: 'Protection' },
+              { id: PowerModule.NETWORK_MODELS, label: 'Tx & ZIP Loads' },
+              { id: PowerModule.EMS_EMT, label: 'Z_bus, EMT & WLS' },
             ].map((f) => (
               <button
                 key={f.id}

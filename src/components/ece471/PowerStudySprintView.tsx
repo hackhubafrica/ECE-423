@@ -18,24 +18,35 @@ import {
   Sliders,
 } from 'lucide-react';
 import {
+  COURSE_PREREQUISITES,
+  loadCoursePrereqChecks,
+  saveCoursePrereqChecks,
+} from '../../data/knowledgeGraphData';
+import {
   CORONA_MITIGATION_ROWS,
   FAULT_COMPARISON_ROWS,
   POWER_MODULE_META,
+  POWER_SOFTWARE_STACK_ROWS,
   POWER_SYLLABUS_TOPICS,
   POWER_TONIGHT_TIMELINE,
   PROTECTION_ZONE_ROWS,
 } from '../../data/ece471SyllabusData';
 import { POWER_FLASHCARDS, POWER_INLINE_THEORY } from '../../data/ece471TheoryData';
 import { POWER_WORKED_EXAMPLES } from '../../data/ece471PracticeData';
+import { CourseId } from '../../types/ece433';
 import {
   PowerLabType,
   PowerModule,
   PowerProgressState,
 } from '../../types/ece471';
+import { TopicJumpTarget } from '../../types/knowledgeGraph';
 import {
   computePowerWeakTopics,
   POWER_SOLVER_TO_SYLLABUS,
 } from '../../utils/ece471WeakTopics';
+import { CoursePrerequisitesPanel } from '../knowledge/CoursePrerequisitesPanel';
+import { CourseRelationBanner } from '../knowledge/CourseRelationBanner';
+import { TopicCrossLinks } from '../knowledge/TopicCrossLinks';
 
 interface PowerStudySprintViewProps {
   progress: PowerProgressState;
@@ -46,6 +57,10 @@ interface PowerStudySprintViewProps {
   onStartCatQuiz: () => void;
   onResolveQuizTopic: (questionIds: string[]) => void;
   onResolveSolverAttempt: (id: string) => void;
+  onInspectTopic: (topicId: string) => void;
+  onOpenKnowledgeGraph: () => void;
+  onSwitchCourse: (course: CourseId) => void;
+  jumpTarget?: TopicJumpTarget | null;
 }
 
 export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
@@ -57,12 +72,42 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
   onStartCatQuiz,
   onResolveQuizTopic,
   onResolveSolverAttempt,
+  onInspectTopic,
+  onOpenKnowledgeGraph,
+  onSwitchCourse,
+  jumpTarget,
 }) => {
-  const [sprintMode, setSprintMode] = useState<'roadmap' | 'flashcards'>('roadmap');
+  const [sprintMode, setSprintMode] = useState<'roadmap' | 'prerequisites' | 'flashcards'>('roadmap');
   const [selectedModule, setSelectedModule] = useState<'all' | PowerModule>('all');
-  const [comparisonTab, setComparisonTab] = useState<'faults' | 'corona' | 'protection'>('faults');
+  const [comparisonTab, setComparisonTab] = useState<
+    'faults' | 'corona' | 'protection' | 'software'
+  >('faults');
   const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
   const [expandedTheoryIds, setExpandedTheoryIds] = useState<Record<string, boolean>>({});
+  const [checkedPrereqs, setCheckedPrereqs] = useState<string[]>(() =>
+    loadCoursePrereqChecks('ece471')
+  );
+
+  React.useEffect(() => {
+    if (jumpTarget && jumpTarget.course === 'ece471') {
+      setSprintMode('roadmap');
+      setSelectedModule('all');
+      setHighlightedTopicId(jumpTarget.topicId);
+      window.setTimeout(() => {
+        document
+          .getElementById(`pwr-topic-${jumpTarget.topicId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }, [jumpTarget]);
+
+  const togglePrereq = (id: string) => {
+    setCheckedPrereqs((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      saveCoursePrereqChecks('ece471', next);
+      return next;
+    });
+  };
 
   const {
     weakQuizTopics,
@@ -228,6 +273,19 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
         </div>
       </section>
 
+      <CourseRelationBanner
+        course="ece471"
+        prereqCompletedCount={checkedPrereqs.length}
+        prereqTotalCount={COURSE_PREREQUISITES.ece471.length}
+        isPrereqActive={sprintMode === 'prerequisites'}
+        onTogglePrereqTab={() =>
+          setSprintMode((m) => (m === 'prerequisites' ? 'roadmap' : 'prerequisites'))
+        }
+        onOpenKnowledgeGraph={onOpenKnowledgeGraph}
+        onInspectTopic={onInspectTopic}
+        onSwitchCourse={onSwitchCourse}
+      />
+
       {/* Main Split: Syllabus Checklist / Flashcards + Weak Topics Sidebar */}
       <section
         id="pwr-sprint-workspace"
@@ -241,26 +299,37 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
                 ECE 471 Active Study Workspace
               </h2>
               <p className="text-xs text-slate-500">
-                Switch between the {totalTopics}-topic syllabus checklist or interactive power formula flashcards.
+                Switch between the {totalTopics}-topic syllabus checklist, prerequisites, or interactive flashcards.
               </p>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setSprintMode('roadmap')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'roadmap'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Syllabus Checklist ({completedCount}/{totalTopics})</span>
+                <span>Checklist ({completedCount}/{totalTopics})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSprintMode('prerequisites')}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  sprintMode === 'prerequisites'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Prerequisites ({checkedPrereqs.length}/{COURSE_PREREQUISITES.ece471.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSprintMode('flashcards')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'flashcards'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -272,7 +341,16 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
             </div>
           </div>
 
-          {sprintMode === 'flashcards' ? (
+          {sprintMode === 'prerequisites' ? (
+            <CoursePrerequisitesPanel
+              course="ece471"
+              checkedIds={checkedPrereqs}
+              onTogglePrereq={togglePrereq}
+              onInspectTopic={onInspectTopic}
+              onOpenLab={(lab) => onOpenLab(lab as PowerLabType)}
+              onOpenTheory={() => onOpenTheory('principles')}
+            />
+          ) : sprintMode === 'flashcards' ? (
             <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
@@ -541,6 +619,8 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
                       { id: PowerModule.FAULTS, label: 'Faults' },
                       { id: PowerModule.TRANSIENTS, label: 'Transients' },
                       { id: PowerModule.PROTECTION, label: 'Protection' },
+                      { id: PowerModule.NETWORK_MODELS, label: 'Tx & ZIP' },
+                      { id: PowerModule.EMS_EMT, label: 'Z_bus, EMT & WLS' },
                     ].map((f) => (
                       <button
                         key={f.id}
@@ -625,6 +705,7 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
                                 {topic.keyFormula}
                               </div>
                             )}
+                            <TopicCrossLinks topicId={topic.id} onInspectTopic={onInspectTopic} />
 
                             {theoryNote && (
                               <div className="pt-1">
@@ -929,12 +1010,15 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
               { id: 'faults', label: 'Fault Sequences (3ϕ/SLG/LL/DLG)' },
               { id: 'corona', label: 'Corona Mitigation' },
               { id: 'protection', label: 'Distance & Differential Zones' },
+              { id: 'software', label: 'Grid Software Stack (Octave/Python)' },
             ].map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() =>
-                  setComparisonTab(t.id as 'faults' | 'corona' | 'protection')
+                  setComparisonTab(
+                    t.id as 'faults' | 'corona' | 'protection' | 'software'
+                  )
                 }
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   comparisonTab === t.id
@@ -1022,6 +1106,35 @@ export const PowerStudySprintView: React.FC<PowerStudySprintViewProps> = ({
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-700">{row.operatingTime}</td>
                     <td className="py-3 pl-4 text-slate-600">{row.primaryRole}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {comparisonTab === 'software' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">Platform / Tool</th>
+                  <th className="py-2.5 px-4 font-semibold">Runtime</th>
+                  <th className="py-2.5 px-4 font-semibold">2×2 Tap/Shift Tx Y_bus</th>
+                  <th className="py-2.5 px-4 font-semibold">ZIP Load Modeling</th>
+                  <th className="py-2.5 pl-4 font-semibold">Short-Circuit / EMT / EMS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {POWER_SOFTWARE_STACK_ROWS.map((row) => (
+                  <tr key={row.tool}>
+                    <td className="py-3 pr-4 font-semibold text-slate-950 whitespace-nowrap">
+                      {row.tool}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700">{row.ecosystem}</td>
+                    <td className="py-3 px-4 font-mono text-emerald-800">
+                      {row.txMatrixSupport}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700">{row.zipLoadSupport}</td>
+                    <td className="py-3 pl-4 text-slate-600">{row.advancedAnalysis}</td>
                   </tr>
                 ))}
               </tbody>

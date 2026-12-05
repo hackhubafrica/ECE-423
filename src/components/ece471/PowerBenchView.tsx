@@ -18,8 +18,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { POWER_SCRIPT_PACK } from '../../data/ece471PracticeData';
+import { POWER_SCRIPT_PACK, PowerScriptPlatform } from '../../data/ece471PracticeData';
 import { FaultHistoryEntry, LiveFaultCurrentPanel } from './LiveFaultCurrentPanel';
+import {
+  EmtTrapezoidalPanel,
+  TransformerZipPanel,
+  WlsStateEstPanel,
+  ZbusShortCircuitPanel,
+} from './PowerAdvancedSimulators';
 import {
   cloneSequenceGraph,
   SequenceNetworkD3Section,
@@ -49,6 +55,10 @@ import {
 export type PowerBenchTabId =
   | 'symmetrical_faults'
   | 'transients_protection'
+  | 'tx_zip_networks'
+  | 'zbus_sc'
+  | 'emt_simulator'
+  | 'state_estimation'
   | 'pu_sequence'
   | 'line_corona_bench'
   | 'dispatch_bench'
@@ -62,13 +72,14 @@ interface PowerBenchNavItem {
   id: PowerBenchTabId;
   shortCode: string;
   label: string;
-  category: 'Faults & Protection' | 'Networks & Dispatch' | 'Code Export';
+  category: 'Faults & Protection' | 'Networks & Dispatch' | 'EMS & Transients' | 'Code Export';
   description: string;
 }
 
 const BENCH_CATEGORIES: PowerBenchNavItem['category'][] = [
   'Faults & Protection',
   'Networks & Dispatch',
+  'EMS & Transients',
   'Code Export',
 ];
 
@@ -86,6 +97,20 @@ const BENCH_ITEMS: PowerBenchNavItem[] = [
     label: 'Traveling Wave & Protection Lab',
     category: 'Faults & Protection',
     description: 'Bewley reflection bounce diagram, step transients, Mho Zones 1–3, and IEC IDMT curves.',
+  },
+  {
+    id: 'zbus_sc',
+    shortCode: 'ZBUS',
+    label: 'Z_bus Short-Circuit & IEC 60909',
+    category: 'Faults & Protection',
+    description: 'Multi-bus 4×4 Z_bus matrix inversion, IEC 60909 peak factor κ, i_p, and bus voltage sag profile.',
+  },
+  {
+    id: 'tx_zip_networks',
+    shortCode: 'TX/ZIP',
+    label: 'Transformer 2×2 & ZIP Loads',
+    category: 'Networks & Dispatch',
+    description: 'Asymmetric 2×2 tap/phase-shift transformer Y_bus matrix plus ZIP load P-V nose stability curves.',
   },
   {
     id: 'pu_sequence',
@@ -109,11 +134,25 @@ const BENCH_ITEMS: PowerBenchNavItem[] = [
     description: 'Adjust 3-unit cost coefficients a, b, c and load P_D to solve λ-iteration.',
   },
   {
+    id: 'emt_simulator',
+    shortCode: 'EMT',
+    label: 'Dommel EMT Transient Lab',
+    category: 'EMS & Transients',
+    description: 'Microsecond trapezoidal EMTP switching transient solver with pre-insertion damping resistors.',
+  },
+  {
+    id: 'state_estimation',
+    shortCode: 'WLS',
+    label: 'EMS WLS State Estimation',
+    category: 'EMS & Transients',
+    description: 'Gauss-Newton WLS state estimator with global χ² check and normalized residual bad-data purging.',
+  },
+  {
     id: 'scripts',
     shortCode: 'CODE',
-    label: `Julia / Python / MATLAB (${POWER_SCRIPT_PACK.length})`,
+    label: `Octave / Python / Julia (${POWER_SCRIPT_PACK.length})`,
     category: 'Code Export',
-    description: 'Copy or download runnable Julia, Python, and MATLAB power analysis scripts.',
+    description: 'Copy or download runnable GNU Octave/MATPOWER, pandapower, GridCal, PyPSA, PYPOWER, Julia & MATLAB scripts.',
   },
 ];
 
@@ -449,7 +488,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
   );
 
   // Scripts filter & copy state
-  const [langFilter, setLangFilter] = useState<'All' | 'Julia' | 'Python' | 'MATLAB'>('All');
+  const [langFilter, setLangFilter] = useState<'All' | PowerScriptPlatform>('All');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredScripts =
@@ -498,7 +537,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           ECE 471 Power Engineering Bench
         </h1>
         <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-          Run the Symmetrical Components &amp; Fault Analysis simulator, Traveling Wave Bewley Lattice &amp; Protection Relay lab, Per-Unit Sequence Network builder, and Julia/Python/MATLAB scripts.
+          Run Symmetrical &amp; Z_bus short-circuit solvers, 2×2 tap/phase-shift transformer &amp; ZIP stability labs, Dommel EMT switching transients, EMS WLS state estimation, and GNU Octave/MATPOWER/Python/Julia scripts.
         </p>
       </div>
 
@@ -1422,28 +1461,47 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
             </div>
           )}
 
+          {activeTab === 'tx_zip_networks' && <TransformerZipPanel />}
+
+          {activeTab === 'zbus_sc' && <ZbusShortCircuitPanel />}
+
+          {activeTab === 'emt_simulator' && <EmtTrapezoidalPanel />}
+
+          {activeTab === 'state_estimation' && <WlsStateEstPanel />}
+
           {/* ============================================================== */}
-          {/* 6. JULIA / PYTHON / MATLAB SCRIPTS                             */}
+          {/* 6. OCTAVE / MATPOWER / PYTHON / JULIA / MATLAB SCRIPTS         */}
           {/* ============================================================== */}
           {activeTab === 'scripts' && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
                 <div>
                   <h2 className="text-sm font-bold text-slate-950">
-                    Julia, Python &amp; MATLAB Power Analysis Scripts
+                    GNU Octave, MATPOWER, GridCal / VeraGrid, pandapower, PyPSA, PYPOWER, Julia &amp; MATLAB Scripts
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Julia excels at multi-unit dispatch optimization, ComplexF64 fault matrices, and ODE transient sweeps.
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Ready-to-run implementations featuring 2×2 tap/phase-shift transformer Y_bus blocks, ZIP load voltage dependency, IEC 60909 short-circuit duty, EMT transients, and WLS state estimation.
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs">
-                  {(['All', 'Julia', 'Python', 'MATLAB'] as const).map((lang) => (
+                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs w-fit">
+                  {(
+                    [
+                      'All',
+                      'Octave / MATPOWER',
+                      'pandapower',
+                      'GridCal / VeraGrid',
+                      'PyPSA',
+                      'PYPOWER',
+                      'Julia',
+                      'MATLAB',
+                    ] as const
+                  ).map((lang) => (
                     <button
                       key={lang}
                       type="button"
                       onClick={() => setLangFilter(lang)}
-                      className={`cursor-pointer rounded-md px-3 py-1 font-semibold ${
-                        langFilter === lang ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                      className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold whitespace-nowrap ${
+                        langFilter === lang ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       {lang}

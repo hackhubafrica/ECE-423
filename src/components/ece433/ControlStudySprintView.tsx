@@ -18,6 +18,11 @@ import {
   Sliders,
 } from 'lucide-react';
 import {
+  COURSE_PREREQUISITES,
+  loadCoursePrereqChecks,
+  saveCoursePrereqChecks,
+} from '../../data/knowledgeGraphData';
+import {
   CANONICAL_COMPARISON_ROWS,
   COMPENSATOR_COMPARISON_ROWS,
   CONTROL_MODULE_META,
@@ -33,11 +38,16 @@ import {
   ControlLabType,
   ControlModule,
   ControlProgressState,
+  CourseId,
 } from '../../types/ece433';
+import { TopicJumpTarget } from '../../types/knowledgeGraph';
 import {
   computeControlWeakTopics,
   CONTROL_SOLVER_TO_SYLLABUS,
 } from '../../utils/ece433WeakTopics';
+import { CoursePrerequisitesPanel } from '../knowledge/CoursePrerequisitesPanel';
+import { CourseRelationBanner } from '../knowledge/CourseRelationBanner';
+import { TopicCrossLinks } from '../knowledge/TopicCrossLinks';
 
 interface ControlStudySprintViewProps {
   progress: ControlProgressState;
@@ -48,6 +58,10 @@ interface ControlStudySprintViewProps {
   onStartCatQuiz: () => void;
   onResolveQuizTopic: (questionIds: string[]) => void;
   onResolveSolverAttempt: (id: string) => void;
+  onInspectTopic: (topicId: string) => void;
+  onOpenKnowledgeGraph: () => void;
+  onSwitchCourse: (course: CourseId) => void;
+  jumpTarget?: TopicJumpTarget | null;
 }
 
 export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
@@ -59,12 +73,40 @@ export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
   onStartCatQuiz,
   onResolveQuizTopic,
   onResolveSolverAttempt,
+  onInspectTopic,
+  onOpenKnowledgeGraph,
+  onSwitchCourse,
+  jumpTarget,
 }) => {
-  const [sprintMode, setSprintMode] = useState<'roadmap' | 'flashcards'>('roadmap');
+  const [sprintMode, setSprintMode] = useState<'roadmap' | 'prerequisites' | 'flashcards'>('roadmap');
   const [selectedModule, setSelectedModule] = useState<'all' | ControlModule>('all');
   const [comparisonTab, setComparisonTab] = useState<'pid' | 'comp' | 'canonical'>('pid');
   const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
   const [expandedTheoryIds, setExpandedTheoryIds] = useState<Record<string, boolean>>({});
+  const [checkedPrereqs, setCheckedPrereqs] = useState<string[]>(() =>
+    loadCoursePrereqChecks('ece433')
+  );
+
+  React.useEffect(() => {
+    if (jumpTarget && jumpTarget.course === 'ece433') {
+      setSprintMode('roadmap');
+      setSelectedModule('all');
+      setHighlightedTopicId(jumpTarget.topicId);
+      window.setTimeout(() => {
+        document
+          .getElementById(`ctrl-topic-${jumpTarget.topicId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }, [jumpTarget]);
+
+  const togglePrereq = (id: string) => {
+    setCheckedPrereqs((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      saveCoursePrereqChecks('ece433', next);
+      return next;
+    });
+  };
 
   // Flashcard state
   const {
@@ -231,6 +273,19 @@ export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
         </div>
       </section>
 
+      <CourseRelationBanner
+        course="ece433"
+        prereqCompletedCount={checkedPrereqs.length}
+        prereqTotalCount={COURSE_PREREQUISITES.ece433.length}
+        isPrereqActive={sprintMode === 'prerequisites'}
+        onTogglePrereqTab={() =>
+          setSprintMode((m) => (m === 'prerequisites' ? 'roadmap' : 'prerequisites'))
+        }
+        onOpenKnowledgeGraph={onOpenKnowledgeGraph}
+        onInspectTopic={onInspectTopic}
+        onSwitchCourse={onSwitchCourse}
+      />
+
       {/* Main Split: Syllabus Checklist / Flashcards + Weak Topics Sidebar */}
       <section
         id="ctrl-sprint-workspace"
@@ -244,26 +299,37 @@ export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
                 ECE 433 Active Study Workspace
               </h2>
               <p className="text-xs text-slate-500">
-                Switch between the 15-topic syllabus checklist or interactive theorem &amp; formula flashcards.
+                Switch between the 15-topic syllabus checklist, prerequisites, or interactive flashcards.
               </p>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setSprintMode('roadmap')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'roadmap'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Syllabus Checklist ({completedCount}/{totalTopics})</span>
+                <span>Checklist ({completedCount}/{totalTopics})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSprintMode('prerequisites')}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  sprintMode === 'prerequisites'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Prerequisites ({checkedPrereqs.length}/{COURSE_PREREQUISITES.ece433.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSprintMode('flashcards')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'flashcards'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -275,7 +341,16 @@ export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
             </div>
           </div>
 
-          {sprintMode === 'flashcards' ? (
+          {sprintMode === 'prerequisites' ? (
+            <CoursePrerequisitesPanel
+              course="ece433"
+              checkedIds={checkedPrereqs}
+              onTogglePrereq={togglePrereq}
+              onInspectTopic={onInspectTopic}
+              onOpenLab={(lab) => onOpenLab(lab as ControlLabType)}
+              onOpenTheory={() => onOpenTheory('principles')}
+            />
+          ) : sprintMode === 'flashcards' ? (
             <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
@@ -609,6 +684,7 @@ export const ControlStudySprintView: React.FC<ControlStudySprintViewProps> = ({
                                 {topic.keyFormula}
                               </div>
                             )}
+                            <TopicCrossLinks topicId={topic.id} onInspectTopic={onInspectTopic} />
 
                             {theoryNote && (
                               <div className="pt-1">

@@ -18,6 +18,12 @@ import {
   Sliders,
 } from 'lucide-react';
 import {
+  COURSE_PREREQUISITES,
+  loadCoursePrereqChecks,
+  saveCoursePrereqChecks,
+} from '../../data/knowledgeGraphData';
+import {
+  INTEL_ISA_COMPARISON_ROWS,
   IO_MAPPING_COMPARISON_ROWS,
   MPU_MODULE_META,
   MPU_MODULES_BY_COURSE,
@@ -29,6 +35,8 @@ import {
 } from '../../data/mpuSyllabusData';
 import { MPU_FLASHCARDS, MPU_INLINE_THEORY } from '../../data/mpuTheoryData';
 import { MPU_WORKED_EXAMPLES } from '../../data/mpuPracticeData';
+import { CourseId } from '../../types/ece433';
+import { TopicJumpTarget } from '../../types/knowledgeGraph';
 import {
   MpuCourseCode,
   MpuLabType,
@@ -39,6 +47,9 @@ import {
   computeMpuWeakTopics,
   MPU_SOLVER_TO_SYLLABUS,
 } from '../../utils/mpuWeakTopics';
+import { CoursePrerequisitesPanel } from '../knowledge/CoursePrerequisitesPanel';
+import { CourseRelationBanner } from '../knowledge/CourseRelationBanner';
+import { TopicCrossLinks } from '../knowledge/TopicCrossLinks';
 
 interface MpuStudySprintViewProps {
   course: MpuCourseCode;
@@ -50,6 +61,10 @@ interface MpuStudySprintViewProps {
   onStartCatQuiz: () => void;
   onResolveQuizTopic: (questionIds: string[]) => void;
   onResolveSolverAttempt: (id: string) => void;
+  onInspectTopic: (topicId: string) => void;
+  onOpenKnowledgeGraph: () => void;
+  onSwitchCourse: (course: CourseId) => void;
+  jumpTarget?: TopicJumpTarget | null;
 }
 
 export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
@@ -62,6 +77,10 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
   onStartCatQuiz,
   onResolveQuizTopic,
   onResolveSolverAttempt,
+  onInspectTopic,
+  onOpenKnowledgeGraph,
+  onSwitchCourse,
+  jumpTarget,
 }) => {
   const is382 = course === 'ece382';
   const accentBtn = is382
@@ -87,13 +106,43 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
   );
   const courseModules = MPU_MODULES_BY_COURSE[course];
 
-  const [sprintMode, setSprintMode] = useState<'roadmap' | 'flashcards'>('roadmap');
+  const [sprintMode, setSprintMode] = useState<'roadmap' | 'prerequisites' | 'flashcards'>('roadmap');
   const [selectedModule, setSelectedModule] = useState<'all' | MpuModule>('all');
-  const [comparisonTab, setComparisonTab] = useState<'io' | 'pio' | 'int' | 'chips'>(
+  const [comparisonTab, setComparisonTab] = useState<'io' | 'pio' | 'int' | 'chips' | 'intel'>(
     is382 ? 'io' : 'pio'
   );
   const [highlightedTopicId, setHighlightedTopicId] = useState<string | null>(null);
   const [expandedTheoryIds, setExpandedTheoryIds] = useState<Record<string, boolean>>({});
+  const [checkedPrereqs, setCheckedPrereqs] = useState<string[]>(() =>
+    loadCoursePrereqChecks(course)
+  );
+
+  React.useEffect(() => {
+    setCheckedPrereqs(loadCoursePrereqChecks(course));
+    setSelectedModule('all');
+    setComparisonTab(course === 'ece382' ? 'io' : 'pio');
+  }, [course]);
+
+  React.useEffect(() => {
+    if (jumpTarget && jumpTarget.course === course) {
+      setSprintMode('roadmap');
+      setSelectedModule('all');
+      setHighlightedTopicId(jumpTarget.topicId);
+      window.setTimeout(() => {
+        document
+          .getElementById(`mpu-topic-${jumpTarget.topicId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }, [jumpTarget, course]);
+
+  const togglePrereq = (id: string) => {
+    setCheckedPrereqs((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      saveCoursePrereqChecks(course, next);
+      return next;
+    });
+  };
 
   const {
     weakQuizTopics,
@@ -265,6 +314,20 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
         </div>
       </section>
 
+      {/* Cross-Course Links & ECE 382 ↔ ECE 481 Bridge */}
+      <CourseRelationBanner
+        course={course}
+        prereqCompletedCount={checkedPrereqs.length}
+        prereqTotalCount={COURSE_PREREQUISITES[course].length}
+        isPrereqActive={sprintMode === 'prerequisites'}
+        onTogglePrereqTab={() =>
+          setSprintMode((m) => (m === 'prerequisites' ? 'roadmap' : 'prerequisites'))
+        }
+        onOpenKnowledgeGraph={onOpenKnowledgeGraph}
+        onInspectTopic={onInspectTopic}
+        onSwitchCourse={onSwitchCourse}
+      />
+
       {/* Main Split: Syllabus Checklist / Flashcards + Weak Topics Sidebar */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
@@ -274,26 +337,37 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
                 {is382 ? 'ECE 382 Active Study Workspace' : 'ECE 481 Active Study Workspace'}
               </h2>
               <p className="text-xs text-slate-500">
-                Switch between the {totalTopics}-topic syllabus checklist or interactive microprocessor flashcards.
+                Switch between the {totalTopics}-topic syllabus checklist, prerequisites, or interactive flashcards.
               </p>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setSprintMode('roadmap')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'roadmap'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Syllabus Checklist ({completedCount}/{totalTopics})</span>
+                <span>Checklist ({completedCount}/{totalTopics})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSprintMode('prerequisites')}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  sprintMode === 'prerequisites'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Prerequisites ({checkedPrereqs.length}/{COURSE_PREREQUISITES[course].length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSprintMode('flashcards')}
-                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   sprintMode === 'flashcards'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -305,7 +379,16 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
             </div>
           </div>
 
-          {sprintMode === 'flashcards' ? (
+          {sprintMode === 'prerequisites' ? (
+            <CoursePrerequisitesPanel
+              course={course}
+              checkedIds={checkedPrereqs}
+              onTogglePrereq={togglePrereq}
+              onInspectTopic={onInspectTopic}
+              onOpenLab={(lab) => onOpenLab(lab as MpuLabType)}
+              onOpenTheory={() => onOpenTheory('principles')}
+            />
+          ) : sprintMode === 'flashcards' ? (
             <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
@@ -513,11 +596,25 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
                         : 'High-yield 100-minute sprint covering CAT II (Q1–Q4) and Past Exam (Q1–Q7) patterns.'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenLab(MpuLabType.INTEL_X86_ISA)}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap ${accentHoverBorder}`}
+                    >
+                      <span>Intel x86 ISA Lab</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLab(MpuLabType.ESP32_PERIPHERALS)}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap ${accentHoverBorder}`}
+                    >
+                      <span>ESP32 Lab</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => onOpenTheory('isa')}
-                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 ${accentHoverBorder}`}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap ${accentHoverBorder}`}
                     >
                       <BookOpen className={`h-3.5 w-3.5 ${accentText}`} />
                       <span>Instruction Set</span>
@@ -525,7 +622,7 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenTheory('essays')}
-                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 ${accentHoverBorder}`}
+                      className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap ${accentHoverBorder}`}
                     >
                       <span>Past Paper Essays</span>
                     </button>
@@ -656,6 +753,7 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
                                 {topic.keyFormula}
                               </div>
                             )}
+                            <TopicCrossLinks topicId={topic.id} onInspectTopic={onInspectTopic} />
 
                             {theoryNote && (
                               <div className="pt-1">
@@ -946,11 +1044,14 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
               { id: 'pio', label: 'Z80 PIO Modes 0–3' },
               { id: 'int', label: 'NMI & IM 0/1/2' },
               { id: 'chips', label: 'PIO / 8255 / 8253 / 8279 / 8251' },
+              { id: 'intel', label: 'Intel ISA (8086 → 8th Gen) & ESP32' },
             ].map((t) => (
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setComparisonTab(t.id as 'io' | 'pio' | 'int' | 'chips')}
+                onClick={() =>
+                  setComparisonTab(t.id as 'io' | 'pio' | 'int' | 'chips' | 'intel')
+                }
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   comparisonTab === t.id
                     ? 'bg-white text-slate-950 shadow-xs'
@@ -1050,6 +1151,31 @@ export const MpuStudySprintView: React.FC<MpuStudySprintViewProps> = ({
                     <td className="py-2.5 pr-4 text-slate-700">{r.role}</td>
                     <td className="py-2.5 pr-4 font-mono text-slate-700">{r.selectPins}</td>
                     <td className="py-2.5 text-slate-600">{r.highlight}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {comparisonTab === 'intel' && (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2.5 pr-4 font-semibold">Architecture</th>
+                  <th className="py-2.5 pr-4 font-semibold">Width &amp; Address</th>
+                  <th className="py-2.5 pr-4 font-semibold">Addressing / MMU</th>
+                  <th className="py-2.5 pr-4 font-semibold">I/O Model</th>
+                  <th className="py-2.5 font-semibold">Lab Suitability</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {INTEL_ISA_COMPARISON_ROWS.map((r) => (
+                  <tr key={r.chip}>
+                    <td className="py-2.5 pr-4 font-bold text-slate-950">{r.chip}</td>
+                    <td className="py-2.5 pr-4 font-mono text-slate-700">{r.wordAndAddr}</td>
+                    <td className="py-2.5 pr-4 text-slate-700">{r.modeAndMmu}</td>
+                    <td className="py-2.5 pr-4 text-slate-700">{r.ioAccess}</td>
+                    <td className="py-2.5 text-slate-600">{r.labRole}</td>
                   </tr>
                 ))}
               </tbody>

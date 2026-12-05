@@ -104,6 +104,70 @@ export const POWER_PRINCIPLES: PowerPrinciple[] = [
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
     recommendedCalc: 'pu_traveling_wave',
   },
+  {
+    id: 'prin_tx_ybus_asymmetric',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'Why Transformer Phase Shifters Break Y_bus Symmetry (Y_ij ≠ Y_ji)',
+    plainEnglishIntuition:
+      'A standard transmission line is passive and reciprocal, so Y_ij = Y_ji. A phase-shifting transformer rotates voltage angles differently forward vs backward, making its 2×2 Y_bus block non-symmetric.',
+    physicalMechanism:
+      'Representing an ideal complex turns ratio t = a·e^{jθ} in series with admittance y_t forces I₁ = (y_t/a²)V₁ − (y_t/t*)V₂ and I₂ = −(y_t/t)V₁ + y_t V₂. Because t* = a·e^{-jθ} ≠ t = a·e^{jθ} when θ ≠ 0, Y₁₂ ≠ Y₂₁—requiring MATPOWER, PYPOWER, pandapower, and GridCal to use complex conjugate tapping.',
+    whyItMatters:
+      'Using a naive symmetric π-model ignores phase-angle MW steering and produces wrong power flows and wrong Jacobian sensitivities in Newton-Raphson solvers.',
+    commonMisconception:
+      'Assuming Y_bus is always symmetric (Y^T = Y). Only transformers with θ_shift = 0° have symmetric off-diagonal terms −y_t/a.',
+    pioneerHighlight: 'William F. Tinney & John W. Walker (1967) — Sparse Y_bus & Newton Power Flow',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'tx_ybus_2x2',
+  },
+  {
+    id: 'prin_zip_voltage_collapse',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'ZIP Load Voltage Sensitivity & Why Constant-P Drives Collapse',
+    plainEnglishIntuition:
+      'Resistive heaters (Z) draw less power when voltage dips, acting like a shock absorber; motor drives and regulated power supplies (P) draw MORE current as voltage falls, pulling grid voltage into a nose-curve cliff.',
+    physicalMechanism:
+      'Blending P(V) = P₀[Z_p(V/V₀)² + I_p(V/V₀) + P_p] reveals why constant-P loads increase current I = P₀/V as V drops, worsening I·X line drop until the Jacobian becomes singular at the P-V nose point V_crit.',
+    whyItMatters:
+      'Distribution conservation voltage reduction (CVR) only saves energy if loads have significant Z and I fractions rather than 100% constant-P.',
+    commonMisconception:
+      'Modeling all substation loads as fixed P + jQ in power flow. At 0.90 pu voltage, constant-Z power drops 19% while constant-P current rises 11%!',
+    pioneerHighlight: 'Carson W. Taylor (1994) — Power System Voltage Stability & ZIP Modeling',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'zip_load',
+  },
+  {
+    id: 'prin_dommel_emt',
+    module: PowerModule.EMS_EMT,
+    title: 'Dommel’s EMTP Trapezoidal Rule: Differential Equations to DC Circuits',
+    plainEnglishIntuition:
+      'Instead of solving coupled ODEs analytically for every breaker closure, EMT simulators replace every inductor and capacitor at each microsecond step Δt with an equivalent resistor plus a "memory" current source.',
+    physicalMechanism:
+      'Applying trapezoidal integration to v = L di/dt yields i_L(t) = (Δt/2L)v_L(t) + i_hL(t−Δt), while i = C dv/dt gives i_C(t) = (2C/Δt)v_C(t) + i_hC(t−Δt). Solving G_nodal·v(t) = i_src + i_history captures sub-cycle LC ringing and DC offset cleanly.',
+    whyItMatters:
+      'Phasor (50/60 Hz RMS) tools cannot see inverter fault ride-through spikes, TRV across circuit breakers, or capacitor inrush; EMT captures every microsecond.',
+    commonMisconception:
+      'Confusing trapezoidal inductor conductance G_L = Δt/(2L) with capacitor conductance G_C = 2C/Δt, or picking Δt too coarse (> 100 μs) for MHz switching surges.',
+    pioneerHighlight: 'Hermann W. Dommel (1969 IEEE Trans. PAS) — Digital Computer Solution of Electromagnetic Transients',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'emt_trapezoidal',
+  },
+  {
+    id: 'prin_wls_state_est',
+    module: PowerModule.EMS_EMT,
+    title: 'EMS Weighted Least Squares State Estimation & Bad Data Rejection',
+    plainEnglishIntuition:
+      'Control centers cannot observe every bus perfectly because RTU meters have noise, drift, and blown CTs. Redundant measurements (m > n) let Weighted Least Squares triangulate the most likely grid state and catch lying meters.',
+    physicalMechanism:
+      'Minimizing J(x) = [z − h(x)]ᵀ R⁻¹ [z − h(x)] via Gauss-Newton steps (Hᵀ R⁻¹ H)Δx = Hᵀ R⁻¹ [z − h(x)] weights accurate PMU/meter channels by 1/σ². Afterward, a χ² test flags whether gross error exists, and the largest normalized residual r_i^N = |r_i|/√Ω_ii isolates the bad meter.',
+    whyItMatters:
+      'Without state estimation, bad telemetry corrupts contingency analysis (N−1 security) and LMP dispatch inside every Energy Management System (EMS).',
+    commonMisconception:
+      'Assuming the raw measurement with the largest raw residual |z_i − h_i(x̂)| is always the bad meter—covariance scaling √Ω_ii is required because leverage points distort residuals.',
+    pioneerHighlight: 'Fred C. Schweppe (MIT, 1970) — Power System Static-State Estimation',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'wls_state_est',
+  },
 ];
 
 export const POWER_MILESTONES: PowerMilestone[] = [
@@ -190,6 +254,48 @@ export const POWER_MILESTONES: PowerMilestone[] = [
       'Replaced electromechanical induction disks with DFT phasor estimators and GPS-synchronized synchrophasors for sub-cycle fault detection and wide-area stability.',
     ece471Connection: 'Powers modern digital Mho Zone 1–3 distance relays and IEC IDMT protection.',
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
+  },
+  {
+    id: 'ms_dommel_1969',
+    year: '1969',
+    yearNumeric: 1969,
+    era: '1930s–1960s',
+    module: PowerModule.EMS_EMT,
+    pioneer: 'Hermann W. Dommel',
+    affiliation: 'BPA / University of British Columbia',
+    breakthrough: 'EMTP Nodal Trapezoidal Companion Model for Electromagnetic Transients',
+    storyAndContext:
+      'Unified Bergeron traveling-wave lines with trapezoidal-rule Norton equivalents for L and C, birthing ATP-EMTP, PSCAD, and modern EMT simulation.',
+    ece471Connection: 'Core algorithm inside our EMT Nodal Trapezoidal Switching Simulator.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+  },
+  {
+    id: 'ms_schweppe_1970',
+    year: '1970',
+    yearNumeric: 1970,
+    era: '1970s–Modern',
+    module: PowerModule.EMS_EMT,
+    pioneer: 'Fred C. Schweppe & J. Wildes',
+    affiliation: 'MIT',
+    breakthrough: 'Weighted Least Squares (WLS) Static State Estimation for Power Grids',
+    storyAndContext:
+      'Transformed raw, noisy SCADA/RTU readings into a mathematically consistent real-time grid snapshot with statistical χ² bad-data detection.',
+    ece471Connection: 'Powers our interactive 3-Bus EMS WLS State Estimator & pandapower/GridCal scripts.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+  },
+  {
+    id: 'ms_matpower_open',
+    year: '1997–Present',
+    yearNumeric: 2011,
+    era: '1970s–Modern',
+    module: PowerModule.NETWORK_MODELS,
+    pioneer: 'Ray Zimmerman, Richard Brown & Open Grid Maintainers',
+    affiliation: 'Cornell PSERC / pandapower / PyPSA / GridCal',
+    breakthrough: 'Open-Source Power Systems Ecosystem (MATPOWER, PYPOWER, pandapower, PyPSA, GridCal)',
+    storyAndContext:
+      'Standardized `mpc` case formats, 2×2 tap/phase-shift transformer Y_bus stamping, ZIP loads, IEC 60909 short-circuit, and EMS state estimation across GNU Octave and Python.',
+    ece471Connection: 'Directly covered in our Power Bench Software Scripts & Lab Explorers.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
   },
 ];
 
@@ -296,6 +402,57 @@ export const POWER_ESSAY_PROMPTS: PowerEssayPrompt[] = [
     modelAnswer:
       'Because current transformers, voltage transformers, and calculated line impedances carry combined errors of 5–15%, setting instantaneous Zone 1 to 100% would risk false tripping for faults on the adjacent busbar. Limiting Zone 1 to 80–85% ensures selectivity with zero intentional delay. The remaining 15–20% of the protected line is cleared by Zone 2 (reaching 120% of Line 1 after a 0.3–0.4 s coordination delay), while Zone 3 reaches past the longest downstream line after ~1.0 s to back up failed downstream relays or breakers.',
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
+  },
+  {
+    id: 'essay_tx_ybus_asymmetry',
+    module: PowerModule.NETWORK_MODELS,
+    catRelevance: 'Final Exam Core',
+    title: 'Deriving the Asymmetric 2×2 Transformer Y_bus Matrix Block',
+    question:
+      'Explain why a phase-shifting transformer produces unequal off-diagonal elements Y_ij ≠ Y_ji in the bus admittance matrix Y_bus, and write the 2×2 matrix for complex tap t = a·e^{jθ}.',
+    marksGuide: '6 marks · Ideal transformer V₁/V₂ = t, power invariance S_1 = S_2, and 2×2 Y_bus block',
+    keyPoints: [
+      'Ideal tap ratio V_1 = t · V_1′ = (a·e^{jθ}) V_1′ and power conservation V_1 I_1* = V_1′ I_1′* implies I_1 = I_1′ / t*.',
+      'Substituting series admittance y_t between V_1′ and V_2 yields Y_11 = y_t/a², Y_12 = −y_t/(a·e^{−jθ}), Y_21 = −y_t/(a·e^{+jθ}), Y_22 = y_t.',
+      'Whenever phase shift θ ≠ 0°, e^{−jθ} ≠ e^{+jθ}, so Y_12 ≠ Y_21 and Y_bus is structurally non-symmetric.',
+    ],
+    modelAnswer:
+      'For an ideal transformer of complex turns ratio t = a∠θ connecting bus i to internal node i′, voltage transforms as V_i = t V_i′ while complex power conservation forces I_i = I_i′ / t*. Expressing series branch current I_i′ = y_t(V_i/t − V_j) yields I_i = (y_t/|t|²)V_i − (y_t/t*)V_j and I_j = −(y_t/t)V_i + y_t V_j. Therefore Y_ii = y_t/a², Y_ij = −y_t/(a e^{−jθ}), Y_ji = −y_t/(a e^{+jθ}), and Y_jj = y_t. Because t* ≠ t whenever θ ≠ 0°, the two off-diagonal entries differ in phase angle.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+  },
+  {
+    id: 'essay_zip_vs_const_p',
+    module: PowerModule.NETWORK_MODELS,
+    catRelevance: 'Final Exam Core',
+    title: 'Impact of ZIP Load Composition on Voltage Stability & Distribution Feeders',
+    question:
+      'Compare how constant-impedance (Z), constant-current (I), and constant-power (P) loads behave during a voltage sag, and explain why constant-P loads reduce the P-V voltage collapse margin.',
+    marksGuide: '5 marks · ZIP equation, current scaling I(V), and P-V nose point comparison',
+    keyPoints: [
+      'ZIP law: P(V) = P₀[Z_p(V/V₀)² + I_p(V/V₀) + P_p].',
+      'As V drops below 1.0 pu, constant-Z power falls quadratically (V²) and current falls linearly, naturally relieving line drop.',
+      'Constant-P keeps P fixed, forcing current I = P/V to rise sharply as V falls—steepening I·X voltage drop and pulling the nose collapse point P_max downward.',
+    ],
+    modelAnswer:
+      'Under a voltage sag from 1.0 to 0.85 pu, a pure constant-Z load reduces its power draw by 27.8% (0.85² = 0.7225), reducing feeder current and stabilizing voltage. A constant-I load drops power linearly by 15% while holding current constant. By contrast, a constant-P load forces current I = S/V to increase by 17.6%, causing even greater I·X reactive drop along the transmission corridor and lowering the maximum deliverable nose power P_max on the P-V curve.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+  },
+  {
+    id: 'essay_wls_bad_data',
+    module: PowerModule.EMS_EMT,
+    catRelevance: 'Final Exam Core',
+    title: 'WLS State Estimation, Chi-Squared Test & Bad Data Identification in EMS',
+    question:
+      'Explain how an Energy Management System (EMS) uses Weighted Least Squares (WLS) to estimate bus voltage states from noisy measurements and identify a single corrupted meter.',
+    marksGuide: '6 marks · Gauss-Newton update, R⁻¹ weighting, χ² detection & normalized residual r_i^N',
+    keyPoints: [
+      'Redundant measurements z = h(x) + e (m > n states) are weighted inversely by meter variance R⁻¹ = diag(1/σ_i²).',
+      'Gauss-Newton updates Δx = (Hᵀ R⁻¹ H)⁻¹ Hᵀ R⁻¹ [z − h(x)] until convergence.',
+      'Global χ² test checks J(x̂) = Σ (r_i/σ_i)² > χ²_{α, m−n}; if violated, the measurement with largest normalized residual r_i^N = |r_i|/√Ω_ii (> 3) is purged and WLS re-run.',
+    ],
+    modelAnswer:
+      'Given m redundant noisy SCADA/PMU measurements for n = 2N−1 bus voltage magnitudes and angles, WLS minimizes J(x) = [z−h(x)]ᵀ R⁻¹ [z−h(x)] iteratively via Δx = (Hᵀ R⁻¹ H)⁻¹ Hᵀ R⁻¹ [z−h(x)], giving higher trust to low-variance meters. After convergence, the χ² test compares J(x̂) against χ²_{0.95, m−n}; if bad data is indicated, computing residual covariance Ω = R − H(HᵀR⁻¹H)⁻¹Hᵀ yields normalized residuals r_i^N = |r_i|/√Ω_ii, allowing the single largest outlier (r_i^N > 3) to be removed before re-estimating.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
   },
 ];
 
@@ -450,6 +607,81 @@ export const POWER_FLASHCARDS: PowerFlashcard[] = [
     recommendedLab: PowerLabType.TRANSIENTS_PROTECTION,
     recommendedCalc: 'pu_traveling_wave',
   },
+  {
+    id: 'fc_tx_ybus_2x2',
+    syllabusTopicId: 'pwr_tx_tap_ybus',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'Transformer 2×2 Y_bus Matrix (Tap a & Shift θ)',
+    catPriority: 'Exam Core',
+    formulaDisplay: 'Y_ii = y_t/a² ,  Y_ij = −y_t/(a·e⁻ʲθ) ,  Y_ji = −y_t/(a·e⁺ʲθ) ,  Y_jj = y_t',
+    variableLegend: ['t = a·e^{jθ} (tap on from-bus)', 'y_t = 1/(r+jx)', 'Y_ij ≠ Y_ji when θ ≠ 0°'],
+    promptQuestion: 'Why are the two off-diagonal entries of a phase-shifting transformer matrix unequal?',
+    practicalApplication: 'Accurate tap-changer voltage control and PST active power steering in MATPOWER, pandapower, GridCal, and PyPSA.',
+    systemConsequence: 'Complex conjugate t* on Y_ij vs t on Y_ji makes Y_bus non-symmetric, altering power-flow Jacobian blocks.',
+    catTrap: 'Copying −y_t/a into both off-diagonals when θ_shift ≠ 0°—only pure magnitude taps (θ = 0) are symmetric!',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'tx_ybus_2x2',
+  },
+  {
+    id: 'fc_zip_load',
+    syllabusTopicId: 'pwr_zip_loads',
+    module: PowerModule.NETWORK_MODELS,
+    title: 'ZIP Load Voltage Model (Z-I-P)',
+    catPriority: 'High',
+    formulaDisplay: 'P(V) = P₀ [ Z_p(V/V₀)² + I_p(V/V₀) + P_p ] ,  Z_p + I_p + P_p = 1',
+    variableLegend: ['Z_p: constant impedance', 'I_p: constant current', 'P_p: constant power'],
+    promptQuestion: 'Which load type draws higher current during a voltage sag and reduces the P-V collapse limit?',
+    practicalApplication: 'Distribution feeder CVR, motor-dominated industrial voltage stability, and pandapower const_z/const_i modeling.',
+    systemConsequence: 'Constant-P draws I ∝ 1/V as voltage sags, accelerating voltage collapse compared to constant-Z (I ∝ V).',
+    catTrap: 'Forgetting that Z_p + I_p + P_p must normalize to 1.0, or omitting the squared term (V/V₀)² on constant impedance.',
+    recommendedLab: PowerLabType.TX_ZIP_NETWORKS,
+    recommendedCalc: 'zip_load',
+  },
+  {
+    id: 'fc_zbus_sc',
+    syllabusTopicId: 'pwr_zbus_short_circuit',
+    module: PowerModule.EMS_EMT,
+    title: 'Z_bus Short-Circuit & IEC 60909 Peak Duty',
+    catPriority: 'Exam Core',
+    formulaDisplay: 'I_k″ = c·E₀ / (√3|Z_kk + Z_f|) ,  i_p = κ·√2·I_k″ ,  V_i^(f) = V_i^(0) − Z_ik I_f',
+    variableLegend: ['Z_kk: driving-point impedance', 'c ≈ 1.10 (max SC)', 'κ = 1.02 + 0.98 e^(−3R/X)'],
+    promptQuestion: 'How do you find post-fault voltage at healthy bus i during a fault at bus k?',
+    practicalApplication: 'Breaker making/breaking duty rating in pandapower shortcircuit.calc_sc() and GridCal short-circuit.',
+    systemConsequence: 'Transfer impedance Z_ik determines how deeply voltage sags across neighboring substations during a fault.',
+    catTrap: 'Confusing symmetric RMS breaking current I_k″ with asymmetrical making peak i_p = κ√2 I_k″.',
+    recommendedLab: PowerLabType.SYMMETRICAL_FAULTS,
+    recommendedCalc: 'power_faults',
+  },
+  {
+    id: 'fc_dommel_emt',
+    syllabusTopicId: 'pwr_emt_simulation',
+    module: PowerModule.EMS_EMT,
+    title: 'Dommel EMTP Trapezoidal Companion Model',
+    catPriority: 'High',
+    formulaDisplay: 'G_L = Δt / (2L) ,   G_C = 2C / Δt ,   f_ring = 1 / (2π√(LC))',
+    variableLegend: ['Δt: time step (10–50 μs)', 'G_L, G_C: Norton conductances', 'i_h: history current source'],
+    promptQuestion: 'How does the trapezoidal rule convert L and C into algebraic nodal equations?',
+    practicalApplication: 'Simulating capacitor bank switching inrush, fault DC offset, and converter EMT transients.',
+    systemConsequence: 'Allows every step Δt to be solved as a linear nodal network [G]·v(t) = i_src(t) + i_history(t−Δt).',
+    catTrap: 'Inverting the Δt placement: G_L = Δt/(2L) shrinks with smaller Δt, while G_C = 2C/Δt grows!',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'emt_trapezoidal',
+  },
+  {
+    id: 'fc_wls_state_est',
+    syllabusTopicId: 'pwr_state_estimation',
+    module: PowerModule.EMS_EMT,
+    title: 'EMS WLS State Estimation & Bad Data',
+    catPriority: 'Exam Core',
+    formulaDisplay: 'Δx = (Hᵀ R⁻¹ H)⁻¹ Hᵀ R⁻¹ [z − h(x)] ,   r_i^N = |r_i| / √Ω_ii > 3',
+    variableLegend: ['R = diag(σ_i²)', 'H = ∂h/∂x Jacobian', 'Ω = R − H(HᵀR⁻¹H)⁻¹Hᵀ'],
+    promptQuestion: 'How does an EMS detect and pinpoint a corrupted SCADA meter?',
+    practicalApplication: 'Real-time grid observability every 2–4 seconds in ISO control rooms, pandapower.estimation, and MATPOWER runse.',
+    systemConsequence: 'Redundant meters (m > n) prevent a single bad meter from corrupting OPF dispatch or contingency security.',
+    catTrap: 'Trusting raw residual |r_i| instead of normalized residual r_i^N = |r_i|/√Ω_ii, and forgetting m > n observability.',
+    recommendedLab: PowerLabType.EMT_STATE_EST,
+    recommendedCalc: 'wls_state_est',
+  },
 ];
 
 export const POWER_INLINE_THEORY: Record<
@@ -545,5 +777,35 @@ export const POWER_INLINE_THEORY: Record<
       'Fast local tripping (Zone 1 / 87T) isolates faults in milliseconds while time-graded backup zones (Zone 2 / IDMT) wait safely.',
     pioneerNote:
       'Phadke & Thorp’s digital relaying algorithms transitioned grids from induction disks to microprocessor relays.',
+  },
+  pwr_tx_tap_ybus: {
+    intuition:
+      'Because a phase-shifting transformer adds +θ° going forward and −θ° coming back, its Y_bus off-diagonal entries are complex conjugates rather than equal.',
+    pioneerNote:
+      'Standardized in MATPOWER, PYPOWER, pandapower, PyPSA, and GridCal branch stamping routines.',
+  },
+  pwr_zip_loads: {
+    intuition:
+      'Blending Z, I, and P fractions captures how resistive heating sheds power on low voltage while electronic motor drives fight back with higher current.',
+    pioneerNote:
+      'ZIP polynomial modeling underpins EPRI & WECC voltage stability and CVR studies.',
+  },
+  pwr_zbus_short_circuit: {
+    intuition:
+      'The k-th column of Z_bus gives both the faulted bus driving-point impedance Z_kk and the exact voltage dip Z_ik·I_f felt at every remote substation.',
+    pioneerNote:
+      'Stagg & El-Abiad formalized step-by-step Z_bus building algorithms alongside IEC 60909.',
+  },
+  pwr_emt_simulation: {
+    intuition:
+      'Over a tiny 20 μs step, an inductor or capacitor behaves like a fixed resistor in parallel with a current memory from the previous microsecond.',
+    pioneerNote:
+      'Hermann Dommel introduced the trapezoidal companion model in 1969, powering ATP-EMTP and PSCAD.',
+  },
+  pwr_state_estimation: {
+    intuition:
+      'Having more meters than unknown bus states lets Gauss-Newton weighted least squares average out Gaussian noise and expose any single bad sensor.',
+    pioneerNote:
+      'Fred Schweppe introduced static power-system state estimation at MIT in 1970.',
   },
 };

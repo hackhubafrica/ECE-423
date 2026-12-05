@@ -65,12 +65,63 @@ import {
   MpuProgressState,
   MpuQuizAttempt,
 } from './types/microprocessor';
+import { DsaStudySprintView } from './components/coe362/DsaStudySprintView';
+import { DsaTheoryView } from './components/coe362/DsaTheoryView';
+import { DsaLabsView } from './components/coe362/DsaLabsView';
+import { DsaBenchView } from './components/coe362/DsaBenchView';
+import { DsaSolverView } from './components/coe362/DsaSolverView';
+import { DsaQuizView } from './components/coe362/DsaQuizView';
+import { DSA_SYLLABUS_TOPICS } from './data/coe362SyllabusData';
+import { DSA_ESSAY_PROMPTS } from './data/coe362TheoryData';
+import { DSA_WORKED_EXAMPLES } from './data/coe362PracticeData';
+import {
+  DsaFailedAttempt,
+  DsaLabType,
+  DsaProgressState,
+  DsaQuizAttempt,
+} from './types/coe362';
+import { OopStudySprintView } from './components/coe363/OopStudySprintView';
+import { OopTheoryView } from './components/coe363/OopTheoryView';
+import { OopLabsView } from './components/coe363/OopLabsView';
+import { OopBenchView } from './components/coe363/OopBenchView';
+import { OopSolverView } from './components/coe363/OopSolverView';
+import { OopQuizView } from './components/coe363/OopQuizView';
+import { OOP_SYLLABUS_TOPICS } from './data/coe363SyllabusData';
+import { OOP_ESSAY_PROMPTS } from './data/coe363TheoryData';
+import { OOP_WORKED_EXAMPLES } from './data/coe363PracticeData';
+import {
+  OopFailedAttempt,
+  OopLabType,
+  OopProgressState,
+  OopQuizAttempt,
+} from './types/coe363';
+import { EmStudySprintView } from './components/ece341/EmStudySprintView';
+import { EmTheoryView } from './components/ece341/EmTheoryView';
+import { EmLabsView } from './components/ece341/EmLabsView';
+import { EmBenchView } from './components/ece341/EmBenchView';
+import { EmSolverView } from './components/ece341/EmSolverView';
+import { EmQuizView } from './components/ece341/EmQuizView';
+import { EM_SYLLABUS_TOPICS } from './data/ece341SyllabusData';
+import { EM_ESSAY_PROMPTS } from './data/ece341TheoryData';
+import { EM_WORKED_EXAMPLES } from './data/ece341PracticeData';
+import {
+  EmFailedAttempt,
+  EmLabType,
+  EmProgressState,
+  EmQuizAttempt,
+} from './types/ece341';
+import { ConceptPreviewDrawer } from './components/knowledge/ConceptPreviewDrawer';
+import { KnowledgeGraphModal } from './components/knowledge/KnowledgeGraphModal';
+import { TopicJumpTarget } from './types/knowledgeGraph';
 
 const STORAGE_KEY_423 = 'ece423_study_progress_v1';
 const STORAGE_KEY_433 = 'ece433_control_progress_v1';
 const STORAGE_KEY_471 = 'ece471_power_progress_v1';
 const STORAGE_KEY_382 = 'ece382_mpu_progress_v1';
 const STORAGE_KEY_481 = 'ece481_ifc_progress_v1';
+const STORAGE_KEY_362 = 'coe362_dsa_progress_v1';
+const STORAGE_KEY_363 = 'coe363_oop_progress_v1';
+const STORAGE_KEY_341 = 'ece341_em_progress_v1';
 const COURSE_STORAGE_KEY = 'ece_active_course_v1';
 
 const DEFAULT_PROGRESS_423: StudyProgressState = {
@@ -109,13 +160,116 @@ const DEFAULT_PROGRESS_MPU: MpuProgressState = {
   resolvedWeakQuizIds: [],
 };
 
+const DEFAULT_PROGRESS_362: DsaProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
+const DEFAULT_PROGRESS_363: OopProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
+const DEFAULT_PROGRESS_341: EmProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
 function loadInitialCourse(): CourseId {
   try {
     const raw = window.localStorage.getItem(COURSE_STORAGE_KEY);
-    if (raw === 'ece433' || raw === 'ece471' || raw === 'ece382' || raw === 'ece481') return raw;
+    if (
+      raw === 'ece433' ||
+      raw === 'ece471' ||
+      raw === 'ece382' ||
+      raw === 'ece481' ||
+      raw === 'coe362' ||
+      raw === 'coe363' ||
+      raw === 'ece341'
+    ) {
+      return raw;
+    }
     return 'ece423';
   } catch {
     return 'ece423';
+  }
+}
+
+function loadInitialProgress341(): EmProgressState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_341);
+    if (!raw) return DEFAULT_PROGRESS_341;
+    const parsed = JSON.parse(raw) as Partial<EmProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_341;
+  }
+}
+
+function loadInitialProgress363(): OopProgressState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_363);
+    if (!raw) return DEFAULT_PROGRESS_363;
+    const parsed = JSON.parse(raw) as Partial<OopProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_363;
+  }
+}
+
+function loadInitialProgress362(): DsaProgressState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_362);
+    if (!raw) return DEFAULT_PROGRESS_362;
+    const parsed = JSON.parse(raw) as Partial<DsaProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_362;
   }
 }
 
@@ -259,6 +413,44 @@ export default function App() {
     loadInitialProgressMpu(STORAGE_KEY_481)
   );
 
+  // COE 362 Data Structures & Algorithms state
+  const [activeDsaLab, setActiveDsaLab] = useState<DsaLabType>(DsaLabType.LINKED_LIST_MULTI);
+  const [dsaRequestedCalcId, setDsaRequestedCalcId] = useState<string | undefined>(undefined);
+  const [dsaTheorySubTab, setDsaTheorySubTab] = useState<'principles' | 'timeline' | 'essays'>(
+    'principles'
+  );
+  const [dsaAutoStartQuiz, setDsaAutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [dsaProgress, setDsaProgress] = useState<DsaProgressState>(loadInitialProgress362);
+
+  // COE 363 Object-Oriented Programming state
+  const [activeOopLab, setActiveOopLab] = useState<OopLabType>(OopLabType.CLASS_ENCAPSULATION);
+  const [oopRequestedCalcId, setOopRequestedCalcId] = useState<string | undefined>(undefined);
+  const [oopTheorySubTab, setOopTheorySubTab] = useState<'principles' | 'timeline' | 'essays'>(
+    'principles'
+  );
+  const [oopAutoStartQuiz, setOopAutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [oopProgress, setOopProgress] = useState<OopProgressState>(loadInitialProgress363);
+
+  // ECE 341 Electromagnetic Waves state
+  const [activeEmLab, setActiveEmLab] = useState<EmLabType>(EmLabType.MAXWELL_POTENTIALS);
+  const [emRequestedCalcId, setEmRequestedCalcId] = useState<string | undefined>(undefined);
+  const [emTheorySubTab, setEmTheorySubTab] = useState<
+    'principles' | 'prerequisites' | 'timeline' | 'essays'
+  >('principles');
+  const [emAutoStartQuiz, setEmAutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [emProgress, setEmProgress] = useState<EmProgressState>(loadInitialProgress341);
+
+  // Cross-course Knowledge Web state
+  const [previewHistory, setPreviewHistory] = useState<string[]>([]);
+  const [knowledgeGraphOpen, setKnowledgeGraphOpen] = useState(false);
+  const [knowledgeGraphFocusCourse, setKnowledgeGraphFocusCourse] = useState<CourseId | undefined>(
+    undefined
+  );
+  const [knowledgeGraphFocusTopicId, setKnowledgeGraphFocusTopicId] = useState<string | undefined>(
+    undefined
+  );
+  const [topicJumpTarget, setTopicJumpTarget] = useState<TopicJumpTarget | null>(null);
+
   // Reinforcement confetti + toast
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurstEvent | null>(null);
   const [reinforcementMsg, setReinforcementMsg] = useState<string | null>(null);
@@ -333,6 +525,30 @@ export default function App() {
       // Ignore storage quota issues cleanly
     }
   }, [mpuProgress481]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_362, JSON.stringify(dsaProgress));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [dsaProgress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_363, JSON.stringify(oopProgress));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [oopProgress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_341, JSON.stringify(emProgress));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [emProgress]);
 
   // =========================================================================
   // ECE 423 Handlers
@@ -816,6 +1032,12 @@ export default function App() {
     } else if (lab === PowerLabType.TRANSIENTS_PROTECTION) {
       setActivePowerBenchSim('transients_protection');
       setActiveTab(WorkspaceTab.BENCH);
+    } else if (lab === PowerLabType.TX_ZIP_NETWORKS) {
+      setActivePowerBenchSim('tx_zip_networks');
+      setActiveTab(WorkspaceTab.BENCH);
+    } else if (lab === PowerLabType.EMT_STATE_EST) {
+      setActivePowerBenchSim('state_estimation');
+      setActiveTab(WorkspaceTab.BENCH);
     } else {
       setActivePowerLab(lab);
       setActiveTab(WorkspaceTab.LABS);
@@ -1006,8 +1228,476 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // =========================================================================
+  // COE 362 Handlers
+  // =========================================================================
+  const handleToggleDsaTopic = (topicId: string) => {
+    const exists = dsaProgress.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = dsaProgress.completedTopics.length + 1;
+      const total = DSA_SYLLABUS_TOPICS.length;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const msg =
+        nextCount === total
+          ? `All ${total} COE 362 DSA topics mastered!`
+          : `COE 362 topic mastered · ${nextCount} / ${total} complete`;
+      triggerReinforcement(variant, msg);
+    }
+    setDsaProgress((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleDsaExample = (exId: string) => {
+    const exists = dsaProgress.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = dsaProgress.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `COE 362 worked problem mastered · ${nextCount} / ${DSA_WORKED_EXAMPLES.length}`
+      );
+    }
+    setDsaProgress((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleDsaEssay = (essayId: string) => {
+    const exists = dsaProgress.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = dsaProgress.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `COE 362 essay mastered · ${nextCount} / ${DSA_ESSAY_PROMPTS.length}`
+      );
+    }
+    setDsaProgress((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordDsaFailure = (
+    failure: Omit<DsaFailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    setDsaProgress((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveDsaAttempt = (id: string) => {
+    setDsaProgress((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveDsaQuizTopic = (questionIds: string[]) => {
+    setDsaProgress((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveDsaQuizAttempt = (attempt: DsaQuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? 'COE 362 CAT Sprint complete'
+        : attempt.mode === 'full_exam'
+        ? 'COE 362 Mock Exam complete'
+        : 'COE 362 Drill complete';
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    setDsaProgress((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenDsaLab = (lab: DsaLabType) => {
+    setActiveDsaLab(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenDsaCalculator = (calcId?: string) => {
+    setDsaRequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenDsaTheory = (
+    subTab: 'principles' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setDsaTheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // =========================================================================
+  // COE 363 Handlers
+  // =========================================================================
+  const handleToggleOopTopic = (topicId: string) => {
+    const exists = oopProgress.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = oopProgress.completedTopics.length + 1;
+      const total = OOP_SYLLABUS_TOPICS.length;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const msg =
+        nextCount === total
+          ? `All ${total} COE 363 OOP topics mastered!`
+          : `COE 363 topic mastered · ${nextCount} / ${total} complete`;
+      triggerReinforcement(variant, msg);
+    }
+    setOopProgress((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleOopExample = (exId: string) => {
+    const exists = oopProgress.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = oopProgress.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `COE 363 worked problem mastered · ${nextCount} / ${OOP_WORKED_EXAMPLES.length}`
+      );
+    }
+    setOopProgress((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleOopEssay = (essayId: string) => {
+    const exists = oopProgress.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = oopProgress.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `COE 363 essay mastered · ${nextCount} / ${OOP_ESSAY_PROMPTS.length}`
+      );
+    }
+    setOopProgress((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordOopFailure = (
+    failure: Omit<OopFailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    setOopProgress((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveOopAttempt = (id: string) => {
+    setOopProgress((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveOopQuizTopic = (questionIds: string[]) => {
+    setOopProgress((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveOopQuizAttempt = (attempt: OopQuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? 'COE 363 CAT Sprint complete'
+        : attempt.mode === 'full_exam'
+        ? 'COE 363 Mock Exam complete'
+        : 'COE 363 Drill complete';
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    setOopProgress((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenOopLab = (lab: OopLabType) => {
+    setActiveOopLab(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenOopCalculator = (calcId?: string) => {
+    setOopRequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenOopTheory = (
+    subTab: 'principles' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setOopTheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // =========================================================================
+  // ECE 341 Handlers
+  // =========================================================================
+  const handleToggleEmTopic = (topicId: string) => {
+    const exists = emProgress.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = emProgress.completedTopics.length + 1;
+      const total = EM_SYLLABUS_TOPICS.length;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const msg =
+        nextCount === total
+          ? `All ${total} ECE 341 Electromagnetic Waves topics mastered!`
+          : `ECE 341 topic mastered · ${nextCount} / ${total} complete`;
+      triggerReinforcement(variant, msg);
+    }
+    setEmProgress((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleEmExample = (exId: string) => {
+    const exists = emProgress.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = emProgress.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `ECE 341 worked problem mastered · ${nextCount} / ${EM_WORKED_EXAMPLES.length}`
+      );
+    }
+    setEmProgress((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleEmEssay = (essayId: string) => {
+    const exists = emProgress.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = emProgress.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `ECE 341 proof mastered · ${nextCount} / ${EM_ESSAY_PROMPTS.length}`
+      );
+    }
+    setEmProgress((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordEmFailure = (
+    failure: Omit<EmFailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    setEmProgress((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveEmAttempt = (id: string) => {
+    setEmProgress((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveEmQuizTopic = (questionIds: string[]) => {
+    setEmProgress((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveEmQuizAttempt = (attempt: EmQuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? 'ECE 341 CAT Sprint complete'
+        : attempt.mode === 'full_exam'
+        ? 'ECE 341 Mock Exam complete'
+        : 'ECE 341 Drill complete';
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    setEmProgress((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenEmLab = (lab: EmLabType) => {
+    setActiveEmLab(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenEmCalculator = (calcId?: string) => {
+    setEmRequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenEmTheory = (
+    subTab: 'principles' | 'prerequisites' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setEmTheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleStartCatQuiz = () => {
-    if (activeCourse === 'ece382' || activeCourse === 'ece481') {
+    if (activeCourse === 'ece341') {
+      setEmAutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'coe363') {
+      setOopAutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'coe362') {
+      setDsaAutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'ece382' || activeCourse === 'ece481') {
       setMpuAutoStartQuiz('cat_sprint');
     } else if (activeCourse === 'ece471') {
       setPwrAutoStartQuiz('cat_sprint');
@@ -1025,6 +1715,73 @@ export default function App() {
     setActiveCourse(course);
     setActiveTab(WorkspaceTab.SPRINT);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleInspectTopic = (topicId: string) => {
+    setPreviewHistory((prev) =>
+      prev[prev.length - 1] === topicId ? prev : [...prev, topicId]
+    );
+  };
+
+  const handleOpenKnowledgeGraph = (focusCourse?: CourseId, focusTopicId?: string) => {
+    setKnowledgeGraphFocusCourse(focusCourse);
+    setKnowledgeGraphFocusTopicId(focusTopicId);
+    setKnowledgeGraphOpen(true);
+  };
+
+  const handleJumpToCourseTopic = (course: CourseId, topicId: string) => {
+    setActiveCourse(course);
+    setActiveTab(WorkspaceTab.SPRINT);
+    setTopicJumpTarget({ course, topicId, nonce: Date.now() });
+  };
+
+  const handleOpenLabFromDrawer = (course: CourseId, labId: string) => {
+    setActiveCourse(course);
+    if (course === 'ece423') {
+      handleOpenLab(labId as LabType);
+    } else if (course === 'ece433') {
+      handleOpenControlLab(labId as ControlLabType);
+    } else if (course === 'ece471') {
+      handleOpenPowerLab(labId as PowerLabType);
+    } else if (course === 'ece382' || course === 'ece481') {
+      handleOpenMpuLab(course, labId as MpuLabType);
+    } else if (course === 'coe362') {
+      handleOpenDsaLab(labId as DsaLabType);
+    } else if (course === 'coe363') {
+      handleOpenOopLab(labId as OopLabType);
+    } else if (course === 'ece341') {
+      handleOpenEmLab(labId as EmLabType);
+    }
+  };
+
+  const handleOpenCalcFromDrawer = (course: CourseId, calcId: string) => {
+    setActiveCourse(course);
+    if (course === 'ece423') {
+      handleOpenCalculator(calcId);
+    } else if (course === 'ece433') {
+      handleOpenControlCalculator(calcId);
+    } else if (course === 'ece471') {
+      handleOpenPowerCalculator(calcId);
+    } else if (course === 'ece382' || course === 'ece481') {
+      handleOpenMpuCalculator(calcId);
+    } else if (course === 'coe362') {
+      handleOpenDsaCalculator(calcId);
+    } else if (course === 'coe363') {
+      handleOpenOopCalculator(calcId);
+    } else if (course === 'ece341') {
+      handleOpenEmCalculator(calcId);
+    }
+  };
+
+  const isTopicMastered = (course: CourseId, topicId: string): boolean => {
+    if (course === 'ece423') return progress.completedTopics.includes(topicId);
+    if (course === 'ece433') return controlProgress.completedTopics.includes(topicId);
+    if (course === 'ece471') return powerProgress.completedTopics.includes(topicId);
+    if (course === 'ece382') return mpuProgress382.completedTopics.includes(topicId);
+    if (course === 'ece481') return mpuProgress481.completedTopics.includes(topicId);
+    if (course === 'coe362') return dsaProgress.completedTopics.includes(topicId);
+    if (course === 'coe363') return oopProgress.completedTopics.includes(topicId);
+    return emProgress.completedTopics.includes(topicId);
   };
 
   return (
@@ -1109,10 +1866,55 @@ export default function App() {
             >
               ECE 481 · Microprocessor Interfacing (3 Units)
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'coe362'}
+              onClick={() => handleSwitchCourse('coe362')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeCourse === 'coe362'
+                  ? 'bg-violet-700 text-white'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              COE 362 · Data Structures &amp; Algorithms (3 Units)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'coe363'}
+              onClick={() => handleSwitchCourse('coe363')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeCourse === 'coe363'
+                  ? 'bg-cyan-700 text-white'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              COE 363 · Object-Oriented Programming (3 Units)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCourse === 'ece341'}
+              onClick={() => handleSwitchCourse('ece341')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeCourse === 'ece341'
+                  ? 'bg-teal-700 text-white'
+                  : 'text-slate-600 hover:text-slate-950'
+              }`}
+            >
+              ECE 341 · Electromagnetic Waves (3 Units)
+            </button>
           </div>
 
           <div className="text-xs font-mono text-slate-500 tabular-nums">
-            {activeCourse === 'ece382'
+            {activeCourse === 'ece341'
+              ? `Mastered ${emProgress.completedTopics.length}/${EM_SYLLABUS_TOPICS.length} topics · ${emProgress.quizAttempts.length} quizzes`
+              : activeCourse === 'coe363'
+              ? `Mastered ${oopProgress.completedTopics.length}/${OOP_SYLLABUS_TOPICS.length} topics · ${oopProgress.quizAttempts.length} quizzes`
+              : activeCourse === 'coe362'
+              ? `Mastered ${dsaProgress.completedTopics.length}/${DSA_SYLLABUS_TOPICS.length} topics · ${dsaProgress.quizAttempts.length} quizzes`
+              : activeCourse === 'ece382'
               ? `Mastered ${mpuProgress382.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece382').length} topics · ${mpuProgress382.quizAttempts.length} quizzes`
               : activeCourse === 'ece481'
               ? `Mastered ${mpuProgress481.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece481').length} topics · ${mpuProgress481.quizAttempts.length} quizzes`
@@ -1137,6 +1939,10 @@ export default function App() {
                 onStartCatQuiz={handleStartCatQuiz}
                 onResolveQuizTopic={handleResolveQuizTopic}
                 onResolveSolverAttempt={handleResolveSolverAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('ece423')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
               />
             )}
 
@@ -1201,6 +2007,10 @@ export default function App() {
                 onStartCatQuiz={handleStartCatQuiz}
                 onResolveQuizTopic={handleResolveControlQuizTopic}
                 onResolveSolverAttempt={handleResolveControlAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('ece433')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
               />
             )}
 
@@ -1255,6 +2065,10 @@ export default function App() {
                 onStartCatQuiz={handleStartCatQuiz}
                 onResolveQuizTopic={handleResolvePowerQuizTopic}
                 onResolveSolverAttempt={handleResolvePowerAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('ece471')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
               />
             )}
 
@@ -1299,6 +2113,180 @@ export default function App() {
               />
             )}
           </>
+        ) : activeCourse === 'coe362' ? (
+          <>
+            {activeTab === WorkspaceTab.SPRINT && (
+              <DsaStudySprintView
+                progress={dsaProgress}
+                onToggleTopic={handleToggleDsaTopic}
+                onOpenLab={handleOpenDsaLab}
+                onOpenCalculator={handleOpenDsaCalculator}
+                onOpenTheory={handleOpenDsaTheory}
+                onStartCatQuiz={handleStartCatQuiz}
+                onResolveQuizTopic={handleResolveDsaQuizTopic}
+                onResolveSolverAttempt={handleResolveDsaAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('coe362')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.THEORY && (
+              <DsaTheoryView
+                initialSubTab={dsaTheorySubTab}
+                masteredEssays={dsaProgress.masteredEssays}
+                onToggleMasteredEssay={handleToggleDsaEssay}
+                onRecordEssayFailure={handleRecordDsaFailure}
+                onOpenLab={handleOpenDsaLab}
+                onOpenCalculator={handleOpenDsaCalculator}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.LABS && (
+              <DsaLabsView
+                activeLab={activeDsaLab}
+                onSelectLab={setActiveDsaLab}
+                onOpenTheory={handleOpenDsaTheory}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.BENCH && <DsaBenchView />}
+
+            {activeTab === WorkspaceTab.SOLVER && (
+              <DsaSolverView
+                initialCalcId={dsaRequestedCalcId}
+                masteredExamples={dsaProgress.masteredExamples}
+                onToggleMastered={handleToggleDsaExample}
+                onRecordSolverFailure={handleRecordDsaFailure}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.QUIZ && (
+              <DsaQuizView
+                autoStartMode={dsaAutoStartQuiz}
+                onClearAutoStart={() => setDsaAutoStartQuiz(null)}
+                attempts={dsaProgress.quizAttempts}
+                onSaveAttempt={handleSaveDsaQuizAttempt}
+              />
+            )}
+          </>
+        ) : activeCourse === 'coe363' ? (
+          <>
+            {activeTab === WorkspaceTab.SPRINT && (
+              <OopStudySprintView
+                progress={oopProgress}
+                onToggleTopic={handleToggleOopTopic}
+                onOpenLab={handleOpenOopLab}
+                onOpenCalculator={handleOpenOopCalculator}
+                onOpenTheory={handleOpenOopTheory}
+                onStartCatQuiz={handleStartCatQuiz}
+                onResolveQuizTopic={handleResolveOopQuizTopic}
+                onResolveSolverAttempt={handleResolveOopAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('coe363')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.THEORY && (
+              <OopTheoryView
+                initialSubTab={oopTheorySubTab}
+                masteredEssays={oopProgress.masteredEssays}
+                onToggleMasteredEssay={handleToggleOopEssay}
+                onRecordEssayFailure={handleRecordOopFailure}
+                onOpenLab={handleOpenOopLab}
+                onOpenCalculator={handleOpenOopCalculator}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.LABS && (
+              <OopLabsView
+                activeLab={activeOopLab}
+                onSelectLab={setActiveOopLab}
+                onOpenTheory={handleOpenOopTheory}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.BENCH && <OopBenchView />}
+
+            {activeTab === WorkspaceTab.SOLVER && (
+              <OopSolverView
+                initialCalcId={oopRequestedCalcId}
+                masteredExamples={oopProgress.masteredExamples}
+                onToggleMastered={handleToggleOopExample}
+                onRecordSolverFailure={handleRecordOopFailure}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.QUIZ && (
+              <OopQuizView
+                autoStartMode={oopAutoStartQuiz}
+                onClearAutoStart={() => setOopAutoStartQuiz(null)}
+                attempts={oopProgress.quizAttempts}
+                onSaveAttempt={handleSaveOopQuizAttempt}
+              />
+            )}
+          </>
+        ) : activeCourse === 'ece341' ? (
+          <>
+            {activeTab === WorkspaceTab.SPRINT && (
+              <EmStudySprintView
+                progress={emProgress}
+                onToggleTopic={handleToggleEmTopic}
+                onOpenLab={handleOpenEmLab}
+                onOpenCalculator={handleOpenEmCalculator}
+                onOpenTheory={handleOpenEmTheory}
+                onStartCatQuiz={handleStartCatQuiz}
+                onResolveQuizTopic={handleResolveEmQuizTopic}
+                onResolveSolverAttempt={handleResolveEmAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('ece341')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.THEORY && (
+              <EmTheoryView
+                initialSubTab={emTheorySubTab}
+                masteredEssays={emProgress.masteredEssays}
+                onToggleMasteredEssay={handleToggleEmEssay}
+                onRecordEssayFailure={handleRecordEmFailure}
+                onOpenLab={handleOpenEmLab}
+                onOpenCalculator={handleOpenEmCalculator}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.LABS && (
+              <EmLabsView
+                activeLab={activeEmLab}
+                onSelectLab={setActiveEmLab}
+                onOpenTheory={handleOpenEmTheory}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.BENCH && <EmBenchView />}
+
+            {activeTab === WorkspaceTab.SOLVER && (
+              <EmSolverView
+                initialCalcId={emRequestedCalcId}
+                masteredExamples={emProgress.masteredExamples}
+                onToggleMastered={handleToggleEmExample}
+                onRecordSolverFailure={handleRecordEmFailure}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.QUIZ && (
+              <EmQuizView
+                autoStartMode={emAutoStartQuiz}
+                onClearAutoStart={() => setEmAutoStartQuiz(null)}
+                attempts={emProgress.quizAttempts}
+                onSaveAttempt={handleSaveEmQuizAttempt}
+              />
+            )}
+          </>
         ) : (
           <>
             {(() => {
@@ -1319,6 +2307,10 @@ export default function App() {
                       onStartCatQuiz={handleStartCatQuiz}
                       onResolveQuizTopic={(ids) => handleResolveMpuQuizTopic(mpuCourse, ids)}
                       onResolveSolverAttempt={(id) => handleResolveMpuAttempt(mpuCourse, id)}
+                      onInspectTopic={handleInspectTopic}
+                      onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph(mpuCourse)}
+                      onSwitchCourse={handleSwitchCourse}
+                      jumpTarget={topicJumpTarget}
                     />
                   )}
 
@@ -1374,7 +2366,13 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-slate-500">
           <span>
-            {activeCourse === 'ece382'
+            {activeCourse === 'ece341'
+              ? 'ECE 341 Electromagnetic Waves (3 Units) · Interactive Study & Simulation Lab'
+              : activeCourse === 'coe363'
+              ? 'COE 363 Object-Oriented Programming (3 Units) · Interactive Study & Simulation Lab'
+              : activeCourse === 'coe362'
+              ? 'COE 362 Data Structures & Algorithms (3 Units) · Interactive Study & Simulation Lab'
+              : activeCourse === 'ece382'
               ? 'ECE 382 Microprocessor Systems & Assembly Language (3 Units) · Interactive Study & Simulation Lab'
               : activeCourse === 'ece481'
               ? 'ECE 481 Microprocessor Interfacing & Applications (3 Units) · Interactive Study & Simulation Lab'
@@ -1387,6 +2385,28 @@ export default function App() {
           <span>Progress saved locally in your browser</span>
         </div>
       </footer>
+
+      <ConceptPreviewDrawer
+        history={previewHistory}
+        onClose={() => setPreviewHistory([])}
+        onNavigateForward={handleInspectTopic}
+        onJumpToHistoryIndex={(idx) => setPreviewHistory((prev) => prev.slice(0, idx + 1))}
+        onJumpToCourseTopic={handleJumpToCourseTopic}
+        onOpenLab={handleOpenLabFromDrawer}
+        onOpenCalculator={handleOpenCalcFromDrawer}
+        onOpenKnowledgeGraph={handleOpenKnowledgeGraph}
+        isTopicMastered={isTopicMastered}
+      />
+
+      <KnowledgeGraphModal
+        isOpen={knowledgeGraphOpen}
+        initialCourse={knowledgeGraphFocusCourse ?? activeCourse}
+        initialTopicId={knowledgeGraphFocusTopicId}
+        onClose={() => setKnowledgeGraphOpen(false)}
+        onInspectTopic={handleInspectTopic}
+        onSwitchCourse={handleSwitchCourse}
+        onJumpToCourseTopic={handleJumpToCourseTopic}
+      />
 
       <ConfettiShower burst={confettiBurst} />
 

@@ -23,7 +23,12 @@ interface PowerQuizViewProps {
 }
 
 type QuizPhase = 'lobby' | 'active' | 'results';
-type QuizMode = 'cat_sprint' | 'faults_drill' | 'dispatch_prot_drill' | 'full_exam';
+type QuizMode =
+  | 'cat_sprint'
+  | 'faults_drill'
+  | 'dispatch_prot_drill'
+  | 'ems_emt_drill'
+  | 'full_exam';
 
 const MODULE_ORDER: PowerModule[] = [
   PowerModule.LINE_CORONA,
@@ -32,6 +37,8 @@ const MODULE_ORDER: PowerModule[] = [
   PowerModule.FAULTS,
   PowerModule.TRANSIENTS,
   PowerModule.PROTECTION,
+  PowerModule.NETWORK_MODELS,
+  PowerModule.EMS_EMT,
 ];
 
 function formatClock(totalSeconds: number): string {
@@ -48,6 +55,8 @@ function emptyBreakdown(): Record<PowerModule, { correct: number; total: number 
     [PowerModule.FAULTS]: { correct: 0, total: 0 },
     [PowerModule.TRANSIENTS]: { correct: 0, total: 0 },
     [PowerModule.PROTECTION]: { correct: 0, total: 0 },
+    [PowerModule.NETWORK_MODELS]: { correct: 0, total: 0 },
+    [PowerModule.EMS_EMT]: { correct: 0, total: 0 },
   };
 }
 
@@ -88,9 +97,16 @@ export const PowerQuizView: React.FC<PowerQuizViewProps> = ({
           q.module === PowerModule.PROTECTION
       );
       duration = 12 * 60;
+    } else if (selectedMode === 'ems_emt_drill') {
+      pool = POWER_QUIZ_BANK.filter(
+        (q) =>
+          q.module === PowerModule.NETWORK_MODELS ||
+          q.module === PowerModule.EMS_EMT
+      );
+      duration = 12 * 60;
     } else {
       pool = [...POWER_QUIZ_BANK];
-      duration = 30 * 60;
+      duration = 35 * 60;
     }
 
     setMode(selectedMode);
@@ -194,9 +210,15 @@ export const PowerQuizView: React.FC<PowerQuizViewProps> = ({
               cta: 'Start Systems Drill',
             },
             {
+              id: 'ems_emt_drill' as const,
+              title: 'Transformers, ZIP, Z_bus SC, EMT & WLS Drill (12 min)',
+              desc: 'Test 2×2 tap/phase-shift Y_bus asymmetry, ZIP P-V collapse, IEC 60909 κ, Dommel EMT G_L/G_C, and WLS bad-data purging.',
+              cta: 'Start EMS & EMT Drill',
+            },
+            {
               id: 'full_exam' as const,
-              title: `Full ECE 471 Mock Exam (${POWER_QUIZ_BANK.length} Questions · 30 min)`,
-              desc: 'Comprehensive assessment across all 6 syllabus modules with module-by-module accuracy scoring.',
+              title: `Full ECE 471 Mock Exam (${POWER_QUIZ_BANK.length} Questions · 35 min)`,
+              desc: 'Comprehensive assessment across all 8 syllabus modules with module-by-module accuracy scoring.',
               cta: 'Start Full Mock Exam',
             },
           ].map((card) => (
@@ -357,7 +379,7 @@ export const PowerQuizView: React.FC<PowerQuizViewProps> = ({
       </div>
 
       {latest && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {MODULE_ORDER.map((m) => {
             const b = latest.moduleBreakdown[m];
             return (

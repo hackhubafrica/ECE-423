@@ -3,8 +3,12 @@ import { BookOpen } from 'lucide-react';
 import { MpuCourseCode, MpuLabType } from '../../types/microprocessor';
 import { CpuBusFlowLab } from './CpuBusFlowLab';
 import { Decoder74LS138Lab } from './Decoder74LS138Lab';
+import { ESP32PeripheralLab } from './ESP32PeripheralLab';
+import { IntelArchitectureLab } from './IntelArchitectureLab';
+import { IntelX86IsaLab } from './IntelX86IsaLab';
 import { InterruptControllerLab } from './InterruptControllerLab';
 import { PeripheralsAndAppsBench } from './PeripheralsAndAppsBench';
+import { PipeliningHazardsLab } from './PipeliningHazardsLab';
 import { TimingAndInterruptLab } from './TimingAndInterruptLab';
 import { Z80InterruptLatencyLab } from './Z80InterruptLatencyLab';
 import { Z80StepperBench } from './Z80StepperBench';
@@ -51,6 +55,16 @@ const LAB_CATALOG: Record<
       title: '6. Interrupt Controller Lab',
       subtitle: 'IM 0/1/2 vectors & PIO/8255 daisy-chain',
     },
+    {
+      id: MpuLabType.ESP32_PERIPHERALS,
+      title: '7. ESP32 GPIO, PWM & ADC Lab',
+      subtitle: 'DevKit v1 pin rules, LEDC scope & 12-bit SAR ADC',
+    },
+    {
+      id: MpuLabType.INTEL_X86_ISA,
+      title: '8. Intel x86 ISA Lab',
+      subtitle: '8086 segmentation, IA-32 & 8th Gen x86-64 paging',
+    },
   ],
   ece481: [
     {
@@ -82,6 +96,26 @@ const LAB_CATALOG: Record<
       id: MpuLabType.INTERRUPT_CONTROLLER,
       title: '6. Interrupt Controller Lab',
       subtitle: 'IM 0/1/2 vectors & PIO/8255 daisy-chain',
+    },
+    {
+      id: MpuLabType.ESP32_PERIPHERALS,
+      title: '7. ESP32 GPIO, PWM & ADC Lab',
+      subtitle: 'DevKit v1 pin rules, LEDC scope & 12-bit SAR ADC',
+    },
+    {
+      id: MpuLabType.INTEL_X86_ISA,
+      title: '8. Intel x86 ISA Lab',
+      subtitle: '8086 segmentation, IA-32 & 8th Gen x86-64 paging',
+    },
+    {
+      id: MpuLabType.INTEL_ARCHITECTURE,
+      title: '9. Intel Architecture Lab',
+      subtitle: 'x86-64 calling convention, pipeline & branch prediction',
+    },
+    {
+      id: MpuLabType.PIPELINING_HAZARDS,
+      title: '10. Pipelining Hazards Lab',
+      subtitle: 'RAW/Load-Use/Control hazards, stepper & manual NOP injection',
     },
   ],
 };
@@ -171,6 +205,10 @@ export const MpuLabsView: React.FC<MpuLabsViewProps> = ({
       )}
       {activeLab === MpuLabType.INTERRUPT_LATENCY && <Z80InterruptLatencyLab />}
       {activeLab === MpuLabType.INTERRUPT_CONTROLLER && <InterruptControllerLab />}
+      {activeLab === MpuLabType.ESP32_PERIPHERALS && <ESP32PeripheralLab />}
+      {activeLab === MpuLabType.INTEL_X86_ISA && <IntelX86IsaLab />}
+      {activeLab === MpuLabType.INTEL_ARCHITECTURE && <IntelArchitectureLab />}
+      {activeLab === MpuLabType.PIPELINING_HAZARDS && <PipeliningHazardsLab />}
     </div>
   );
 };

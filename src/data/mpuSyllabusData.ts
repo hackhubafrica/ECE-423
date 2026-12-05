@@ -159,6 +159,17 @@ export const MPU_SYLLABUS_TOPICS: MpuSyllabusTopic[] = [
     recommendedLab: MpuLabType.MACHINE_TIMING,
     recommendedCalc: 'io_decoder',
   },
+  {
+    id: 'mpu_intel_x86_isa',
+    course: 'ece382',
+    module: MpuModule.MPU_ISA,
+    title: 'Intel x86 ISA Evolution: 8086 Segmentation to 8th Gen x86-64',
+    keyFormula: 'Phys₂₀ = (Seg << 4) + Off  |  EAX write zeroes RAX[63:32]',
+    catPriority: 'High',
+    summary:
+      'Compare 8086 20-bit real-mode segmentation with IA-32 protected mode, 64-bit RAX/EAX/AX/AL sub-register aliasing, RFLAGS, and 4-level OS virtual paging (PML4 → PT).',
+    recommendedLab: MpuLabType.INTEL_X86_ISA,
+  },
 
   // =========================================================================
   // ECE 481: MICROPROCESSOR INTERFACING & APPLICATIONS (3 UNITS)
@@ -246,6 +257,17 @@ export const MPU_SYLLABUS_TOPICS: MpuSyllabusTopic[] = [
       'SAR/Flash ADC & R-2R DAC interfacing, 4-phase stepper motor full/half-step drive, temperature/frequency loops, EPROM programmer, and RS-232, GPIB (IEEE-488), VME, USB, FireWire buses.',
     recommendedLab: MpuLabType.APPLICATIONS_ADC_STEPPER,
     recommendedCalc: 'adc_dac',
+  },
+  {
+    id: 'ifc_intel_soc_bridge',
+    course: 'ece481',
+    module: MpuModule.IFC_PERIPHERALS_APPS,
+    title: 'Intel Core x86-64 vs. 8086/Z80/ESP32 Lab Boundaries',
+    keyFormula: 'Bare-Metal I/O (8086/Z80/ESP32) vs. Ring 0–3 + PCH/PCIe (8th Gen)',
+    catPriority: 'High',
+    summary:
+      'Understand why 8th Gen Intel Core processors target OS paging and x86-64 ISA labs via CR3/PCIe/ACPI while 8086, Z80, and ESP32 serve bare-metal peripheral interfacing.',
+    recommendedLab: MpuLabType.INTEL_X86_ISA,
   },
 ];
 
@@ -365,6 +387,44 @@ export const PERIPHERAL_CHIP_ROWS = [
     role: 'Sync/Async Serial (RS-232)',
     selectPins: 'C/D̅ (0=Data, 1=Control/Status)',
     highlight: 'Start/Stop bits, parity, baud clock division (1×, 16×, 64×)',
+  },
+];
+
+export const INTEL_ISA_COMPARISON_ROWS = [
+  {
+    chip: 'Zilog Z80 / Intel 8085',
+    wordAndAddr: '8-bit ALU · 16-bit Addr (64 KB)',
+    modeAndMmu: 'Flat bare-metal, no MMU',
+    ioAccess: 'Direct IN/OUT (256 ports) + physical buses',
+    labRole: 'T-state timing, 74LS138 decoding, 8255/8253 breadboarding',
+  },
+  {
+    chip: 'Intel 8086',
+    wordAndAddr: '16-bit ALU · 20-bit Addr (1 MB)',
+    modeAndMmu: 'Real Mode: (Segment << 4) + Offset',
+    ioAccess: 'Direct 64 KB I/O ports & INT vectors',
+    labRole: '16-bit segmented assembly & 8255/8253 bus interfacing',
+  },
+  {
+    chip: 'Intel 80386 (IA-32)',
+    wordAndAddr: '32-bit ALU · 32-bit Addr (4 GB)',
+    modeAndMmu: 'Protected Mode GDT + 2-level 4 KB paging',
+    ioAccess: 'Ring 0–3 privilege check (IOPL / TSS)',
+    labRole: 'Kernel/user separation, GDT descriptors & virtual memory',
+  },
+  {
+    chip: '8th Gen Core (x86-64)',
+    wordAndAddr: '64-bit ALU · 48-bit Canonical Virt',
+    modeAndMmu: 'Long Mode + 4-level paging (PML4 → PT)',
+    ioAccess: 'OS-abstracted PCH / PCIe / ACPI (no raw pins)',
+    labRole: 'x86-64 ISA, RAX/EAX aliasing, SIMD/caches (not raw pin wiring)',
+  },
+  {
+    chip: 'ESP32 (Xtensa LX6)',
+    wordAndAddr: '32-bit Dual-Core · MMIO Peripherals',
+    modeAndMmu: 'Flat RTOS / bare-metal SoC',
+    ioAccess: 'GPIO Matrix, LEDC PWM (80 MHz), 12-bit SAR ADC',
+    labRole: 'Modern bare-metal embedded GPIO, PWM & sensor interfacing',
   },
 ];
 
@@ -1695,14 +1755,16 @@ export const Z80_ISA_REFERENCE: Z80IsaEntry[] = [
 export const MPU_TONIGHT_TIMELINE: Record<MpuCourseCode, { step: string; minutes: string; focus: string }[]> = {
   ece382: [
     { step: '1. CPU Buses & Word Flow', minutes: '20 min', focus: 'Data/Address/Control buses, PC→IR fetch path & state transitions.' },
-    { step: '2. Addressing Modes & Stack', minutes: '30 min', focus: 'Immediate vs Indirect vs Indexed, Flags, PUSH/POP & CALL/RET.' },
-    { step: '3. Machine Cycles & Delay Loops', minutes: '25 min', focus: 'M1 fetch vs Read/Write T-states and 1 MHz/4 MHz loop counts.' },
-    { step: '4. 74LS138 Memory & I/O Decoding', minutes: '25 min', focus: 'Map 2732 EPROM / 6116 SRAM ranges, DMA BUSRQ̅/BUSAK̅.' },
+    { step: '2. Addressing Modes & Stack', minutes: '25 min', focus: 'Immediate vs Indirect vs Indexed, Flags, PUSH/POP & CALL/RET.' },
+    { step: '3. Machine Cycles & Delay Loops', minutes: '20 min', focus: 'M1 fetch vs Read/Write T-states and 1 MHz/4 MHz loop counts.' },
+    { step: '4. 74LS138 Memory & I/O Decoding', minutes: '20 min', focus: 'Map 2732 EPROM / 6116 SRAM ranges, DMA BUSRQ̅/BUSAK̅.' },
+    { step: '5. Intel x86 ISA Evolution Lab', minutes: '15 min', focus: '8086 Real-Mode segmentation vs. 8th Gen x86-64 RAX/EAX aliasing & 4-level paging.' },
   ],
   ece481: [
-    { step: '1. Stack & Delay Assembly', minutes: '25 min', focus: 'Exam Q1(c–d) stack trace & CAT II Q1 / Exam Q2 Port 1 polling + 1 s loop.' },
-    { step: '2. 74LS138 Decoding (2732 & PIO)', minutes: '30 min', focus: 'Exam Q3 (2732), Exam Q5 (MREQ̅ vs IORQ̅), and CAT II Q3 / Exam Q6 (84H–87H).' },
-    { step: '3. Interrupts & Debouncing', minutes: '25 min', focus: 'CAT II Q4 & Exam Q4 (IM 0/1/2, RST 30H = F7H circuit) + Q5(c) NAND latch.' },
+    { step: '1. Stack & Delay Assembly', minutes: '20 min', focus: 'Exam Q1(c–d) stack trace & CAT II Q1 / Exam Q2 Port 1 polling + 1 s loop.' },
+    { step: '2. 74LS138 Decoding (2732 & PIO)', minutes: '25 min', focus: 'Exam Q3 (2732), Exam Q5 (MREQ̅ vs IORQ̅), and CAT II Q3 / Exam Q6 (84H–87H).' },
+    { step: '3. Interrupts & Debouncing', minutes: '20 min', focus: 'CAT II Q4 & Exam Q4 (IM 0/1/2, RST 30H = F7H circuit) + Q5(c) NAND latch.' },
     { step: '4. PIO Modes, 8255/8253 & Keypad', minutes: '20 min', focus: 'Exam Q6/Q7 Z80 PIO 7-seg interface, 8255 CW, 8253 counts & ADC/Stepper.' },
+    { step: '5. Modern Intel x86 & ESP32 Bridge', minutes: '15 min', focus: 'Compare Z80/8086 bare-metal buses vs. 8th Gen Ring-3 paging & ESP32 GPIO/PWM/ADC.' },
   ],
 };

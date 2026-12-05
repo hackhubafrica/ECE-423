@@ -26,6 +26,10 @@ export enum MpuLabType {
   APPLICATIONS_ADC_STEPPER = 'applications_adc_stepper',
   INTERRUPT_LATENCY = 'interrupt_latency',
   INTERRUPT_CONTROLLER = 'interrupt_controller',
+  ESP32_PERIPHERALS = 'esp32_peripherals',
+  INTEL_X86_ISA = 'intel_x86_isa',
+  INTEL_ARCHITECTURE = 'intel_architecture',
+  PIPELINING_HAZARDS = 'pipelining_hazards',
 }
 
 export interface MpuSyllabusTopic {
