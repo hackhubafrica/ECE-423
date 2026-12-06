@@ -1,4 +1,4 @@
-export type CourseId = 'ece423' | 'ece433' | 'ece471' | 'ece382' | 'ece481' | 'coe362' | 'coe363' | 'ece341';
+export type CourseId = 'tec101' | 'tec103' | 'ece423' | 'ece433' | 'ece471' | 'ece382' | 'ece481' | 'coe362' | 'coe363' | 'ece341';
 
 export enum ControlModule {
   PID = 'pid',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { TopNav } from './components/TopNav';
+import { AppTheme, TopNav } from './components/TopNav';
 import { StudySprintView } from './components/StudySprintView';
 import { TheoryHistoryView } from './components/TheoryHistoryView';
 import { SignalLabsView } from './components/SignalLabsView';
@@ -110,9 +110,47 @@ import {
   EmProgressState,
   EmQuizAttempt,
 } from './types/ece341';
+import { MathStudySprintView } from './components/tec101/MathStudySprintView';
+import { MathTheoryView } from './components/tec101/MathTheoryView';
+import { MathLabsView } from './components/tec101/MathLabsView';
+import { MathBenchView } from './components/tec101/MathBenchView';
+import { MathSolverView } from './components/tec101/MathSolverView';
+import { MathQuizView } from './components/tec101/MathQuizView';
+import { MATH_SYLLABUS_TOPICS } from './data/tec101SyllabusData';
+import { MATH_ESSAY_PROMPTS } from './data/tec101TheoryData';
+import { MATH_WORKED_EXAMPLES } from './data/tec101PracticeData';
+import {
+  MathFailedAttempt,
+  MathLabType,
+  MathProgressState,
+  MathQuizAttempt,
+} from './types/tec101';
+import { Math2StudySprintView } from './components/tec103/Math2StudySprintView';
+import { Math2TheoryView } from './components/tec103/Math2TheoryView';
+import { Math2LabsView } from './components/tec103/Math2LabsView';
+import { Math2BenchView } from './components/tec103/Math2BenchView';
+import { Math2SolverView } from './components/tec103/Math2SolverView';
+import { Math2QuizView } from './components/tec103/Math2QuizView';
+import { MATH2_SYLLABUS_TOPICS } from './data/tec103SyllabusData';
+import { MATH2_ESSAY_PROMPTS } from './data/tec103TheoryData';
+import { MATH2_WORKED_EXAMPLES } from './data/tec103PracticeData';
+import {
+  Math2FailedAttempt,
+  Math2LabType,
+  Math2ProgressState,
+  Math2QuizAttempt,
+} from './types/tec103';
+import {
+  ACADEMIC_YEARS,
+  COURSE_CATALOG,
+  COURSE_CATALOG_MAP,
+  CourseAcademicYear,
+} from './data/courseCatalog';
 import { ConceptPreviewDrawer } from './components/knowledge/ConceptPreviewDrawer';
 import { KnowledgeGraphModal } from './components/knowledge/KnowledgeGraphModal';
-import { TopicJumpTarget } from './types/knowledgeGraph';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { GlobalSearchItem } from './data/globalSearchData';
+import { SearchHighlightTarget, TopicJumpTarget } from './types/knowledgeGraph';
 
 const STORAGE_KEY_423 = 'ece423_study_progress_v1';
 const STORAGE_KEY_433 = 'ece433_control_progress_v1';
@@ -122,7 +160,27 @@ const STORAGE_KEY_481 = 'ece481_ifc_progress_v1';
 const STORAGE_KEY_362 = 'coe362_dsa_progress_v1';
 const STORAGE_KEY_363 = 'coe363_oop_progress_v1';
 const STORAGE_KEY_341 = 'ece341_em_progress_v1';
+const STORAGE_KEY_101 = 'tec101_math_progress_v1';
+const STORAGE_KEY_103 = 'tec103_math2_progress_v1';
 const COURSE_STORAGE_KEY = 'ece_active_course_v1';
+const THEME_STORAGE_KEY = 'ece_theme_v1';
+
+function loadInitialTheme(): AppTheme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
+      return 'dark';
+    }
+    return 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 const DEFAULT_PROGRESS_423: StudyProgressState = {
   completedTopics: [],
@@ -187,10 +245,30 @@ const DEFAULT_PROGRESS_341: EmProgressState = {
   resolvedWeakQuizIds: [],
 };
 
+const DEFAULT_PROGRESS_101: MathProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
+const DEFAULT_PROGRESS_103: Math2ProgressState = {
+  completedTopics: [],
+  masteredExamples: [],
+  masteredEssays: [],
+  quizAttempts: [],
+  failedSolverAttempts: [],
+  resolvedWeakQuizIds: [],
+};
+
 function loadInitialCourse(): CourseId {
   try {
     const raw = window.localStorage.getItem(COURSE_STORAGE_KEY);
     if (
+      raw === 'tec101' ||
+      raw === 'tec103' ||
       raw === 'ece433' ||
       raw === 'ece471' ||
       raw === 'ece382' ||
@@ -204,6 +282,50 @@ function loadInitialCourse(): CourseId {
     return 'ece423';
   } catch {
     return 'ece423';
+  }
+}
+
+function loadInitialProgress101(): MathProgressState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_101);
+    if (!raw) return DEFAULT_PROGRESS_101;
+    const parsed = JSON.parse(raw) as Partial<MathProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_101;
+  }
+}
+
+function loadInitialProgress103(): Math2ProgressState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_103);
+    if (!raw) return DEFAULT_PROGRESS_103;
+    const parsed = JSON.parse(raw) as Partial<Math2ProgressState>;
+    return {
+      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+      masteredExamples: Array.isArray(parsed.masteredExamples) ? parsed.masteredExamples : [],
+      masteredEssays: Array.isArray(parsed.masteredEssays) ? parsed.masteredEssays : [],
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      failedSolverAttempts: Array.isArray(parsed.failedSolverAttempts)
+        ? parsed.failedSolverAttempts
+        : [],
+      resolvedWeakQuizIds: Array.isArray(parsed.resolvedWeakQuizIds)
+        ? parsed.resolvedWeakQuizIds
+        : [],
+    };
+  } catch {
+    return DEFAULT_PROGRESS_103;
   }
 }
 
@@ -362,7 +484,9 @@ function loadInitialProgress471(): PowerProgressState {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<AppTheme>(loadInitialTheme);
   const [activeCourse, setActiveCourse] = useState<CourseId>(loadInitialCourse);
+  const [selectedYearFilter, setSelectedYearFilter] = useState<'all' | CourseAcademicYear>('all');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(WorkspaceTab.SPRINT);
 
   // ECE 423 state
@@ -440,6 +564,26 @@ export default function App() {
   const [emAutoStartQuiz, setEmAutoStartQuiz] = useState<'cat_sprint' | null>(null);
   const [emProgress, setEmProgress] = useState<EmProgressState>(loadInitialProgress341);
 
+  // TEC 101 Basic Engineering Mathematics I state
+  const [activeMathLab, setActiveMathLab] = useState<MathLabType>(MathLabType.SET_POLYNOMIAL);
+  const [mathRequestedCalcId, setMathRequestedCalcId] = useState<string | undefined>(undefined);
+  const [mathTheorySubTab, setMathTheorySubTab] = useState<
+    'principles' | 'prerequisites' | 'timeline' | 'essays'
+  >('principles');
+  const [mathAutoStartQuiz, setMathAutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [mathProgress, setMathProgress] = useState<MathProgressState>(loadInitialProgress101);
+
+  // TEC 103 Basic Engineering Mathematics II state
+  const [activeMath2Lab, setActiveMath2Lab] = useState<Math2LabType>(
+    Math2LabType.ARGAND_DEMOIVRE
+  );
+  const [math2RequestedCalcId, setMath2RequestedCalcId] = useState<string | undefined>(undefined);
+  const [math2TheorySubTab, setMath2TheorySubTab] = useState<
+    'principles' | 'prerequisites' | 'timeline' | 'essays'
+  >('principles');
+  const [math2AutoStartQuiz, setMath2AutoStartQuiz] = useState<'cat_sprint' | null>(null);
+  const [math2Progress, setMath2Progress] = useState<Math2ProgressState>(loadInitialProgress103);
+
   // Cross-course Knowledge Web state
   const [previewHistory, setPreviewHistory] = useState<string[]>([]);
   const [knowledgeGraphOpen, setKnowledgeGraphOpen] = useState(false);
@@ -450,6 +594,11 @@ export default function App() {
     undefined
   );
   const [topicJumpTarget, setTopicJumpTarget] = useState<TopicJumpTarget | null>(null);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [labHighlightTarget, setLabHighlightTarget] = useState<SearchHighlightTarget | null>(null);
+  const [solverHighlightTarget, setSolverHighlightTarget] = useState<SearchHighlightTarget | null>(
+    null
+  );
 
   // Reinforcement confetti + toast
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurstEvent | null>(null);
@@ -477,6 +626,15 @@ export default function App() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -549,6 +707,22 @@ export default function App() {
       // Ignore storage quota issues cleanly
     }
   }, [emProgress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_101, JSON.stringify(mathProgress));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [mathProgress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_103, JSON.stringify(math2Progress));
+    } catch {
+      // Ignore storage quota issues cleanly
+    }
+  }, [math2Progress]);
 
   // =========================================================================
   // ECE 423 Handlers
@@ -1690,8 +1864,325 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // =========================================================================
+  // TEC 101 Handlers
+  // =========================================================================
+  const handleToggleMathTopic = (topicId: string) => {
+    const exists = mathProgress.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = mathProgress.completedTopics.length + 1;
+      const total = MATH_SYLLABUS_TOPICS.length;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const msg =
+        nextCount === total
+          ? `All ${total} TEC 101 Engineering Mathematics I topics mastered!`
+          : `TEC 101 topic mastered · ${nextCount} / ${total} complete`;
+      triggerReinforcement(variant, msg);
+    }
+    setMathProgress((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleMathExample = (exId: string) => {
+    const exists = mathProgress.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = mathProgress.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `TEC 101 worked problem mastered · ${nextCount} / ${MATH_WORKED_EXAMPLES.length}`
+      );
+    }
+    setMathProgress((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleMathEssay = (essayId: string) => {
+    const exists = mathProgress.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = mathProgress.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `TEC 101 proof mastered · ${nextCount} / ${MATH_ESSAY_PROMPTS.length}`
+      );
+    }
+    setMathProgress((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordMathFailure = (
+    failure: Omit<MathFailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    setMathProgress((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveMathAttempt = (id: string) => {
+    setMathProgress((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveMathQuizTopic = (questionIds: string[]) => {
+    setMathProgress((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveMathQuizAttempt = (attempt: MathQuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? 'TEC 101 CAT Sprint complete'
+        : attempt.mode === 'full_exam'
+        ? 'TEC 101 Mock Exam complete'
+        : 'TEC 101 Drill complete';
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    setMathProgress((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenMathLab = (lab: MathLabType) => {
+    setActiveMathLab(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMathCalculator = (calcId?: string) => {
+    setMathRequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMathTheory = (
+    subTab: 'principles' | 'prerequisites' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setMathTheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // =========================================================================
+  // TEC 103 Handlers
+  // =========================================================================
+  const handleToggleMath2Topic = (topicId: string) => {
+    const exists = math2Progress.completedTopics.includes(topicId);
+    if (!exists) {
+      const nextCount = math2Progress.completedTopics.length + 1;
+      const total = MATH2_SYLLABUS_TOPICS.length;
+      const variant = nextCount === total ? 'celebrate' : 'subtle';
+      const msg =
+        nextCount === total
+          ? `All ${total} TEC 103 Engineering Mathematics II topics mastered!`
+          : `TEC 103 topic mastered · ${nextCount} / ${total} complete`;
+      triggerReinforcement(variant, msg);
+    }
+    setMath2Progress((prev) => {
+      const already = prev.completedTopics.includes(topicId);
+      return {
+        ...prev,
+        completedTopics: already
+          ? prev.completedTopics.filter((id) => id !== topicId)
+          : [...prev.completedTopics, topicId],
+      };
+    });
+  };
+
+  const handleToggleMath2Example = (exId: string) => {
+    const exists = math2Progress.masteredExamples.includes(exId);
+    if (!exists) {
+      const nextCount = math2Progress.masteredExamples.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `TEC 103 worked problem mastered · ${nextCount} / ${MATH2_WORKED_EXAMPLES.length}`
+      );
+    }
+    setMath2Progress((prev) => {
+      const already = prev.masteredExamples.includes(exId);
+      return {
+        ...prev,
+        masteredExamples: already
+          ? prev.masteredExamples.filter((id) => id !== exId)
+          : [...prev.masteredExamples, exId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== exId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleToggleMath2Essay = (essayId: string) => {
+    const exists = math2Progress.masteredEssays.includes(essayId);
+    if (!exists) {
+      const nextCount = math2Progress.masteredEssays.length + 1;
+      triggerReinforcement(
+        'subtle',
+        `TEC 103 proof mastered · ${nextCount} / ${MATH2_ESSAY_PROMPTS.length}`
+      );
+    }
+    setMath2Progress((prev) => {
+      const already = prev.masteredEssays.includes(essayId);
+      return {
+        ...prev,
+        masteredEssays: already
+          ? prev.masteredEssays.filter((id) => id !== essayId)
+          : [...prev.masteredEssays, essayId],
+        failedSolverAttempts: !already
+          ? prev.failedSolverAttempts.filter((item) => item.id !== essayId)
+          : prev.failedSolverAttempts,
+      };
+    });
+  };
+
+  const handleRecordMath2Failure = (
+    failure: Omit<Math2FailedAttempt, 'failCount' | 'lastFailedAt'>
+  ) => {
+    setMath2Progress((prev) => {
+      const existing = prev.failedSolverAttempts.find((f) => f.id === failure.id);
+      const updatedList = existing
+        ? prev.failedSolverAttempts.map((f) =>
+            f.id === failure.id
+              ? {
+                  ...f,
+                  failCount: f.failCount + 1,
+                  lastFailedAt: Date.now(),
+                  lastReason: failure.lastReason,
+                }
+              : f
+          )
+        : [
+            {
+              ...failure,
+              failCount: 1,
+              lastFailedAt: Date.now(),
+            },
+            ...prev.failedSolverAttempts,
+          ];
+      return { ...prev, failedSolverAttempts: updatedList };
+    });
+  };
+
+  const handleResolveMath2Attempt = (id: string) => {
+    setMath2Progress((prev) => ({
+      ...prev,
+      failedSolverAttempts: prev.failedSolverAttempts.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleResolveMath2QuizTopic = (questionIds: string[]) => {
+    setMath2Progress((prev) => {
+      const merged = new Set([...prev.resolvedWeakQuizIds, ...questionIds]);
+      return { ...prev, resolvedWeakQuizIds: Array.from(merged) };
+    });
+  };
+
+  const handleSaveMath2QuizAttempt = (attempt: Math2QuizAttempt) => {
+    const pct = attempt.total > 0 ? Math.round((attempt.score / attempt.total) * 100) : 0;
+    const label =
+      attempt.mode === 'cat_sprint'
+        ? 'TEC 103 CAT Sprint complete'
+        : attempt.mode === 'full_exam'
+        ? 'TEC 103 Mock Exam complete'
+        : 'TEC 103 Drill complete';
+    triggerReinforcement(
+      attempt.mode === 'cat_sprint' || attempt.mode === 'full_exam' ? 'celebrate' : 'subtle',
+      `${label} · ${attempt.score}/${attempt.total} (${pct}%)`
+    );
+    const newlyMissedIds = new Set((attempt.missedTopics || []).map((m) => m.questionId));
+    setMath2Progress((prev) => ({
+      ...prev,
+      quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 20),
+      resolvedWeakQuizIds: prev.resolvedWeakQuizIds.filter((id) => !newlyMissedIds.has(id)),
+    }));
+  };
+
+  const handleOpenMath2Lab = (lab: Math2LabType) => {
+    setActiveMath2Lab(lab);
+    setActiveTab(WorkspaceTab.LABS);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMath2Calculator = (calcId?: string) => {
+    setMath2RequestedCalcId(calcId);
+    setActiveTab(WorkspaceTab.SOLVER);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMath2Theory = (
+    subTab: 'principles' | 'prerequisites' | 'timeline' | 'essays' = 'principles'
+  ) => {
+    setMath2TheorySubTab(subTab);
+    setActiveTab(WorkspaceTab.THEORY);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const syncYearFilterForCourse = (course: CourseId) => {
+    const yr = COURSE_CATALOG_MAP[course].year;
+    setSelectedYearFilter((prev) => (prev === 'all' || prev === yr ? prev : yr));
+  };
+
   const handleStartCatQuiz = () => {
-    if (activeCourse === 'ece341') {
+    if (activeCourse === 'tec103') {
+      setMath2AutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'tec101') {
+      setMathAutoStartQuiz('cat_sprint');
+    } else if (activeCourse === 'ece341') {
       setEmAutoStartQuiz('cat_sprint');
     } else if (activeCourse === 'coe363') {
       setOopAutoStartQuiz('cat_sprint');
@@ -1711,6 +2202,7 @@ export default function App() {
   };
 
   const handleSwitchCourse = (course: CourseId) => {
+    syncYearFilterForCourse(course);
     if (course === activeCourse) return;
     setActiveCourse(course);
     setActiveTab(WorkspaceTab.SPRINT);
@@ -1730,14 +2222,20 @@ export default function App() {
   };
 
   const handleJumpToCourseTopic = (course: CourseId, topicId: string) => {
+    syncYearFilterForCourse(course);
     setActiveCourse(course);
     setActiveTab(WorkspaceTab.SPRINT);
     setTopicJumpTarget({ course, topicId, nonce: Date.now() });
   };
 
   const handleOpenLabFromDrawer = (course: CourseId, labId: string) => {
+    syncYearFilterForCourse(course);
     setActiveCourse(course);
-    if (course === 'ece423') {
+    if (course === 'tec103') {
+      handleOpenMath2Lab(labId as Math2LabType);
+    } else if (course === 'tec101') {
+      handleOpenMathLab(labId as MathLabType);
+    } else if (course === 'ece423') {
       handleOpenLab(labId as LabType);
     } else if (course === 'ece433') {
       handleOpenControlLab(labId as ControlLabType);
@@ -1755,8 +2253,13 @@ export default function App() {
   };
 
   const handleOpenCalcFromDrawer = (course: CourseId, calcId: string) => {
+    syncYearFilterForCourse(course);
     setActiveCourse(course);
-    if (course === 'ece423') {
+    if (course === 'tec103') {
+      handleOpenMath2Calculator(calcId);
+    } else if (course === 'tec101') {
+      handleOpenMathCalculator(calcId);
+    } else if (course === 'ece423') {
       handleOpenCalculator(calcId);
     } else if (course === 'ece433') {
       handleOpenControlCalculator(calcId);
@@ -1774,6 +2277,8 @@ export default function App() {
   };
 
   const isTopicMastered = (course: CourseId, topicId: string): boolean => {
+    if (course === 'tec103') return math2Progress.completedTopics.includes(topicId);
+    if (course === 'tec101') return mathProgress.completedTopics.includes(topicId);
     if (course === 'ece423') return progress.completedTopics.includes(topicId);
     if (course === 'ece433') return controlProgress.completedTopics.includes(topicId);
     if (course === 'ece471') return powerProgress.completedTopics.includes(topicId);
@@ -1784,150 +2289,339 @@ export default function App() {
     return emProgress.completedTopics.includes(topicId);
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setGlobalSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (
+          tag === 'input' ||
+          tag === 'textarea' ||
+          tag === 'select' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setGlobalSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleSelectGlobalSearchResult = (item: GlobalSearchItem) => {
+    setGlobalSearchOpen(false);
+    const nonce = Date.now();
+    if (item.category === 'topic') {
+      handleJumpToCourseTopic(item.course, item.targetId);
+      return;
+    }
+    if (item.category === 'lab') {
+      if (item.benchSimId) {
+        syncYearFilterForCourse('ece471');
+        setActiveCourse('ece471');
+        setActivePowerBenchSim(item.benchSimId as PowerBenchTabId);
+        setActiveTab(WorkspaceTab.BENCH);
+        setLabHighlightTarget({ course: 'ece471', targetId: item.benchSimId, nonce });
+      } else {
+        handleOpenLabFromDrawer(item.course, item.targetId);
+        setLabHighlightTarget({ course: item.course, targetId: item.targetId, nonce });
+      }
+      return;
+    }
+    handleOpenCalcFromDrawer(item.course, item.targetId);
+    setSolverHighlightTarget({ course: item.course, targetId: item.targetId, nonce });
+  };
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <TopNav
         course={activeCourse}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onStartCatQuiz={handleStartCatQuiz}
+        onOpenSearch={() => setGlobalSearchOpen(true)}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="mx-auto w-full max-w-[1360px] flex-1 px-6 py-8 space-y-6">
-        {/* Multi-Course Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        {/* Multi-Course Switcher Categorized by 1st–5th Year (Leading Digit 1xx–5xx) */}
+        <section
+          aria-label="Course Year Filter & Workspace Switcher"
+          className="space-y-3 border-b border-[var(--border-subtle)] pb-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter Courses by Academic Year"
+              className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedYearFilter === 'all'}
+                onClick={() => setSelectedYearFilter('all')}
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  selectedYearFilter === 'all'
+                    ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                All Years ({COURSE_CATALOG.length})
+              </button>
+              {ACADEMIC_YEARS.map((yr) => {
+                const count = COURSE_CATALOG.filter((c) => c.year === yr.year).length;
+                const active = selectedYearFilter === yr.year;
+                return (
+                  <button
+                    key={yr.year}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedYearFilter(yr.year)}
+                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                      active
+                        ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                        : count === 0
+                        ? 'text-[var(--text-muted)] opacity-75 hover:opacity-100'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {yr.label} · {yr.codePattern} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
+              {activeCourse === 'tec103'
+                ? `Mastered ${math2Progress.completedTopics.length}/${MATH2_SYLLABUS_TOPICS.length} topics · ${math2Progress.quizAttempts.length} quizzes`
+                : activeCourse === 'tec101'
+                ? `Mastered ${mathProgress.completedTopics.length}/${MATH_SYLLABUS_TOPICS.length} topics · ${mathProgress.quizAttempts.length} quizzes`
+                : activeCourse === 'ece341'
+                ? `Mastered ${emProgress.completedTopics.length}/${EM_SYLLABUS_TOPICS.length} topics · ${emProgress.quizAttempts.length} quizzes`
+                : activeCourse === 'coe363'
+                ? `Mastered ${oopProgress.completedTopics.length}/${OOP_SYLLABUS_TOPICS.length} topics · ${oopProgress.quizAttempts.length} quizzes`
+                : activeCourse === 'coe362'
+                ? `Mastered ${dsaProgress.completedTopics.length}/${DSA_SYLLABUS_TOPICS.length} topics · ${dsaProgress.quizAttempts.length} quizzes`
+                : activeCourse === 'ece382'
+                ? `Mastered ${mpuProgress382.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece382').length} topics · ${mpuProgress382.quizAttempts.length} quizzes`
+                : activeCourse === 'ece481'
+                ? `Mastered ${mpuProgress481.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece481').length} topics · ${mpuProgress481.quizAttempts.length} quizzes`
+                : activeCourse === 'ece471'
+                ? `Mastered ${powerProgress.completedTopics.length}/${POWER_SYLLABUS_TOPICS.length} topics · ${powerProgress.quizAttempts.length} quizzes`
+                : activeCourse === 'ece433'
+                ? `Mastered ${controlProgress.completedTopics.length}/${CONTROL_SYLLABUS_TOPICS.length} topics · ${controlProgress.quizAttempts.length} quizzes`
+                : `Mastered ${progress.completedTopics.length}/${SYLLABUS_TOPICS.length} topics · ${progress.quizAttempts.length} quizzes`}
+            </div>
+          </div>
+
           <div
             role="tablist"
             aria-label="Course Workspace Switcher"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1"
+            className="space-y-2"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece423'}
-              onClick={() => handleSwitchCourse('ece423')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece423'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 423 · Digital Communication Systems
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece433'}
-              onClick={() => handleSwitchCourse('ece433')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece433'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 433 · Control System II (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece471'}
-              onClick={() => handleSwitchCourse('ece471')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece471'
-                  ? 'bg-emerald-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 471 · Electric Power Systems II (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece382'}
-              onClick={() => handleSwitchCourse('ece382')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece382'
-                  ? 'bg-indigo-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 382 · Microprocessor Systems (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece481'}
-              onClick={() => handleSwitchCourse('ece481')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece481'
-                  ? 'bg-amber-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 481 · Microprocessor Interfacing (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'coe362'}
-              onClick={() => handleSwitchCourse('coe362')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'coe362'
-                  ? 'bg-violet-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              COE 362 · Data Structures &amp; Algorithms (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'coe363'}
-              onClick={() => handleSwitchCourse('coe363')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'coe363'
-                  ? 'bg-cyan-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              COE 363 · Object-Oriented Programming (3 Units)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCourse === 'ece341'}
-              onClick={() => handleSwitchCourse('ece341')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCourse === 'ece341'
-                  ? 'bg-teal-700 text-white'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              ECE 341 · Electromagnetic Waves (3 Units)
-            </button>
-          </div>
+            {(() => {
+              const visibleYears =
+                selectedYearFilter === 'all'
+                  ? ACADEMIC_YEARS.filter((yr) =>
+                      COURSE_CATALOG.some((c) => c.year === yr.year)
+                    )
+                  : ACADEMIC_YEARS.filter((yr) => yr.year === selectedYearFilter);
 
-          <div className="text-xs font-mono text-slate-500 tabular-nums">
-            {activeCourse === 'ece341'
-              ? `Mastered ${emProgress.completedTopics.length}/${EM_SYLLABUS_TOPICS.length} topics · ${emProgress.quizAttempts.length} quizzes`
-              : activeCourse === 'coe363'
-              ? `Mastered ${oopProgress.completedTopics.length}/${OOP_SYLLABUS_TOPICS.length} topics · ${oopProgress.quizAttempts.length} quizzes`
-              : activeCourse === 'coe362'
-              ? `Mastered ${dsaProgress.completedTopics.length}/${DSA_SYLLABUS_TOPICS.length} topics · ${dsaProgress.quizAttempts.length} quizzes`
-              : activeCourse === 'ece382'
-              ? `Mastered ${mpuProgress382.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece382').length} topics · ${mpuProgress382.quizAttempts.length} quizzes`
-              : activeCourse === 'ece481'
-              ? `Mastered ${mpuProgress481.completedTopics.length}/${MPU_SYLLABUS_TOPICS.filter((t) => t.course === 'ece481').length} topics · ${mpuProgress481.quizAttempts.length} quizzes`
-              : activeCourse === 'ece471'
-              ? `Mastered ${powerProgress.completedTopics.length}/${POWER_SYLLABUS_TOPICS.length} topics · ${powerProgress.quizAttempts.length} quizzes`
-              : activeCourse === 'ece433'
-              ? `Mastered ${controlProgress.completedTopics.length}/${CONTROL_SYLLABUS_TOPICS.length} topics · ${controlProgress.quizAttempts.length} quizzes`
-              : `Mastered ${progress.completedTopics.length}/${SYLLABUS_TOPICS.length} topics · ${progress.quizAttempts.length} quizzes`}
+              return visibleYears.map((yr) => {
+                const coursesInYear = COURSE_CATALOG.filter((c) => c.year === yr.year);
+                if (coursesInYear.length === 0) {
+                  return (
+                    <div
+                      key={yr.year}
+                      className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]"
+                    >
+                      <span className="font-semibold text-[var(--text-secondary)]">
+                        {yr.label} ({yr.codePattern})
+                      </span>{' '}
+                      — No {yr.codePattern}-level courses added yet. Select another year tab or{' '}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedYearFilter('all')}
+                        className="cursor-pointer font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+                      >
+                        view all {COURSE_CATALOG.length} courses
+                      </button>
+                      .
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={yr.year}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <span className="w-28 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] tabular-nums">
+                      {yr.label} ({yr.codePattern})
+                    </span>
+                    <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+                      {coursesInYear.map((c) => {
+                        const isSelected = activeCourse === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={() => handleSwitchCourse(c.id)}
+                            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                              isSelected
+                                ? c.activeButtonClass
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {c.code} · {c.title} ({c.unitsLabel})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              });
+            })()}
           </div>
-        </div>
+        </section>
 
         {/* Active Course Views */}
-        {activeCourse === 'ece423' ? (
+        {activeCourse === 'tec103' ? (
+          <>
+            {activeTab === WorkspaceTab.SPRINT && (
+              <Math2StudySprintView
+                progress={math2Progress}
+                onToggleTopic={handleToggleMath2Topic}
+                onOpenLab={handleOpenMath2Lab}
+                onOpenCalculator={handleOpenMath2Calculator}
+                onOpenTheory={handleOpenMath2Theory}
+                onStartCatQuiz={handleStartCatQuiz}
+                onResolveQuizTopic={handleResolveMath2QuizTopic}
+                onResolveSolverAttempt={handleResolveMath2Attempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('tec103')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.THEORY && (
+              <Math2TheoryView
+                initialSubTab={math2TheorySubTab}
+                masteredEssays={math2Progress.masteredEssays}
+                onToggleMasteredEssay={handleToggleMath2Essay}
+                onRecordEssayFailure={handleRecordMath2Failure}
+                onOpenLab={handleOpenMath2Lab}
+                onOpenCalculator={handleOpenMath2Calculator}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.LABS && (
+              <Math2LabsView
+                activeLab={activeMath2Lab}
+                onSelectLab={setActiveMath2Lab}
+                onOpenTheory={handleOpenMath2Theory}
+                highlightTarget={labHighlightTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.BENCH && <Math2BenchView />}
+
+            {activeTab === WorkspaceTab.SOLVER && (
+              <Math2SolverView
+                initialCalcId={math2RequestedCalcId}
+                masteredExamples={math2Progress.masteredExamples}
+                onToggleMastered={handleToggleMath2Example}
+                onRecordSolverFailure={handleRecordMath2Failure}
+                highlightTarget={solverHighlightTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.QUIZ && (
+              <Math2QuizView
+                autoStartMode={math2AutoStartQuiz}
+                onClearAutoStart={() => setMath2AutoStartQuiz(null)}
+                attempts={math2Progress.quizAttempts}
+                onSaveAttempt={handleSaveMath2QuizAttempt}
+              />
+            )}
+          </>
+        ) : activeCourse === 'tec101' ? (
+          <>
+            {activeTab === WorkspaceTab.SPRINT && (
+              <MathStudySprintView
+                progress={mathProgress}
+                onToggleTopic={handleToggleMathTopic}
+                onOpenLab={handleOpenMathLab}
+                onOpenCalculator={handleOpenMathCalculator}
+                onOpenTheory={handleOpenMathTheory}
+                onStartCatQuiz={handleStartCatQuiz}
+                onResolveQuizTopic={handleResolveMathQuizTopic}
+                onResolveSolverAttempt={handleResolveMathAttempt}
+                onInspectTopic={handleInspectTopic}
+                onOpenKnowledgeGraph={() => handleOpenKnowledgeGraph('tec101')}
+                onSwitchCourse={handleSwitchCourse}
+                jumpTarget={topicJumpTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.THEORY && (
+              <MathTheoryView
+                initialSubTab={mathTheorySubTab}
+                masteredEssays={mathProgress.masteredEssays}
+                onToggleMasteredEssay={handleToggleMathEssay}
+                onRecordEssayFailure={handleRecordMathFailure}
+                onOpenLab={handleOpenMathLab}
+                onOpenCalculator={handleOpenMathCalculator}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.LABS && (
+              <MathLabsView
+                activeLab={activeMathLab}
+                onSelectLab={setActiveMathLab}
+                onOpenTheory={handleOpenMathTheory}
+                highlightTarget={labHighlightTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.BENCH && <MathBenchView />}
+
+            {activeTab === WorkspaceTab.SOLVER && (
+              <MathSolverView
+                initialCalcId={mathRequestedCalcId}
+                masteredExamples={mathProgress.masteredExamples}
+                onToggleMastered={handleToggleMathExample}
+                onRecordSolverFailure={handleRecordMathFailure}
+                highlightTarget={solverHighlightTarget}
+              />
+            )}
+
+            {activeTab === WorkspaceTab.QUIZ && (
+              <MathQuizView
+                autoStartMode={mathAutoStartQuiz}
+                onClearAutoStart={() => setMathAutoStartQuiz(null)}
+                attempts={mathProgress.quizAttempts}
+                onSaveAttempt={handleSaveMathQuizAttempt}
+              />
+            )}
+          </>
+        ) : activeCourse === 'ece423' ? (
           <>
             {activeTab === WorkspaceTab.SPRINT && (
               <StudySprintView
@@ -1964,6 +2658,7 @@ export default function App() {
                 activeLab={activeLab}
                 onSelectLab={setActiveLab}
                 onOpenTheory={handleOpenTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
@@ -1983,6 +2678,7 @@ export default function App() {
                 onToggleMastered={handleToggleMasteredExample}
                 onRecordSolverFailure={handleRecordSolverFailure}
                 onResolveSolverAttempt={handleResolveSolverAttempt}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2030,6 +2726,7 @@ export default function App() {
                 activeLab={activeControlLab}
                 onSelectLab={setActiveControlLab}
                 onOpenTheory={handleOpenControlTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
@@ -2041,6 +2738,7 @@ export default function App() {
                 masteredExamples={controlProgress.masteredExamples}
                 onToggleMastered={handleToggleMasteredControlExample}
                 onRecordSolverFailure={handleRecordControlFailure}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2088,11 +2786,15 @@ export default function App() {
                 activeLab={activePowerLab}
                 onSelectLab={setActivePowerLab}
                 onOpenTheory={handleOpenPowerTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
             {activeTab === WorkspaceTab.BENCH && (
-              <PowerBenchView initialSim={activePowerBenchSim} />
+              <PowerBenchView
+                initialSim={activePowerBenchSim}
+                highlightTarget={labHighlightTarget}
+              />
             )}
 
             {activeTab === WorkspaceTab.SOLVER && (
@@ -2101,6 +2803,7 @@ export default function App() {
                 masteredExamples={powerProgress.masteredExamples}
                 onToggleMastered={handleToggleMasteredPowerExample}
                 onRecordSolverFailure={handleRecordPowerFailure}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2148,6 +2851,7 @@ export default function App() {
                 activeLab={activeDsaLab}
                 onSelectLab={setActiveDsaLab}
                 onOpenTheory={handleOpenDsaTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
@@ -2159,6 +2863,7 @@ export default function App() {
                 masteredExamples={dsaProgress.masteredExamples}
                 onToggleMastered={handleToggleDsaExample}
                 onRecordSolverFailure={handleRecordDsaFailure}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2206,6 +2911,7 @@ export default function App() {
                 activeLab={activeOopLab}
                 onSelectLab={setActiveOopLab}
                 onOpenTheory={handleOpenOopTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
@@ -2217,6 +2923,7 @@ export default function App() {
                 masteredExamples={oopProgress.masteredExamples}
                 onToggleMastered={handleToggleOopExample}
                 onRecordSolverFailure={handleRecordOopFailure}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2264,6 +2971,7 @@ export default function App() {
                 activeLab={activeEmLab}
                 onSelectLab={setActiveEmLab}
                 onOpenTheory={handleOpenEmTheory}
+                highlightTarget={labHighlightTarget}
               />
             )}
 
@@ -2275,6 +2983,7 @@ export default function App() {
                 masteredExamples={emProgress.masteredExamples}
                 onToggleMastered={handleToggleEmExample}
                 onRecordSolverFailure={handleRecordEmFailure}
+                highlightTarget={solverHighlightTarget}
               />
             )}
 
@@ -2332,6 +3041,7 @@ export default function App() {
                       activeLab={activeMpuLab}
                       onSelectLab={setMpuLab}
                       onOpenTheory={handleOpenMpuTheory}
+                      highlightTarget={labHighlightTarget}
                     />
                   )}
 
@@ -2344,6 +3054,7 @@ export default function App() {
                       masteredExamples={mpuProg.masteredExamples}
                       onToggleMastered={(id) => handleToggleMpuExample(mpuCourse, id)}
                       onRecordSolverFailure={(f) => handleRecordMpuFailure(mpuCourse, f)}
+                      highlightTarget={solverHighlightTarget}
                     />
                   )}
 
@@ -2363,24 +3074,13 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-slate-500">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-[var(--text-muted)]">
           <span>
-            {activeCourse === 'ece341'
-              ? 'ECE 341 Electromagnetic Waves (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'coe363'
-              ? 'COE 363 Object-Oriented Programming (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'coe362'
-              ? 'COE 362 Data Structures & Algorithms (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'ece382'
-              ? 'ECE 382 Microprocessor Systems & Assembly Language (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'ece481'
-              ? 'ECE 481 Microprocessor Interfacing & Applications (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'ece471'
-              ? 'ECE 471 Electric Power Systems II (3 Units) · Interactive Study & Simulation Lab'
-              : activeCourse === 'ece433'
-              ? 'ECE 433 Control System II (3 Units) · Interactive Study & Simulation Lab'
-              : 'ECE 423 Digital Communication Systems · Interactive Study & Simulation Lab'}
+            {(() => {
+              const c = COURSE_CATALOG_MAP[activeCourse];
+              return `${c.code} ${c.title} (${c.unitsLabel}) · ${c.yearLabel} · Interactive Study & Simulation Lab`;
+            })()}
           </span>
           <span>Progress saved locally in your browser</span>
         </div>
@@ -2408,15 +3108,22 @@ export default function App() {
         onJumpToCourseTopic={handleJumpToCourseTopic}
       />
 
+      <GlobalSearchModal
+        isOpen={globalSearchOpen}
+        activeCourse={activeCourse}
+        onClose={() => setGlobalSearchOpen(false)}
+        onSelectResult={handleSelectGlobalSearchResult}
+      />
+
       <ConfettiShower burst={confettiBurst} />
 
       {reinforcementMsg && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-in pointer-events-none fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-sm"
+          className="animate-toast-in pointer-events-none fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] shadow-sm"
         >
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span className="tabular-nums">{reinforcementMsg}</span>
         </div>
       )}

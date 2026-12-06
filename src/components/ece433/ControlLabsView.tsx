@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ControlLabType } from '../../types/ece433';
+import { SearchHighlightTarget } from '../../types/knowledgeGraph';
 import {
   analyzeFrequencyCompensation,
   analyzeGeneralStateSpace2x2,
@@ -27,6 +28,7 @@ interface ControlLabsViewProps {
   activeLab: ControlLabType;
   onSelectLab: (lab: ControlLabType) => void;
   onOpenTheory: (subTab?: 'principles' | 'opamp' | 'timeline' | 'essays') => void;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 const LAB_TABS: { id: ControlLabType; label: string }[] = [
@@ -44,9 +46,9 @@ function formatComplex(re: number, im: number): string {
 
 function MatBox({ title, M }: { title: string; M: Mat2 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-      <div className="text-[11px] font-semibold text-slate-600">{title}</div>
-      <div className="font-mono text-xs text-slate-950 tabular-nums space-y-0.5 border-l-2 border-r-2 border-slate-400 px-2.5 py-1 rounded-sm bg-white">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-1.5">
+      <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">{title}</div>
+      <div className="font-mono text-xs text-slate-950 dark:text-slate-50 tabular-nums space-y-0.5 border-l-2 border-r-2 border-slate-400 dark:border-slate-600 px-2.5 py-1 rounded-sm bg-white dark:bg-slate-900">
         <div className="flex justify-between gap-4">
           <span>{M[0][0].toFixed(3)}</span>
           <span>{M[0][1].toFixed(3)}</span>
@@ -64,7 +66,28 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
   activeLab,
   onSelectLab,
   onOpenTheory,
+  highlightTarget,
 }) => {
+  const [highlightedLabId, setHighlightedLabId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === 'ece433') {
+      setHighlightedLabId(highlightTarget.targetId);
+      const scrollTimer = window.setTimeout(() => {
+        document
+          .getElementById(`ece433-lab-tab-${highlightTarget.targetId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedLabId((cur) => (cur === highlightTarget.targetId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget]);
+
   // 1. PID & Windup state
   const [plantK, setPlantK] = useState(1.2);
   const [tau1, setTau1] = useState(1.0);
@@ -235,53 +258,69 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
       {/* Header & Lab Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Interactive Control System II Labs
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Experiment live with PID windup and Ziegler–Nichols rules, Bode Lead/Lag margins, state-space canonical matrices, e^(At), and Luenberger observers.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
-          {LAB_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onSelectLab(tab.id)}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeLab === tab.id
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 shrink-0">
+          {LAB_TABS.map((tab) => {
+            const isHighlighted = highlightedLabId === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`ece433-lab-tab-${tab.id}`}
+                type="button"
+                onClick={() => onSelectLab(tab.id)}
+                className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                  activeLab === tab.id
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                } ${
+                  isHighlighted
+                    ? 'ring-2 ring-sky-500 dark:ring-sky-400 ring-offset-1 dark:ring-offset-slate-900'
+                    : ''
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      <div
+        className={`rounded-2xl transition-all ${
+          highlightedLabId === activeLab
+            ? 'ring-2 ring-sky-500/80 dark:ring-sky-400/80 ring-offset-2 dark:ring-offset-slate-950 p-1 -m-1'
+            : ''
+        }`}
+      >
 
       {/* ================================================================== */}
       {/* LAB 1: PID, ZIEGLER-NICHOLS & INTEGRATOR WINDUP                    */}
       {/* ================================================================== */}
       {activeLab === ControlLabType.PID_WINDUP && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Closed-Loop Step Response &amp; Actuator Saturation Monitor
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Solid blue: output y(t) · Dashed emerald: clamping reference (when windup enabled) · Bottom: actuator u(t)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenTheory('opamp')}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:text-sky-700"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
               >
-                <BookOpen className="h-3.5 w-3.5 text-sky-600" />
+                <BookOpen className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                 <span>Op-Amp Realizations</span>
               </button>
             </div>
@@ -289,7 +328,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
             {/* Dual SVG Plot: Top y(t), Bottom u(t) */}
             <svg
               viewBox="0 0 720 340"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70 cursor-crosshair"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 cursor-crosshair"
               role="img"
               aria-label="PID step response and actuator saturation waveform"
             >
@@ -303,11 +342,11 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                       y1={yPos}
                       x2={692}
                       y2={yPos}
-                      stroke={v === 1.0 ? '#94a3b8' : '#e2e8f0'}
+                      stroke={v === 1.0 ? '#94a3b8' : 'var(--theme-chart-grid)'}
                       strokeDasharray={v === 1.0 ? '4 4' : undefined}
                       strokeWidth="1"
                     />
-                    <text x={48} y={yPos + 4} textAnchor="end" className="fill-slate-500 font-mono text-[10px]">
+                    <text x={48} y={yPos + 4} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]">
                       {v.toFixed(1)}
                     </text>
                   </g>
@@ -344,12 +383,12 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                 stroke="#0284c7"
                 strokeWidth="2.4"
               />
-              <text x={66} y={32} className="fill-sky-800 font-mono text-[10px] font-semibold">
+              <text x={66} y={32} className="fill-sky-800 dark:fill-sky-300 font-mono text-[10px] font-semibold">
                 Output y(t) vs Setpoint r = 1.0
               </text>
 
               {/* Bottom Plot u(t) (y: 220..315) */}
-              <line x1={56} y1={267} x2={692} y2={267} stroke="#cbd5e1" strokeWidth="1" />
+              <line x1={56} y1={267} x2={692} y2={267} stroke="var(--theme-border)" strokeWidth="1" />
               <line x1={56} y1={225} x2={692} y2={225} stroke="#fca5a5" strokeDasharray="3 3" strokeWidth="1" />
               <line x1={56} y1={309} x2={692} y2={309} stroke="#fca5a5" strokeDasharray="3 3" strokeWidth="1" />
               <text x={48} y={229} textAnchor="end" className="fill-red-600 font-mono text-[9px]">
@@ -370,38 +409,38 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                 stroke="#d97706"
                 strokeWidth="2"
               />
-              <text x={374} y={332} textAnchor="middle" className="fill-slate-600 font-mono text-[10px]">
+              <text x={374} y={332} textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">
                 Actuator Control Effort u(t) Clamped at ±{uMax.toFixed(1)} · Time 0 to 12 s
               </text>
             </svg>
 
             {/* Telemetry Readout */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Overshoot</div>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Overshoot</div>
                 <div
                   className={`font-mono text-base font-bold tabular-nums ${
-                    pidResult.overshootPct > 25 ? 'text-amber-700' : 'text-slate-950'
+                    pidResult.overshootPct > 25 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-950 dark:text-slate-50'
                   }`}
                 >
                   {pidResult.overshootPct.toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Rise Time (10–90%)</div>
-                <div className="font-mono text-base font-bold tabular-nums text-slate-950">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Rise Time (10–90%)</div>
+                <div className="font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {pidResult.riseTime.toFixed(2)} s
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Settling Time (2%)</div>
-                <div className="font-mono text-base font-bold tabular-nums text-slate-950">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Settling Time (2%)</div>
+                <div className="font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {pidResult.settlingTime.toFixed(2)} s
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Actuator Saturated</div>
-                <div className="font-mono text-base font-bold tabular-nums text-sky-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Actuator Saturated</div>
+                <div className="font-mono text-base font-bold tabular-nums text-sky-700 dark:text-sky-300">
                   {(pidResult.saturatedFraction * 100).toFixed(0)}% of run
                 </div>
               </div>
@@ -409,19 +448,19 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
           </div>
 
           {/* Right Controls */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-semibold text-slate-950">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                 PID, Ziegler–Nichols &amp; Anti-Windup
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 Plant: G(s) = {plantK.toFixed(1)} / (({tau1.toFixed(1)}s+1)({tau2.toFixed(1)}s+1))
               </p>
             </div>
 
             {/* One-Click ZN & Presets */}
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-700">
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Quick Controller Presets
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -433,7 +472,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     setKi(Number(zn.ki.toFixed(2)));
                     setKd(Number(zn.kd.toFixed(2)));
                   }}
-                  className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:text-sky-700"
+                  className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
                 >
                   ZN Closed-Loop PID
                 </button>
@@ -445,7 +484,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     setKi(Number(zn.ki.toFixed(2)));
                     setKd(Number(zn.kd.toFixed(2)));
                   }}
-                  className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:text-sky-700"
+                  className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
                 >
                   ZN Open-Loop S-Curve
                 </button>
@@ -461,9 +500,9 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                 { label: 'Plant Gain K', val: plantK, set: setPlantK, min: 0.5, max: 3.0, step: 0.1 },
               ].map((s) => (
                 <label key={s.label} className="block space-y-1">
-                  <div className="flex justify-between font-medium text-slate-700">
+                  <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                     <span>{s.label}</span>
-                    <span className="font-mono tabular-nums text-slate-950">{s.val.toFixed(1)}</span>
+                    <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{s.val.toFixed(1)}</span>
                   </div>
                   <input
                     type="range"
@@ -479,10 +518,10 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-700">
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Anti-Windup Strategy
               </span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                 {[
                   { id: 'none', label: 'None (Windup)' },
                   { id: 'clamping', label: 'Clamping' },
@@ -493,7 +532,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     type="button"
                     onClick={() => setAntiWindup(m.id as typeof antiWindup)}
                     className={`cursor-pointer rounded-md py-1.5 text-[11px] font-semibold transition-colors ${
-                      antiWindup === m.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                      antiWindup === m.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {m.label}
@@ -510,12 +549,12 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === ControlLabType.BODE_COMP && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <div className="border-b border-slate-100 pb-3">
-              <h2 className="text-base font-semibold text-slate-950">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                 Bode Magnitude / Phase Margin &amp; Closed-Loop Step Verification
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Dashed slate: Uncompensated G(jω) · Solid blue: Compensated C(jω)G(jω)
               </p>
             </div>
@@ -523,7 +562,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
             {/* Dual Bode Plot SVG */}
             <svg
               viewBox="0 0 720 340"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Bode Magnitude and Phase response comparing compensated and uncompensated loops"
             >
@@ -533,8 +572,8 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                 const x = 60 + frac * 630;
                 return (
                   <g key={`fw-${wVal}`}>
-                    <line x1={x} y1={18} x2={x} y2={310} stroke="#e2e8f0" strokeWidth="1" />
-                    <text x={x} y={328} textAnchor="middle" className="fill-slate-500 font-mono text-[10px]">
+                    <line x1={x} y1={18} x2={x} y2={310} stroke="var(--theme-chart-grid)" strokeWidth="1" />
+                    <text x={x} y={328} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]">
                       {wVal} rad/s
                     </text>
                   </g>
@@ -543,7 +582,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
 
               {/* 0 dB line & -180 deg line */}
               <line x1={60} y1={90} x2={690} y2={90} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1.2" />
-              <text x={54} y={94} textAnchor="end" className="fill-slate-600 font-mono text-[10px]">0 dB</text>
+              <text x={54} y={94} textAnchor="end" className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">0 dB</text>
 
               <line x1={60} y1={255} x2={690} y2={255} stroke="#dc2626" strokeDasharray="4 4" strokeWidth="1.2" />
               <text x={54} y={259} textAnchor="end" className="fill-red-600 font-mono text-[10px]">−180°</text>
@@ -559,7 +598,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                   })
                   .join(' ')}
                 fill="none"
-                stroke="#64748b"
+                stroke="var(--theme-wire-muted)"
                 strokeDasharray="5 4"
                 strokeWidth="1.8"
               />
@@ -588,7 +627,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                   })
                   .join(' ')}
                 fill="none"
-                stroke="#64748b"
+                stroke="var(--theme-wire-muted)"
                 strokeDasharray="5 4"
                 strokeWidth="1.8"
               />
@@ -609,52 +648,52 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
 
             {/* Stability Margins Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Uncompensated PM</div>
-                <div className="font-mono text-base font-bold tabular-nums text-slate-800">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Uncompensated PM</div>
+                <div className="font-mono text-base font-bold tabular-nums text-slate-800 dark:text-slate-200">
                   {bodeResult.uncompPM.toFixed(1)}°
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Compensated PM</div>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Compensated PM</div>
                 <div
                   className={`font-mono text-base font-bold tabular-nums ${
                     bodeResult.compPM >= 45
-                      ? 'text-emerald-700'
+                      ? 'text-emerald-700 dark:text-emerald-300'
                       : bodeResult.compPM > 0
-                      ? 'text-amber-700'
-                      : 'text-red-700'
+                      ? 'text-amber-700 dark:text-amber-300'
+                      : 'text-red-700 dark:text-red-300'
                   }`}
                 >
                   {bodeResult.compPM.toFixed(1)}°
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Compensated ω_gc</div>
-                <div className="font-mono text-base font-bold tabular-nums text-sky-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Compensated ω_gc</div>
+                <div className="font-mono text-base font-bold tabular-nums text-sky-700 dark:text-sky-300">
                   {bodeResult.compWgc ? `${bodeResult.compWgc.toFixed(2)} rad/s` : '—'}
                 </div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-slate-500">Gain Margin</div>
-                <div className="font-mono text-base font-bold tabular-nums text-slate-950">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-slate-500 dark:text-slate-400">Gain Margin</div>
+                <div className="font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {Number.isFinite(bodeResult.compGM) ? `${bodeResult.compGM.toFixed(1)} dB` : '∞ dB'}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-semibold text-slate-950">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                 Compensator Architecture
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 Plant G(s) = {bodePlantK} / [s(s/4 + 1)(s/14 + 1)]
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'lead', label: 'Lead' },
                 { id: 'lag', label: 'Lag' },
@@ -667,7 +706,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                   type="button"
                   onClick={() => setCompType(m.id as typeof compType)}
                   className={`cursor-pointer rounded-md py-1.5 text-[11px] font-semibold transition-colors ${
-                    compType === m.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                    compType === m.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {m.label}
@@ -677,7 +716,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
 
             <div className="space-y-3 text-xs">
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Plant Gain (K)</span>
                   <span className="font-mono tabular-nums">{bodePlantK}</span>
                 </div>
@@ -693,7 +732,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Compensator Gain (Kc)</span>
                   <span className="font-mono tabular-nums">{kc.toFixed(2)}</span>
                 </div>
@@ -711,7 +750,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               {(compType === 'lead' || compType === 'lead_lag' || compType === 'pd') && (
                 <>
                   <label className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>Lead Ratio α (Max Lead {maxPhaseLeadDeg.toFixed(1)}°)</span>
                       <span className="font-mono tabular-nums">{alphaLead.toFixed(2)}</span>
                     </div>
@@ -726,7 +765,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>Lead Time Constant (τ_lead)</span>
                       <span className="font-mono tabular-nums">{tauLead.toFixed(2)} s</span>
                     </div>
@@ -746,7 +785,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               {(compType === 'lag' || compType === 'lead_lag' || compType === 'pi') && (
                 <>
                   <label className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>Lag Ratio β</span>
                       <span className="font-mono tabular-nums">{betaLag.toFixed(1)}</span>
                     </div>
@@ -761,7 +800,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>Lag Time Constant (τ_lag)</span>
                       <span className="font-mono tabular-nums">{tauLag.toFixed(1)} s</span>
                     </div>
@@ -787,20 +826,20 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === ControlLabType.STATE_CANONICAL && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Canonical Representations, Similarity Invariance, e^(At) &amp; Kalman/Gilbert Diagnostics
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {ssResult.isCustomUnctrl
                     ? 'Diagonal Plant: A = diag(−1, −4), B = [1; 0], C = [2, 5]'
                     : `Transfer Function: G(s) = (${b1}s + ${b0}) / (s² + ${a1}s + ${a0})`}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                 {[
                   { id: 'overdamped', label: 'Distinct Real' },
                   { id: 'underdamped', label: 'Complex Poles' },
@@ -822,7 +861,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                       }
                     }}
                     className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                      ssPreset === p.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                      ssPreset === p.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {p.label}
@@ -835,13 +874,13 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <MatBox title="Control Canonical A_ccf" M={ssResult.canonical.ccf.A} />
-                  <div className="font-mono text-[11px] text-slate-600 px-1">
+                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 px-1">
                     B = [0; 1] · C = [{ssResult.canonical.ccf.C.join(', ')}]
                   </div>
                 </div>
                 <div className="space-y-2">
                   <MatBox title="Observer Canonical A_ocf" M={ssResult.canonical.ocf.A} />
-                  <div className="font-mono text-[11px] text-slate-600 px-1">
+                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 px-1">
                     B = [{ssResult.canonical.ocf.B.join('; ')}] · C = [0, 1]
                   </div>
                 </div>
@@ -856,7 +895,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     }
                     M={ssResult.canonical.modal.A}
                   />
-                  <div className="font-mono text-[11px] text-slate-600 px-1">
+                  <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 px-1">
                     B̃ = [{ssResult.canonical.modal.B.map((v) => v.toFixed(2)).join('; ')}] · C̃ = [{ssResult.canonical.modal.C.map((v) => v.toFixed(2)).join(', ')}]
                   </div>
                 </div>
@@ -867,7 +906,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <MatBox title={`Similarity Ã = P⁻¹AP (p₁₂ = ${simP12.toFixed(1)})`} M={ssResult.Atilde} />
-                <div className="text-[11px] font-mono text-emerald-700 font-semibold">
+                <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-semibold">
                   eig(Ã) = {formatComplex(ssResult.tildeEigs[0].re, ssResult.tildeEigs[0].im)},{' '}
                   {formatComplex(ssResult.tildeEigs[1].re, ssResult.tildeEigs[1].im)} (Invariant!)
                 </div>
@@ -875,28 +914,28 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
 
               <div className="space-y-2">
                 <MatBox title={`State Transition Φ(${evalTime.toFixed(2)}) = e^(At)`} M={ssResult.phiT} />
-                <div className="text-[11px] font-mono text-slate-600">
+                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
                   det(Φ(t)) = {mat2Det(ssResult.phiT).toFixed(4)}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2 text-xs">
-                <div className="font-semibold text-slate-900">Kalman &amp; Gilbert Diagnostics</div>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-2 text-xs">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Kalman &amp; Gilbert Diagnostics</div>
                 {ssResult.gen ? (
                   <>
                     <div className="flex justify-between">
                       <span>Kalman rank(C):</span>
-                      <span className="font-mono font-bold text-red-700">
+                      <span className="font-mono font-bold text-red-700 dark:text-red-300">
                         {ssResult.gen.rankC} / 2 (Uncontrollable)
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span>Kalman rank(O):</span>
-                      <span className="font-mono font-bold text-emerald-700">
+                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                         {ssResult.gen.rankO} / 2 (Observable)
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
                       Gilbert check: Row 2 of B = [1; 0] is zero ⇒ mode λ₂ = −4 is decoupled!
                     </p>
                   </>
@@ -907,7 +946,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                         <span>Kalman rank(C):</span>
                         <span
                           className={`font-mono font-bold ${
-                            ssResult.canonical.rankC === 2 ? 'text-emerald-700' : 'text-red-700'
+                            ssResult.canonical.rankC === 2 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                           }`}
                         >
                           {ssResult.canonical.rankC} / 2 (det={ssResult.canonical.detC.toFixed(2)})
@@ -917,13 +956,13 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                         <span>Kalman rank(O):</span>
                         <span
                           className={`font-mono font-bold ${
-                            ssResult.canonical.rankO === 2 ? 'text-emerald-700' : 'text-amber-700'
+                            ssResult.canonical.rankO === 2 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {ssResult.canonical.rankO} / 2 (det={ssResult.canonical.detO.toFixed(2)})
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-600">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400">
                         Zeros: {ssResult.canonical.zeros.length > 0 ? ssResult.canonical.zeros[0].toFixed(2) : 'None'}
                       </div>
                     </>
@@ -934,9 +973,9 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
           </div>
 
           {/* Right Controls */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-semibold text-slate-950">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                 Transfer Function &amp; Transform Parameters
               </h3>
             </div>
@@ -950,7 +989,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                   { label: 'Denominator a₀ (const)', val: a0, set: setA0, min: 1, max: 12, step: 1 },
                 ].map((c) => (
                   <label key={c.label} className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>{c.label}</span>
                       <span className="font-mono tabular-nums">{c.val}</span>
                     </div>
@@ -968,9 +1007,9 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </div>
             )}
 
-            <div className="space-y-3 text-xs pt-2 border-t border-slate-100">
+            <div className="space-y-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Similarity Shear (P[0,1])</span>
                   <span className="font-mono tabular-nums">{simP12.toFixed(1)}</span>
                 </div>
@@ -986,7 +1025,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Matrix Exp Time (t)</span>
                   <span className="font-mono tabular-nums">{evalTime.toFixed(2)} s</span>
                 </div>
@@ -1010,12 +1049,12 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === ControlLabType.POLE_OBSERVER && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <div className="border-b border-slate-100 pb-3">
-              <h2 className="text-base font-semibold text-slate-950">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                 State-Variable Pole Placement &amp; Luenberger Observer Convergence
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Solid blue: true hidden velocity x₂(t) · Dashed emerald: observer estimate x̂₂(t) · Solid amber: tracked output y(t) → 1.0
               </p>
             </div>
@@ -1024,7 +1063,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               <>
                 <svg
                   viewBox="0 0 720 290"
-                  className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+                  className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                   role="img"
                   aria-label="Observer state convergence and pole placement tracking plot"
                 >
@@ -1037,11 +1076,11 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                           y1={y}
                           x2={692}
                           y2={y}
-                          stroke={v === 1.0 || v === 0 ? '#94a3b8' : '#e2e8f0'}
+                          stroke={v === 1.0 || v === 0 ? '#94a3b8' : 'var(--theme-chart-grid)'}
                           strokeDasharray={v === 1.0 ? '4 4' : undefined}
                           strokeWidth="1"
                         />
-                        <text x={48} y={y + 4} textAnchor="end" className="fill-slate-500 font-mono text-[10px]">
+                        <text x={48} y={y + 4} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]">
                           {v.toFixed(1)}
                         </text>
                       </g>
@@ -1094,31 +1133,31 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                     strokeWidth="2.4"
                   />
 
-                  <text x={374} y={278} textAnchor="middle" className="fill-slate-600 font-mono text-[10px]">
+                  <text x={374} y={278} textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">
                     Time 0 to 5.0 s · Observer poles placed {obsMult.toFixed(1)}× faster than controller poles
                   </text>
                 </svg>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <div className="text-slate-500">Ackermann Gain K</div>
-                    <div className="font-mono text-sm font-bold tabular-nums text-slate-950">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                    <div className="text-slate-500 dark:text-slate-400">Ackermann Gain K</div>
+                    <div className="font-mono text-sm font-bold tabular-nums text-slate-950 dark:text-slate-50">
                       [{poleObsResult.K[0].toFixed(2)}, {poleObsResult.K[1].toFixed(2)}]
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <div className="text-slate-500">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                    <div className="text-slate-500 dark:text-slate-400">
                       {useIntegral ? 'Integral Servo Gain Ki' : 'Feedforward Gain Nr'}
                     </div>
-                    <div className="font-mono text-sm font-bold tabular-nums text-sky-700">
+                    <div className="font-mono text-sm font-bold tabular-nums text-sky-700 dark:text-sky-300">
                       {useIntegral
                         ? `Ki = ${poleObsResult.Ki.toFixed(2)}`
                         : `Nr = ${poleObsResult.Nr.toFixed(2)}`}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <div className="text-slate-500">Luenberger Observer L</div>
-                    <div className="font-mono text-sm font-bold tabular-nums text-emerald-700">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                    <div className="text-slate-500 dark:text-slate-400">Luenberger Observer L</div>
+                    <div className="font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                       [{poleObsResult.L[0].toFixed(1)}; {poleObsResult.L[1].toFixed(1)}]
                     </div>
                   </div>
@@ -1127,19 +1166,19 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
             )}
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-semibold text-slate-950">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                 Pole Placement &amp; Observer Controls
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 Plant: A = [[0, 1], [0, −2]], B = [0; 1], C = [1, 0]
               </p>
             </div>
 
             <div className="space-y-3 text-xs">
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Desired Pole p₁</span>
                   <span className="font-mono tabular-nums">{pole1.toFixed(1)}</span>
                 </div>
@@ -1155,7 +1194,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Desired Pole p₂</span>
                   <span className="font-mono tabular-nums">{pole2.toFixed(1)}</span>
                 </div>
@@ -1171,7 +1210,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Observer Speed Ratio</span>
                   <span className="font-mono tabular-nums">{obsMult.toFixed(1)}× faster</span>
                 </div>
@@ -1187,7 +1226,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1">
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Initial Observer Mismatch x̂₂(0)</span>
                   <span className="font-mono tabular-nums">{xHatMismatch.toFixed(1)}</span>
                 </div>
@@ -1202,9 +1241,9 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
                 />
               </label>
 
-              <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 <label className="flex items-center justify-between cursor-pointer">
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-slate-800 dark:text-slate-200">
                     Include Integral Servo State (ẋ_I = r − y)
                   </span>
                   <input
@@ -1217,7 +1256,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
 
                 {useIntegral && (
                   <label className="block space-y-1">
-                    <div className="flex justify-between font-medium text-slate-700">
+                    <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                       <span>3rd Integral Pole (p_int)</span>
                       <span className="font-mono tabular-nums">{poleInt.toFixed(1)}</span>
                     </div>
@@ -1235,8 +1274,8 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700 leading-relaxed flex items-start gap-2">
-              <Zap className="h-3.5 w-3.5 text-sky-600 shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-2">
+              <Zap className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
               <span>
                 Separation Principle holds: observer error converges independently of K, and integral control holds steady-state y = 1.0 even under plant uncertainty.
               </span>
@@ -1244,6 +1283,7 @@ export const ControlLabsView: React.FC<ControlLabsViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

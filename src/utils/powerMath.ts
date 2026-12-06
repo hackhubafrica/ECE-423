@@ -2225,6 +2225,7 @@ export interface WlsStateEstInput {
   badMeterIdx: number;
   badErrorPu: number;
   removeFlaggedMeter: boolean;
+  loadScalePu?: number;
 }
 
 export interface WlsMeterRow {
@@ -2282,7 +2283,13 @@ export function solveWlsStateEstimation(
   const b13 = 5.0;
   const b23 = 8.0;
 
-  const xTrue = [-0.082, -0.145, 0.992, 0.968];
+  const loadScale = Math.max(0.3, Math.min(1.6, input.loadScalePu ?? 1.0));
+  const xTrue = [
+    -0.082 * loadScale,
+    -0.145 * loadScale,
+    Math.max(0.82, 1.0 - 0.008 * loadScale - Math.max(0, loadScale - 1) * 0.045),
+    Math.max(0.80, 1.0 - 0.032 * loadScale - Math.max(0, loadScale - 1) * 0.065),
+  ];
 
   const evalH = (x: number[]): number[] => {
     const [th2, th3, v2, v3] = x;

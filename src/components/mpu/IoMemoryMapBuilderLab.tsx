@@ -335,56 +335,56 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
   const hasProbeContention = probe.verdict === 'contention';
 
   const chipColorClass = (chips: ChipId[], isMirror: boolean, hasContention: boolean) => {
-    if (hasContention) return 'bg-red-100 border-red-400 text-red-900 font-bold';
-    if (chips.length === 0) return 'bg-white border-slate-200 text-slate-400 hover:bg-slate-50';
+    if (hasContention) return 'bg-red-100 dark:bg-red-900/50 border-red-400 dark:border-red-600 text-red-900 dark:text-red-200 font-bold';
+    if (chips.length === 0) return 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/70';
     const c = chips[0];
     if (c === 'ppi_8255') {
       return isMirror
-        ? 'bg-emerald-50/70 border-emerald-300 border-dashed text-emerald-800'
-        : 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+        ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-700/70 border-dashed text-emerald-800 dark:text-emerald-300'
+        : 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-500 text-emerald-950 dark:text-emerald-100 font-bold';
     }
     if (c === 'pit_8253') {
       return isMirror
-        ? 'bg-indigo-50/70 border-indigo-300 border-dashed text-indigo-800'
-        : 'bg-indigo-100 border-indigo-500 text-indigo-950 font-bold';
+        ? 'bg-indigo-50/70 dark:bg-indigo-950/35 border-indigo-300 dark:border-indigo-700/70 border-dashed text-indigo-800 dark:text-indigo-300'
+        : 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-500 text-indigo-950 dark:text-indigo-100 font-bold';
     }
     if (c === 'eprom_2732') {
       return isMirror
-        ? 'bg-sky-50/70 border-sky-300 border-dashed text-sky-800'
-        : 'bg-sky-100 border-sky-500 text-sky-950 font-bold';
+        ? 'bg-sky-50/70 dark:bg-sky-950/35 border-sky-300 dark:border-sky-700/70 border-dashed text-sky-800 dark:text-sky-300'
+        : 'bg-sky-100 dark:bg-sky-900/50 border-sky-500 text-sky-950 dark:text-sky-100 font-bold';
     }
     return isMirror
-      ? 'bg-amber-50/70 border-amber-300 border-dashed text-amber-800'
-      : 'bg-amber-100 border-amber-500 text-amber-950 font-bold';
+      ? 'bg-amber-50/70 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700/70 border-dashed text-amber-800 dark:text-amber-300'
+      : 'bg-amber-100 dark:bg-amber-900/50 border-amber-500 text-amber-950 dark:text-amber-100 font-bold';
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
       {/* Header & Presets */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               I/O &amp; Memory Map Builder: 8255 PPI &amp; 8253 PIT Address Decoding
             </h2>
-            <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 whitespace-nowrap">
+            <span className="rounded border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200 whitespace-nowrap">
               ECE 481 Lab
             </span>
           </div>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Configure 74LS138 enable strobes (IORQ̅ vs MREQ̅), select lines, and CS̅ assignments for Intel 8255A PPI and 8253 PIT circuits, then probe live bus cycles to verify register addresses and foldback mirrors.
           </p>
         </div>
 
         {/* Mode Toggle */}
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1 shrink-0">
           <button
             type="button"
             onClick={() => switchMode('isolated_io')}
             className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               config.mode === 'isolated_io'
-                ? 'bg-white text-slate-950 shadow-sm border border-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-slate-800'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Isolated I/O (IORQ̅ · 00H–FFH)
@@ -394,8 +394,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             onClick={() => switchMode('memory_mapped')}
             className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               config.mode === 'memory_mapped'
-                ? 'bg-white text-slate-950 shadow-sm border border-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm border border-slate-200 dark:border-slate-800'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Memory-Mapped (MREQ̅ · 64 KB)
@@ -405,7 +405,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
 
       {/* Presets Strip */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mr-1">
+        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mr-1">
           Lab Presets:
         </span>
         {IO_MEMORY_MAP_PRESETS.map((p) => (
@@ -415,8 +415,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             onClick={() => applyPreset(p.id)}
             className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               presetId === p.id
-                ? 'border-amber-700 bg-amber-50 text-amber-950'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
             }`}
           >
             {p.badge}
@@ -425,7 +425,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           <button
             type="button"
             onClick={() => applyPreset(IO_MEMORY_MAP_PRESETS[0].id)}
-          className="cursor-pointer ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap shrink-0"
+          className="cursor-pointer ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
         >
           <RotateCcw className="h-3 w-3" />
           <span>Reset Lab</span>
@@ -433,11 +433,11 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
       </div>
 
       {activePreset && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-          <div className="font-semibold text-slate-900">{activePreset.title}</div>
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-300">
+          <div className="font-semibold text-slate-900 dark:text-slate-100">{activePreset.title}</div>
           <p className="mt-0.5">{activePreset.description}</p>
-          <p className="mt-1 text-[11px] text-slate-600">
-            <strong className="text-slate-800">Lab Note:</strong> {activePreset.labNote}
+          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+            <strong className="text-slate-800 dark:text-slate-200">Lab Note:</strong> {activePreset.labNote}
           </p>
         </div>
       )}
@@ -449,8 +449,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             key={chk.id}
             className={`rounded-lg border px-3 py-2 text-xs ${
               chk.passed
-                ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950'
-                : 'border-amber-300 bg-amber-50/70 text-amber-950'
+                ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100'
+                : 'border-amber-300 dark:border-amber-700/70 bg-amber-50/70 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100'
             }`}
           >
             <div className="flex items-center justify-between gap-2 font-semibold">
@@ -458,8 +458,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               <span
                 className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
                   chk.passed
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-200/80 text-amber-950'
+                    ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-amber-200/80 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100'
                 }`}
               >
                 {chk.passed ? (
@@ -475,7 +475,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 )}
               </span>
             </div>
-            <p className="text-[11px] text-slate-700 mt-1 leading-snug">{chk.detail}</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-300 mt-1 leading-snug">{chk.detail}</p>
           </div>
         ))}
       </div>
@@ -484,13 +484,13 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
       {solved.warnings.length > 0 && (
         <div
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-950 space-y-1"
+          className="rounded-lg border border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs text-red-950 dark:text-red-100 space-y-1"
         >
           <div className="flex items-center gap-1.5 font-bold">
-            <AlertTriangle className="h-4 w-4 text-red-700 shrink-0" />
+            <AlertTriangle className="h-4 w-4 text-red-700 dark:text-red-300 shrink-0" />
             <span>Decoder Hardware Faults Detected ({solved.warnings.length})</span>
           </div>
-          <ul className="list-disc pl-5 space-y-0.5 text-red-900">
+          <ul className="list-disc pl-5 space-y-0.5 text-red-900 dark:text-red-200">
             {solved.warnings.map((w, idx) => (
               <li key={idx}>{w}</li>
             ))}
@@ -499,13 +499,13 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
       )}
 
       {/* Wiring Controls Grid */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-        <div className="text-xs font-bold text-slate-900">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
+        <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
           74LS138 &amp; Peripheral Chip-Select Wiring
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               E1̅ Strobe (Active 0)
             </span>
             <select
@@ -517,7 +517,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   decoderStrobe: e.target.value as IoMemStrobeSource,
                 }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono font-semibold"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono font-semibold"
             >
               <option value="iorq">IORQ̅ (I/O Cycles)</option>
               <option value="mreq">MREQ̅ (Memory Cycles)</option>
@@ -526,7 +526,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               E2̅ Enable (Active 0)
             </span>
             <select
@@ -538,7 +538,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   e2BarSource: e.target.value as IoMemoryMapConfig['e2BarSource'],
                 }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
             >
               {e2Options.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -549,7 +549,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               E3 Enable (Active 1)
             </span>
             <select
@@ -561,7 +561,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   e3Source: e.target.value as IoMemoryMapConfig['e3Source'],
                 }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
             >
               {e3Options.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -572,7 +572,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               Select C (MSB)
             </span>
             <select
@@ -581,7 +581,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 setPresetId('custom');
                 setConfig((c) => ({ ...c, cBit: e.target.value }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
             >
               {addrSelectOptions.map((b) => (
                 <option key={b} value={b}>
@@ -592,14 +592,14 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">Select B</span>
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Select B</span>
             <select
               value={config.bBit}
               onChange={(e) => {
                 setPresetId('custom');
                 setConfig((c) => ({ ...c, bBit: e.target.value }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
             >
               {addrSelectOptions.map((b) => (
                 <option key={b} value={b}>
@@ -610,7 +610,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+            <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               Select A (LSB)
             </span>
             <select
@@ -619,7 +619,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 setPresetId('custom');
                 setConfig((c) => ({ ...c, aBit: e.target.value }));
               }}
-              className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+              className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
             >
               {addrSelectOptions.map((b) => (
                 <option key={b} value={b}>
@@ -631,9 +631,9 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
         </div>
 
         {/* Chip-select assignments */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs pt-1 border-t border-slate-200/80">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs pt-1 border-t border-slate-200/80 dark:border-slate-800/80">
           <label className="block">
-            <span className="block text-[10px] font-bold text-emerald-900 mb-1">
+            <span className="block text-[10px] font-bold text-emerald-900 dark:text-emerald-200 mb-1">
               8255A PPI CS̅ Pin
             </span>
             <select
@@ -642,7 +642,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 setPresetId('custom');
                 setConfig((c) => ({ ...c, ppi8255Output: Number(e.target.value) }));
               }}
-              className="w-full rounded border border-emerald-300 bg-emerald-50/70 px-2 py-1.5 font-mono font-bold text-emerald-950"
+              className="w-full rounded border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/70 dark:bg-emerald-950/35 px-2 py-1.5 font-mono font-bold text-emerald-950 dark:text-emerald-100"
             >
               <option value={-1}>Unwired (Disabled)</option>
               {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
@@ -654,7 +654,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-bold text-indigo-900 mb-1">
+            <span className="block text-[10px] font-bold text-indigo-900 dark:text-indigo-200 mb-1">
               8253 PIT CS̅ Pin
             </span>
             <select
@@ -663,7 +663,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 setPresetId('custom');
                 setConfig((c) => ({ ...c, pit8253Output: Number(e.target.value) }));
               }}
-              className="w-full rounded border border-indigo-300 bg-indigo-50/70 px-2 py-1.5 font-mono font-bold text-indigo-950"
+              className="w-full rounded border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50/70 dark:bg-indigo-950/35 px-2 py-1.5 font-mono font-bold text-indigo-950 dark:text-indigo-100"
             >
               <option value={-1}>Unwired (Disabled)</option>
               {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
@@ -677,7 +677,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           {config.mode === 'memory_mapped' && (
             <>
               <label className="block">
-                <span className="block text-[10px] font-bold text-sky-900 mb-1">
+                <span className="block text-[10px] font-bold text-sky-900 dark:text-sky-200 mb-1">
                   2732 EPROM CS̅ (4 KB)
                 </span>
                 <select
@@ -686,7 +686,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                     setPresetId('custom');
                     setConfig((c) => ({ ...c, eprom2732Output: Number(e.target.value) }));
                   }}
-                  className="w-full rounded border border-sky-300 bg-sky-50/70 px-2 py-1.5 font-mono font-bold text-sky-950"
+                  className="w-full rounded border border-sky-300 dark:border-sky-700/70 bg-sky-50/70 dark:bg-sky-950/35 px-2 py-1.5 font-mono font-bold text-sky-950 dark:text-sky-100"
                 >
                   <option value={-1}>Unwired (Disabled)</option>
                   {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
@@ -698,7 +698,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               </label>
 
               <label className="block">
-                <span className="block text-[10px] font-bold text-amber-900 mb-1">
+                <span className="block text-[10px] font-bold text-amber-900 dark:text-amber-200 mb-1">
                   6116 SRAM CS̅ (2 KB)
                 </span>
                 <select
@@ -707,7 +707,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                     setPresetId('custom');
                     setConfig((c) => ({ ...c, sram6116Output: Number(e.target.value) }));
                   }}
-                  className="w-full rounded border border-amber-300 bg-amber-50/70 px-2 py-1.5 font-mono font-bold text-amber-950"
+                  className="w-full rounded border border-amber-300 dark:border-amber-700/70 bg-amber-50/70 dark:bg-amber-950/35 px-2 py-1.5 font-mono font-bold text-amber-950 dark:text-amber-100"
                 >
                   <option value={-1}>Unwired (Disabled)</option>
                   {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
@@ -723,13 +723,13 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
       </div>
 
       {/* Interactive Bit-by-Bit Address Allocation Strip */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2.5">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
               {width}-Bit Address Bus Allocation ({config.mode === 'isolated_io' ? 'A7–A0 Ports' : 'A15–A0 Memory Space'})
             </div>
-            <p className="text-[11px] text-slate-600">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Click any un-decoded or gate-constrained bit (above A1–A0) to toggle{' '}
               <span className="font-mono font-semibold">X → 0 → 1</span> and observe full vs partial decoding mirrors.
             </p>
@@ -738,14 +738,14 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             <button
               type="button"
               onClick={() => setAllFreeBits('0')}
-              className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+              className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
             >
               Lock Free Bits = 0 (Full Decode)
             </button>
             <button
               type="button"
               onClick={() => setAllFreeBits('X')}
-              className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+              className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
             >
               Release Free Bits = X (Foldback)
             </button>
@@ -755,9 +755,9 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-center font-mono tabular-nums text-[11px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-600">
+              <tr className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400">
                 {solved.bitLabels.map((lbl) => (
-                  <th key={lbl} className="border border-slate-200 px-1.5 py-1 font-semibold">
+                  <th key={lbl} className="border border-slate-200 dark:border-slate-800 px-1.5 py-1 font-semibold">
                     {lbl}
                   </th>
                 ))}
@@ -772,7 +772,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   const probeBit = probe.binary[idx];
 
                   return (
-                    <td key={lbl} className="border border-slate-200 p-0">
+                    <td key={lbl} className="border border-slate-200 dark:border-slate-800 p-0">
                       <button
                         type="button"
                         disabled={!isInteractive}
@@ -786,21 +786,21 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                           isInteractive ? 'cursor-pointer hover:brightness-95' : 'cursor-default'
                         } ${
                           role === 'ERR'
-                            ? 'bg-red-100 text-red-900 font-bold'
+                            ? 'bg-red-100 dark:bg-red-900/50 text-red-900 dark:text-red-200 font-bold'
                             : role === 'C' || role === 'B' || role === 'A'
-                            ? 'bg-amber-50 text-amber-900 font-bold'
+                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 font-bold'
                             : role === 'A1' || role === 'A0'
-                            ? 'bg-sky-50 text-sky-900 font-bold'
+                            ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 font-bold'
                             : role === '0' || role === '1'
-                            ? 'bg-emerald-50 text-emerald-900 font-bold'
-                            : 'bg-slate-100 text-slate-600 font-semibold'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold'
                         }`}
                       >
                         <div>{role}</div>
-                        <div className="text-[9px] font-sans font-normal text-slate-500 truncate max-w-[54px] mx-auto">
+                        <div className="text-[9px] font-sans font-normal text-slate-500 dark:text-slate-400 truncate max-w-[54px] mx-auto">
                           {source}
                         </div>
-                        <div className="mt-0.5 text-[10px] border-t border-slate-200/70 pt-0.5 text-slate-700">
+                        <div className="mt-0.5 text-[10px] border-t border-slate-200/70 dark:border-slate-800/70 pt-0.5 text-slate-700 dark:text-slate-300">
                           Bus:{probeBit}
                         </div>
                       </button>
@@ -818,20 +818,20 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
         {/* Left Column: Live Schematic + Bus Probe Tester */}
         <div className="xl:col-span-7 space-y-4">
           {/* Interactive Bus Probe Bench */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                <Zap className="h-4 w-4 text-amber-700" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+                <Zap className="h-4 w-4 text-amber-700 dark:text-amber-300" />
                 <span>Interactive Bus Probe &amp; Address Tester</span>
               </div>
-              <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-600">
+              <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 {probe.addressHex} ({probe.binary}₂)
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <label className="sm:col-span-4 block">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Test Address ({width === 8 ? '00H–FFH' : '0000H–FFFFH'})
                 </span>
                 <div className="flex items-center gap-1">
@@ -840,12 +840,12 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                     value={probeInputText}
                     onChange={(e) => handleHexInputChange(e.target.value)}
                     placeholder={width === 8 ? '83H' : '8003H'}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono tabular-nums text-xs font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono tabular-nums text-xs font-bold text-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                   <button
                     type="button"
                     onClick={() => setAndSyncProbe(probeAddr - 1)}
-                    className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     title="Decrement address by 1"
                   >
                     −1
@@ -853,7 +853,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   <button
                     type="button"
                     onClick={() => setAndSyncProbe(probeAddr + 1)}
-                    className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     title="Increment address by 1"
                   >
                     +1
@@ -862,7 +862,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               </label>
 
               <div className="sm:col-span-8">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Z80 Bus Cycle Strobe
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -880,8 +880,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                       onClick={() => setProbeCycle(c.id)}
                       className={`cursor-pointer rounded border px-2 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         probeCycle === c.id
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                          ? 'border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 text-white'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       {c.label}
@@ -893,7 +893,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
 
             {/* Quick Register Probe Buttons */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 mr-1">
+              <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mr-1">
                 Quick Probe:
               </span>
               {solved.chips.ppi_8255?.registers && (
@@ -907,7 +907,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                         config.mode === 'isolated_io' ? 'io_read' : 'mem_read'
                       );
                     }}
-                    className="cursor-pointer rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-950 hover:bg-emerald-100 whitespace-nowrap"
+                    className="cursor-pointer rounded border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 text-[11px] font-semibold text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 whitespace-nowrap"
                   >
                     Read 8255 PA ({solved.chips.ppi_8255.registers[0].primaryHex})
                   </button>
@@ -920,7 +920,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                         config.mode === 'isolated_io' ? 'io_write' : 'mem_write'
                       );
                     }}
-                    className="cursor-pointer rounded border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-950 hover:bg-emerald-100 whitespace-nowrap"
+                    className="cursor-pointer rounded border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 text-[11px] font-semibold text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 whitespace-nowrap"
                   >
                     Write 8255 CWR ({solved.chips.ppi_8255.registers[3].primaryHex})
                   </button>
@@ -937,7 +937,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                         config.mode === 'isolated_io' ? 'io_write' : 'mem_write'
                       );
                     }}
-                    className="cursor-pointer rounded border border-indigo-300 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-950 hover:bg-indigo-100 whitespace-nowrap"
+                    className="cursor-pointer rounded border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1 text-[11px] font-semibold text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap"
                   >
                     Write 8253 C0 ({solved.chips.pit_8253.registers[0].primaryHex})
                   </button>
@@ -950,7 +950,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                         config.mode === 'isolated_io' ? 'io_write' : 'mem_write'
                       );
                     }}
-                    className="cursor-pointer rounded border border-indigo-300 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-950 hover:bg-indigo-100 whitespace-nowrap"
+                    className="cursor-pointer rounded border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1 text-[11px] font-semibold text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap"
                   >
                     Write 8253 CWR ({solved.chips.pit_8253.registers[3].primaryHex})
                   </button>
@@ -966,7 +966,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                       config.mode === 'isolated_io' ? 'io_read' : 'mem_read'
                     );
                   }}
-                  className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                  className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
                 >
                   Test Illegal CWR Read
                 </button>
@@ -977,12 +977,12 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             <div
               className={`rounded-lg border p-3 space-y-2 ${
                 probe.verdict === 'hit'
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                  ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
                   : probe.verdict === 'mirror_hit'
-                  ? 'border-amber-300 bg-amber-50 text-amber-950'
+                  ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100'
                   : probe.verdict === 'contention' || probe.verdict === 'illegal_rw'
-                  ? 'border-red-300 bg-red-50 text-red-950'
-                  : 'border-slate-300 bg-white text-slate-900'
+                  ? 'border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/40 text-red-950 dark:text-red-100'
+                  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1013,8 +1013,8 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                     key={sig.name}
                     className={`rounded border px-1 py-1 ${
                       sig.active
-                        ? 'border-slate-800 bg-slate-900 text-white font-bold'
-                        : 'border-slate-200 bg-white/80 text-slate-500'
+                        ? 'border-slate-800 bg-slate-900 dark:bg-sky-600 text-white font-bold'
+                        : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <div className="text-[9px] opacity-80">{sig.name}</div>
@@ -1026,20 +1026,20 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </div>
 
           {/* Live SVG Schematic Diagram */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-2">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-slate-700" />
+              <span className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <Cpu className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
                 Live Hardware Decoding Schematic
               </span>
-              <span className="text-[11px] text-slate-500 font-mono">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                 {config.mode === 'isolated_io' ? '8-Bit I/O Bus' : '16-Bit Memory Bus'}
               </span>
             </div>
 
             <svg
               viewBox="0 0 620 235"
-              className="w-full rounded border border-slate-100 bg-slate-50/50"
+              className="w-full rounded border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40"
               role="img"
               aria-label="Z80 CPU to 74LS138 decoder and 8255 PPI plus 8253 PIT schematic diagram"
             >
@@ -1050,17 +1050,17 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 width="124"
                 height="188"
                 rx="6"
-                fill="#ffffff"
-                stroke="#0f172a"
+                fill="var(--theme-surface)"
+                stroke="var(--theme-wire)"
                 strokeWidth="1.5"
               />
-              <text x="76" y="45" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f172a">
+              <text x="76" y="45" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--theme-text)">
                 Z80 CPU
               </text>
-              <text x="128" y="68" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill={probe.e1BarOk ? '#b45309' : '#475569'}>
+              <text x="128" y="68" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill={probe.e1BarOk ? '#b45309' : 'var(--theme-muted)'}>
                 {config.decoderStrobe === 'none' ? 'GND (E1̅)' : `${config.decoderStrobe.toUpperCase()}̅`}
               </text>
-              <text x="128" y="90" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="#334155">
+              <text x="128" y="90" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="var(--theme-wire)">
                 E2̅:{config.e2BarSource.toUpperCase()} E3:{config.e3Source.toUpperCase()}
               </text>
               <text x="128" y="114" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="#0369a1" fontWeight="600">
@@ -1069,10 +1069,10 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               <text x="128" y="160" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="#0369a1" fontWeight="600">
                 A1, A0
               </text>
-              <text x="128" y="185" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="#334155">
+              <text x="128" y="185" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="var(--theme-wire)">
                 RD̅={probe.rdBar}, WR̅={probe.wrBar}
               </text>
-              <text x="128" y="203" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="#64748b">
+              <text x="128" y="203" textAnchor="end" fontSize="9.5" fontFamily="monospace" fill="var(--theme-muted)">
                 D7–D0
               </text>
 
@@ -1102,7 +1102,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 width="142"
                 height="104"
                 rx="6"
-                fill={probe.decoderEnabled ? '#fffbeb' : '#f8fafc'}
+                fill={probe.decoderEnabled ? 'var(--theme-amber-bg)' : 'var(--theme-surface-muted)'}
                 stroke={probe.decoderEnabled ? '#b45309' : '#94a3b8'}
                 strokeWidth="1.6"
               />
@@ -1139,7 +1139,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 cx="433"
                 cy="68"
                 r="3.2"
-                fill="#ffffff"
+                fill="var(--theme-surface)"
                 stroke={hasProbeContention ? '#dc2626' : ppiSelectedNow ? '#059669' : '#94a3b8'}
                 strokeWidth="1.5"
               />
@@ -1158,7 +1158,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 cx="433"
                 cy="152"
                 r="3.2"
-                fill="#ffffff"
+                fill="var(--theme-surface)"
                 stroke={hasProbeContention ? '#dc2626' : pitSelectedNow ? '#4f46e5' : '#94a3b8'}
                 strokeWidth="1.5"
               />
@@ -1172,9 +1172,9 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               />
               <line x1="398" y1="160" x2="398" y2="174" stroke="#0284c7" strokeWidth="1.6" />
               <line x1="398" y1="174" x2="438" y2="174" stroke="#0284c7" strokeWidth="1.6" />
-              <line x1="138" y1="184" x2="438" y2="184" stroke="#64748b" strokeWidth="1.4" />
-              <line x1="398" y1="102" x2="438" y2="102" stroke="#64748b" strokeWidth="1.4" />
-              <line x1="398" y1="102" x2="398" y2="184" stroke="#64748b" strokeWidth="1.4" />
+              <line x1="138" y1="184" x2="438" y2="184" stroke="var(--theme-wire-muted)" strokeWidth="1.4" />
+              <line x1="398" y1="102" x2="438" y2="102" stroke="var(--theme-wire-muted)" strokeWidth="1.4" />
+              <line x1="398" y1="102" x2="398" y2="184" stroke="var(--theme-wire-muted)" strokeWidth="1.4" />
 
               {/* 8255A PPI Chip */}
               <rect
@@ -1183,7 +1183,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 width="166"
                 height="90"
                 rx="6"
-                fill={ppiSelectedNow ? (hasProbeContention ? '#fef2f2' : '#ecfdf5') : '#ffffff'}
+                fill={ppiSelectedNow ? (hasProbeContention ? 'var(--theme-red-bg)' : 'var(--theme-emerald-bg)') : 'var(--theme-surface)'}
                 stroke={hasProbeContention && ppiSelectedNow ? '#dc2626' : ppiSelectedNow ? '#059669' : '#0f766e'}
                 strokeWidth={ppiSelectedNow ? '2.2' : '1.4'}
               />
@@ -1196,7 +1196,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               <text x="447" y="90" fontSize="9" fontFamily="monospace" fill="#0369a1">
                 A1,A0 = {(probeAddr >> 1) & 1},{probeAddr & 1}
               </text>
-              <text x="447" y="105" fontSize="9" fontFamily="monospace" fill="#334155">
+              <text x="447" y="105" fontSize="9" fontFamily="monospace" fill="var(--theme-wire)">
                 {solved.chips.ppi_8255
                   ? `${solved.chips.ppi_8255.primaryBaseHex}–${solved.chips.ppi_8255.primaryEndHex}`
                   : 'Disabled'}
@@ -1209,7 +1209,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                 width="166"
                 height="90"
                 rx="6"
-                fill={pitSelectedNow ? (hasProbeContention ? '#fef2f2' : '#eef2ff') : '#ffffff'}
+                fill={pitSelectedNow ? (hasProbeContention ? 'var(--theme-red-bg)' : 'var(--theme-indigo-bg)') : 'var(--theme-surface)'}
                 stroke={hasProbeContention && pitSelectedNow ? '#dc2626' : pitSelectedNow ? '#4f46e5' : '#4338ca'}
                 strokeWidth={pitSelectedNow ? '2.2' : '1.4'}
               />
@@ -1222,48 +1222,48 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
               <text x="447" y="176" fontSize="9" fontFamily="monospace" fill="#0369a1">
                 A1,A0 = {(probeAddr >> 1) & 1},{probeAddr & 1}
               </text>
-              <text x="447" y="191" fontSize="9" fontFamily="monospace" fill="#334155">
+              <text x="447" y="191" fontSize="9" fontFamily="monospace" fill="var(--theme-wire)">
                 {solved.chips.pit_8253
                   ? `${solved.chips.pit_8253.primaryBaseHex}–${solved.chips.pit_8253.primaryEndHex}`
                   : 'Disabled'}
               </text>
-              <text x="447" y="206" fontSize="8.5" fontFamily="monospace" fill="#64748b">
+              <text x="447" y="206" fontSize="8.5" fontFamily="monospace" fill="var(--theme-muted)">
                 CLK0–2 / GATE / OUT
               </text>
             </svg>
           </div>
 
           {/* Interactive Space Grid (256 Ports OR 64x1KB Banks) */}
-          <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                   {config.mode === 'isolated_io'
                     ? 'Interactive 256-Port I/O Map (00H–FFH)'
                     : 'Interactive 64 KB Memory Map (64 × 1 KB Blocks)'}
                 </div>
-                <p className="text-[11px] text-slate-600">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   Click any cell to immediately probe that {config.mode === 'isolated_io' ? 'port' : '1 KB block'} on the bus. Dashed borders indicate foldback mirrors.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
-                <span className="inline-flex items-center gap-1 rounded border border-emerald-500 bg-emerald-100 px-1.5 py-0.5 text-emerald-950">
+                <span className="inline-flex items-center gap-1 rounded border border-emerald-500 bg-emerald-100 dark:bg-emerald-900/50 px-1.5 py-0.5 text-emerald-950 dark:text-emerald-100">
                   8255 PPI
                 </span>
-                <span className="inline-flex items-center gap-1 rounded border border-indigo-500 bg-indigo-100 px-1.5 py-0.5 text-indigo-950">
+                <span className="inline-flex items-center gap-1 rounded border border-indigo-500 bg-indigo-100 dark:bg-indigo-900/50 px-1.5 py-0.5 text-indigo-950 dark:text-indigo-100">
                   8253 PIT
                 </span>
                 {config.mode === 'memory_mapped' && (
                   <>
-                    <span className="inline-flex items-center gap-1 rounded border border-sky-500 bg-sky-100 px-1.5 py-0.5 text-sky-950">
+                    <span className="inline-flex items-center gap-1 rounded border border-sky-500 bg-sky-100 dark:bg-sky-900/50 px-1.5 py-0.5 text-sky-950 dark:text-sky-100">
                       2732 EPROM
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded border border-amber-500 bg-amber-100 px-1.5 py-0.5 text-amber-950">
+                    <span className="inline-flex items-center gap-1 rounded border border-amber-500 bg-amber-100 dark:bg-amber-900/50 px-1.5 py-0.5 text-amber-950 dark:text-amber-100">
                       6116 SRAM
                     </span>
                   </>
                 )}
-                <span className="inline-flex items-center gap-1 rounded border border-red-400 bg-red-100 px-1.5 py-0.5 text-red-900">
+                <span className="inline-flex items-center gap-1 rounded border border-red-400 dark:border-red-600 bg-red-100 dark:bg-red-900/50 px-1.5 py-0.5 text-red-900 dark:text-red-200">
                   Contention
                 </span>
               </div>
@@ -1360,20 +1360,20 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
         {/* Right Column: Register Tables, 74LS138 Output Map & Z80 Code */}
         <div className="xl:col-span-5 space-y-4">
           {/* 8255 PPI Decoded Register Table */}
-          <div className="rounded-lg border border-emerald-200 bg-white overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-b border-emerald-200 px-3.5 py-2.5">
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5">
               <div>
-                <div className="text-xs font-bold text-emerald-950">
+                <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100">
                   Intel 8255A PPI Decoded Registers
                 </div>
-                <div className="text-[11px] text-emerald-800">
+                <div className="text-[11px] text-emerald-800 dark:text-emerald-300">
                   {solved.chips.ppi_8255
                     ? `CS̅ ← O${solved.chips.ppi_8255.assignedOutput}̅ · Base ${solved.chips.ppi_8255.primaryBaseHex}–${solved.chips.ppi_8255.primaryEndHex}`
                     : 'Not connected to any 74LS138 output'}
                 </div>
               </div>
               {solved.chips.ppi_8255 && (
-                <span className="font-mono text-[11px] font-bold text-emerald-900">
+                <span className="font-mono text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
                   {solved.chips.ppi_8255.foldbackCount === 1
                     ? 'Full Decode (1×)'
                     : `${solved.chips.ppi_8255.foldbackCount}× Foldback`}
@@ -1382,17 +1382,17 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             </div>
 
             {solved.chips.ppi_8255?.registers ? (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 <table className="w-full text-xs font-mono tabular-nums">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] text-slate-500 font-sans">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[10px] text-slate-500 dark:text-slate-400 font-sans">
                       <th className="py-1.5 px-3 text-left">Register</th>
                       <th className="py-1.5 px-2 text-center">A1 A0</th>
                       <th className="py-1.5 px-2 text-right">Primary Hex</th>
                       <th className="py-1.5 px-3 text-right">Access</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {solved.chips.ppi_8255.registers.map((r) => {
                       const regAddr = parseInt(r.primaryHex.slice(0, -1), 16);
                       const activeRow = probeAddr === regAddr;
@@ -1410,17 +1410,17 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                             )
                           }
                           className={`cursor-pointer transition-colors ${
-                            activeRow ? 'bg-emerald-50 font-bold text-emerald-950' : 'hover:bg-slate-50 text-slate-800'
+                            activeRow ? 'bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-950 dark:text-emerald-100' : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <td className="py-2 px-3 font-sans font-semibold">{r.label}</td>
-                          <td className="py-2 px-2 text-center text-slate-600">
+                          <td className="py-2 px-2 text-center text-slate-600 dark:text-slate-400">
                             {r.a1} {r.a0}
                           </td>
-                          <td className="py-2 px-2 text-right font-bold text-emerald-900">
+                          <td className="py-2 px-2 text-right font-bold text-emerald-900 dark:text-emerald-200">
                             {r.primaryHex}
                           </td>
-                          <td className="py-2 px-3 text-right font-sans text-[11px] text-slate-600">
+                          <td className="py-2 px-3 text-right font-sans text-[11px] text-slate-600 dark:text-slate-400">
                             {r.access}
                           </td>
                         </tr>
@@ -1429,33 +1429,33 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   </tbody>
                 </table>
                 {solved.chips.ppi_8255.foldbackCount > 1 && (
-                  <div className="bg-amber-50/60 px-3 py-2 text-[11px] text-amber-950 font-mono">
+                  <div className="bg-amber-50/60 dark:bg-amber-950/35 px-3 py-2 text-[11px] text-amber-950 dark:text-amber-100 font-mono">
                     Aliases: {solved.chips.ppi_8255.mirrorRanges.join(' · ')}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="p-3 text-xs text-slate-500">
+              <div className="p-3 text-xs text-slate-500 dark:text-slate-400">
                 Assign a 74LS138 output (O0̅–O7̅) to 8255A PPI CS̅ above to decode PA, PB, PC, and CWR.
               </div>
             )}
           </div>
 
           {/* 8253 PIT Decoded Register Table */}
-          <div className="rounded-lg border border-indigo-200 bg-white overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border-b border-indigo-200 px-3.5 py-2.5">
+          <div className="rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800/70 px-3.5 py-2.5">
               <div>
-                <div className="text-xs font-bold text-indigo-950">
+                <div className="text-xs font-bold text-indigo-950 dark:text-indigo-100">
                   Intel 8253 PIT Decoded Registers
                 </div>
-                <div className="text-[11px] text-indigo-800">
+                <div className="text-[11px] text-indigo-800 dark:text-indigo-300">
                   {solved.chips.pit_8253
                     ? `CS̅ ← O${solved.chips.pit_8253.assignedOutput}̅ · Base ${solved.chips.pit_8253.primaryBaseHex}–${solved.chips.pit_8253.primaryEndHex}`
                     : 'Not connected to any 74LS138 output'}
                 </div>
               </div>
               {solved.chips.pit_8253 && (
-                <span className="font-mono text-[11px] font-bold text-indigo-900">
+                <span className="font-mono text-[11px] font-bold text-indigo-900 dark:text-indigo-200">
                   {solved.chips.pit_8253.foldbackCount === 1
                     ? 'Full Decode (1×)'
                     : `${solved.chips.pit_8253.foldbackCount}× Foldback`}
@@ -1464,17 +1464,17 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
             </div>
 
             {solved.chips.pit_8253?.registers ? (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 <table className="w-full text-xs font-mono tabular-nums">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/70 text-[10px] text-slate-500 font-sans">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[10px] text-slate-500 dark:text-slate-400 font-sans">
                       <th className="py-1.5 px-3 text-left">Register</th>
                       <th className="py-1.5 px-2 text-center">A1 A0</th>
                       <th className="py-1.5 px-2 text-right">Primary Hex</th>
                       <th className="py-1.5 px-3 text-right">Access</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {solved.chips.pit_8253.registers.map((r) => {
                       const regAddr = parseInt(r.primaryHex.slice(0, -1), 16);
                       const activeRow = probeAddr === regAddr;
@@ -1492,17 +1492,17 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                             )
                           }
                           className={`cursor-pointer transition-colors ${
-                            activeRow ? 'bg-indigo-50 font-bold text-indigo-950' : 'hover:bg-slate-50 text-slate-800'
+                            activeRow ? 'bg-indigo-50 dark:bg-indigo-950/40 font-bold text-indigo-950 dark:text-indigo-100' : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <td className="py-2 px-3 font-sans font-semibold">{r.label}</td>
-                          <td className="py-2 px-2 text-center text-slate-600">
+                          <td className="py-2 px-2 text-center text-slate-600 dark:text-slate-400">
                             {r.a1} {r.a0}
                           </td>
-                          <td className="py-2 px-2 text-right font-bold text-indigo-900">
+                          <td className="py-2 px-2 text-right font-bold text-indigo-900 dark:text-indigo-200">
                             {r.primaryHex}
                           </td>
-                          <td className="py-2 px-3 text-right font-sans text-[11px] text-slate-600">
+                          <td className="py-2 px-3 text-right font-sans text-[11px] text-slate-600 dark:text-slate-400">
                             {r.access}
                           </td>
                         </tr>
@@ -1511,33 +1511,33 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                   </tbody>
                 </table>
                 {solved.chips.pit_8253.foldbackCount > 1 && (
-                  <div className="bg-amber-50/60 px-3 py-2 text-[11px] text-amber-950 font-mono">
+                  <div className="bg-amber-50/60 dark:bg-amber-950/35 px-3 py-2 text-[11px] text-amber-950 dark:text-amber-100 font-mono">
                     Aliases: {solved.chips.pit_8253.mirrorRanges.join(' · ')}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="p-3 text-xs text-slate-500">
+              <div className="p-3 text-xs text-slate-500 dark:text-slate-400">
                 Assign a 74LS138 output (O0̅–O7̅) to 8253 PIT CS̅ above to decode Counters 0–2 and CWR.
               </div>
             )}
           </div>
 
           {/* 74LS138 All-Outputs Map */}
-          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-            <div className="bg-slate-50 border-b border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-900">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-3.5 py-2 text-xs font-bold text-slate-900 dark:text-slate-100">
               74LS138 Outputs (O0̅–O7̅ Allocation)
             </div>
             <table className="w-full text-xs font-mono tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-sans">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 font-sans">
                   <th className="py-1.5 px-3 text-left">C B A</th>
                   <th className="py-1.5 px-2 text-left">Pin</th>
                   <th className="py-1.5 px-2 text-left">Assigned IC</th>
                   <th className="py-1.5 px-3 text-right">Base Hex</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {solved.decoderRows.map((row) => {
                   const isActiveNow = probe.activeOutputIndex === row.outputIndex;
                   return (
@@ -1545,10 +1545,10 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
                       key={row.outputName}
                       className={
                         row.hasContention
-                          ? 'bg-red-50 text-red-900 font-bold'
+                          ? 'bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 font-bold'
                           : isActiveNow
-                          ? 'bg-amber-50 text-amber-950 font-bold'
-                          : 'text-slate-700'
+                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-bold'
+                          : 'text-slate-700 dark:text-slate-300'
                       }
                     >
                       <td className="py-1.5 px-3">{row.cba}</td>
@@ -1567,7 +1567,7 @@ export const IoMemoryMapBuilderLab: React.FC<IoMemoryMapBuilderLabProps> = ({
           </div>
 
           {/* Auto-Generated Z80 Driver Snippet */}
-          <div className="rounded-lg border border-slate-200 bg-slate-950 text-slate-100 overflow-hidden">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 text-slate-100 overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-2">
               <span className="text-xs font-semibold text-slate-200">
                 Generated Z80 Init Routine (Synced to Decoded Map)

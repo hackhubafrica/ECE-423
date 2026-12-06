@@ -101,7 +101,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
 
     if (isDelayDominated) {
       return {
-        tone: 'border-amber-200 bg-amber-50/70 text-amber-950',
+        tone: 'border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100',
         badge: 'Delay-Dominated Tracking Error',
         detail: `Peak cross-correlation reaches ${analysis.peakCorr.toFixed(3)} at τ* = ${
           analysis.peakLagSec >= 0 ? '+' : ''
@@ -115,7 +115,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
 
     if (isDistorted) {
       return {
-        tone: 'border-red-200 bg-red-50/70 text-red-950',
+        tone: 'border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/35 text-red-950 dark:text-red-100',
         badge: 'Bandwidth / Waveform Distortion',
         detail: `Peak correlation ρ_max = ${analysis.peakCorr.toFixed(
           3
@@ -126,7 +126,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
     }
 
     return {
-      tone: 'border-emerald-200 bg-emerald-50/70 text-emerald-950',
+      tone: 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100',
       badge: 'Tight Closed-Loop Tracking',
       detail: `Zero-lag correlation R_ry(0) = ${analysis.zeroLagCorr.toFixed(
         3
@@ -142,13 +142,13 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Control Console */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Correlation &amp; Tracking Setup
               </h2>
-              <p className="font-mono text-[11px] text-slate-500 mt-0.5">
+              <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 R_ry(τ) = ⟨r₀(t) · y₀(t+τ)⟩ / (σ_r · σ_y)
               </p>
             </div>
@@ -161,7 +161,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                 setTEnd(12);
                 onUpdateParams({ kp: 3.2, ki: 2.1, kd: 0.85 });
               }}
-              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900"
+              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -170,7 +170,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
 
           {/* Reference Setpoint Waveform */}
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               Reference Setpoint r(t)
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -183,12 +183,12 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                     onClick={() => setWaveform(opt.id)}
                     className={`cursor-pointer rounded-lg border p-2 text-left transition-colors ${
                       active
-                        ? 'border-sky-500 bg-sky-50/70 text-slate-950'
-                        : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:border-slate-300'
+                        ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/35 text-slate-950 dark:text-slate-50'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                     }`}
                   >
                     <div className="text-xs font-semibold">{opt.label}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{opt.desc}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{opt.desc}</div>
                   </button>
                 );
               })}
@@ -196,19 +196,19 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
           </div>
 
           {/* Channel / Plant Impairments */}
-          <div className="space-y-3 border-t border-slate-100 pt-4">
-            <div className="text-xs font-semibold text-slate-800">
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+            <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
               Delay &amp; Sensor Noise
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/40 p-2.5 space-y-1.5">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35 p-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="corr-deadtime" className="font-semibold text-slate-900">
+                <label htmlFor="corr-deadtime" className="font-semibold text-slate-900 dark:text-slate-100">
                   Transport Dead-Time (L)
                 </label>
-                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {deadTimeSec.toFixed(2)}
-                  <span className="text-[10px] font-normal text-slate-500 ml-1">s</span>
+                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400 ml-1">s</span>
                 </span>
               </div>
               <input
@@ -223,12 +223,12 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
               />
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/40 p-2.5 space-y-1.5">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35 p-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="corr-noise" className="font-semibold text-slate-900">
+                <label htmlFor="corr-noise" className="font-semibold text-slate-900 dark:text-slate-100">
                   Measurement Noise (σₙ)
                 </label>
-                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {noiseSigma.toFixed(2)}
                 </span>
               </div>
@@ -245,8 +245,8 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-1">
-              <span className="text-xs font-semibold text-slate-700">Horizon (T)</span>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Horizon (T)</span>
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5">
                 {[8, 12, 16].map((sec) => (
                   <button
                     key={sec}
@@ -254,8 +254,8 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                     onClick={() => setTEnd(sec)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
                       tEnd === sec
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {sec}s
@@ -266,9 +266,9 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
           </div>
 
           {/* Plot Overlay Toggles */}
-          <div className="space-y-2 border-t border-slate-100 pt-4 text-xs">
-            <div className="font-semibold text-slate-800">Plot Overlays</div>
-            <label className="flex items-center gap-2 cursor-pointer text-slate-700">
+          <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs">
+            <div className="font-semibold text-slate-800 dark:text-slate-200">Plot Overlays</div>
+            <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 checked={showAutocorr}
@@ -277,7 +277,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
               />
               <span>Setpoint autocorrelation R_rr(τ)</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer text-slate-700">
+            <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 checked={showShiftedOutput}
@@ -286,7 +286,7 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
               />
               <span>Lag-aligned output y(t + τ*)</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer text-slate-700">
+            <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 checked={showErrorTrace}
@@ -298,21 +298,21 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
           </div>
 
           {/* Synchronized PID Gains */}
-          <div className="space-y-3 border-t border-slate-100 pt-4">
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">PID Gains (Synced)</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">PID Gains (Synced)</span>
               <div className="inline-flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => onUpdateParams({ kp: 5.5, ki: 3.4, kd: 1.4 })}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:border-sky-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                 >
                   Fast Track
                 </button>
                 <button
                   type="button"
                   onClick={() => onUpdateParams({ kp: 2.0, ki: 0.9, kd: 1.25 })}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:border-sky-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                 >
                   Damped
                 </button>
@@ -326,10 +326,10 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
             ].map((item) => (
               <div key={item.key} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor={`corr-${item.key}`} className="font-mono font-semibold text-slate-800">
+                  <label htmlFor={`corr-${item.key}`} className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                     {item.label}
                   </label>
-                  <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     {item.val.toFixed(2)}
                   </span>
                 </div>
@@ -352,68 +352,68 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
         <div className="lg:col-span-8 space-y-5">
           {/* 4-Column Precision Telemetry Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Peak Correlation (ρ_max)
               </div>
               <div
                 className={`mt-1 font-mono text-xl font-bold tabular-nums ${
                   analysis.peakCorr >= 0.9
-                    ? 'text-emerald-700'
+                    ? 'text-emerald-700 dark:text-emerald-300'
                     : analysis.peakCorr >= 0.75
-                    ? 'text-sky-700'
-                    : 'text-red-700'
+                    ? 'text-sky-700 dark:text-sky-300'
+                    : 'text-red-700 dark:text-red-300'
                 }`}
               >
                 {analysis.peakCorr.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 Peak lag τ* = {analysis.peakLagSec >= 0 ? '+' : ''}
                 {analysis.peakLagSec.toFixed(2)} s
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Zero-Lag R_ry(0)
               </div>
               <div
                 className={`mt-1 font-mono text-xl font-bold tabular-nums ${
                   analysis.zeroLagCorr >= 0.85
-                    ? 'text-slate-950'
+                    ? 'text-slate-950 dark:text-slate-50'
                     : analysis.zeroLagCorr >= 0.65
-                    ? 'text-amber-700'
-                    : 'text-red-700'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-red-700 dark:text-red-300'
                 }`}
               >
                 {analysis.zeroLagCorr.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 Δρ = {(analysis.peakCorr - analysis.zeroLagCorr).toFixed(3)} lag penalty
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Tracking RMSE
               </div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-950">
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {analysis.rmse.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 Aligned RMSE = {analysis.lagCompensatedRmse.toFixed(3)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Integral Error &amp; Score
               </div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-sky-700">
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-sky-700 dark:text-sky-300">
                 {analysis.trackingScorePct.toFixed(1)}
-                <span className="text-xs font-normal text-slate-500 ml-0.5">%</span>
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ml-0.5">%</span>
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 IAE = {analysis.iae.toFixed(2)} · ITAE = {analysis.itae.toFixed(1)}
               </div>
             </div>
@@ -426,13 +426,13 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
           </div>
 
           {/* Chart 1: Time-Domain Setpoint vs Plant Output */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-base font-semibold text-slate-950">
+                <h3 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Setpoint r(t) vs Closed-Loop Output y(t)
                 </h3>
-                <p className="font-mono text-xs text-slate-500 tabular-nums">
+                <p className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   Plant K={plantK.toFixed(1)} · τ₁={tau1.toFixed(1)}s · τ₂={tau2.toFixed(1)}s · L={deadTimeSec.toFixed(2)}s · σₙ={noiseSigma.toFixed(2)}
                 </p>
               </div>
@@ -444,16 +444,16 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                   data={analysis.timeSeries}
                   margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${Number(v).toFixed(1)}s`}
                   />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -514,17 +514,17 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
           </div>
 
           {/* Chart 2: Normalized Cross-Correlation R_ry(tau) */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-semibold text-slate-950">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Normalized Cross-Correlation R_ry(τ) vs Lag τ
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Positive peak lag τ* &gt; 0 indicates y(t) lags behind setpoint r(t) by τ* seconds
                 </p>
               </div>
-              <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+              <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                 τ ∈ [−3.0 s, +3.0 s]
               </span>
             </div>
@@ -535,20 +535,20 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                   data={analysis.corrCurve}
                   margin={{ top: 10, right: 18, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="lagSec"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${Number(v).toFixed(1)}s`}
                   />
                   <YAxis
                     domain={[-1, 1]}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     width={44}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -563,13 +563,13 @@ export const SignalCorrelationSection: React.FC<SignalCorrelationSectionProps> =
                   <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" />
                   <ReferenceLine
                     x={0}
-                    stroke="#64748b"
+                    stroke="var(--theme-chart-axis)"
                     strokeDasharray="4 4"
                     label={{
                       value: 'τ = 0',
                       position: 'insideTopLeft',
                       fontSize: 10,
-                      fill: '#64748b',
+                      fill: 'var(--theme-chart-axis)',
                     }}
                   />
                   <ReferenceLine

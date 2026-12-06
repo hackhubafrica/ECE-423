@@ -1051,20 +1051,20 @@ export const FreqResponse3DSection: React.FC = () => {
       {/* Top Split: Controls + 3D Laplace Surface Viewport */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Controls */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 3D Pole-Zero &amp; Laplace Controls
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Drag poles across σ = 0 to watch Bode &amp; stability shift
               </p>
             </div>
             <button
               type="button"
               onClick={() => applyPreset(PRESETS_3D[0])}
-              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900"
+              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -1073,7 +1073,7 @@ export const FreqResponse3DSection: React.FC = () => {
 
           {/* Presets */}
           <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-slate-700">System Presets</div>
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">System Presets</div>
             <div className="grid grid-cols-1 gap-1.5">
               {PRESETS_3D.map((p) => (
                 <button
@@ -1082,8 +1082,8 @@ export const FreqResponse3DSection: React.FC = () => {
                   onClick={() => applyPreset(p)}
                   className={`cursor-pointer rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                     presetId === p.id
-                      ? 'border-sky-500 bg-sky-50/70 text-sky-950 font-semibold'
-                      : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-slate-300'
+                      ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/35 text-sky-950 dark:text-sky-100 font-semibold'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
                   {p.label}
@@ -1093,15 +1093,15 @@ export const FreqResponse3DSection: React.FC = () => {
           </div>
 
           {/* Primary Complex Pole Pair Sliders */}
-          <div className="space-y-3 border-t border-slate-100 pt-3 text-xs">
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs">
             <div className="space-y-1">
               <div className="flex justify-between">
-                <label htmlFor="p3d-sigma" className="font-semibold text-slate-900">
+                <label htmlFor="p3d-sigma" className="font-semibold text-slate-900 dark:text-slate-100">
                   Real Part σ (Stability Axis)
                 </label>
                 <span
                   className={`font-mono font-bold tabular-nums ${
-                    sigmaPole >= 0 ? 'text-red-700' : 'text-emerald-700'
+                    sigmaPole >= 0 ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
                   {sigmaPole >= 0 ? `+${sigmaPole.toFixed(2)}` : sigmaPole.toFixed(2)}
@@ -1121,10 +1121,10 @@ export const FreqResponse3DSection: React.FC = () => {
 
             <div className="space-y-1">
               <div className="flex justify-between">
-                <label htmlFor="p3d-omega" className="font-semibold text-slate-900">
+                <label htmlFor="p3d-omega" className="font-semibold text-slate-900 dark:text-slate-100">
                   Imaginary Freq ±jω_d
                 </label>
-                <span className="font-mono font-bold text-sky-700 tabular-nums">
+                <span className="font-mono font-bold text-sky-700 dark:text-sky-300 tabular-nums">
                   ±j{omegaPole.toFixed(2)} rad/s
                 </span>
               </div>
@@ -1142,10 +1142,10 @@ export const FreqResponse3DSection: React.FC = () => {
 
             <div className="space-y-1">
               <div className="flex justify-between">
-                <label htmlFor="p3d-gain" className="font-semibold text-slate-900">
+                <label htmlFor="p3d-gain" className="font-semibold text-slate-900 dark:text-slate-100">
                   Overall Gain K
                 </label>
-                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {gainK.toFixed(1)}
                 </span>
               </div>
@@ -1163,9 +1163,9 @@ export const FreqResponse3DSection: React.FC = () => {
           </div>
 
           {/* Optional Extra Pole & Zero */}
-          <div className="space-y-2.5 border-t border-slate-100 pt-3 text-xs">
+          <div className="space-y-2.5 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs">
             <label className="flex items-center justify-between gap-2 cursor-pointer">
-              <span className="font-semibold text-slate-800">Extra Real Pole</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Extra Real Pole</span>
               <input
                 type="checkbox"
                 checked={enableRealPole}
@@ -1175,7 +1175,7 @@ export const FreqResponse3DSection: React.FC = () => {
             </label>
             {enableRealPole && (
               <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] text-slate-600">
+                <div className="flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-400">
                   <span>s_p3 = {realPole.toFixed(2)}</span>
                 </div>
                 <input
@@ -1191,7 +1191,7 @@ export const FreqResponse3DSection: React.FC = () => {
             )}
 
             <label className="flex items-center justify-between gap-2 cursor-pointer">
-              <span className="font-semibold text-slate-800">Add Transfer Zero</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Add Transfer Zero</span>
               <input
                 type="checkbox"
                 checked={enableZero}
@@ -1201,7 +1201,7 @@ export const FreqResponse3DSection: React.FC = () => {
             </label>
             {enableZero && (
               <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] text-emerald-700">
+                <div className="flex justify-between font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                   <span>s_z1 = {zeroLoc >= 0 ? `+${zeroLoc.toFixed(2)} (RHP)` : zeroLoc.toFixed(2)}</span>
                 </div>
                 <input
@@ -1218,12 +1218,12 @@ export const FreqResponse3DSection: React.FC = () => {
           </div>
 
           {/* jω Probe Frequency */}
-          <div className="space-y-1.5 border-t border-slate-100 pt-3 text-xs">
+          <div className="space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs">
             <div className="flex justify-between">
-              <label htmlFor="p3d-probe" className="font-semibold text-amber-800">
+              <label htmlFor="p3d-probe" className="font-semibold text-amber-800 dark:text-amber-300">
                 jω* Bode Probe Frequency
               </label>
-              <span className="font-mono font-bold text-amber-700 tabular-nums">
+              <span className="font-mono font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                 ω* = {probeOmega.toFixed(2)} rad/s
               </span>
             </div>
@@ -1237,7 +1237,7 @@ export const FreqResponse3DSection: React.FC = () => {
               onChange={(e) => setProbeOmega(parseFloat(e.target.value))}
               className="w-full accent-amber-500 cursor-pointer"
             />
-            <div className="font-mono text-[11px] text-slate-600 tabular-nums">
+            <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
               |H(jω*)| = {probeEval.magDb.toFixed(1)} dB · ∠H(jω*) = {probeEval.phaseDeg.toFixed(1)}°
             </div>
           </div>
@@ -1245,14 +1245,14 @@ export const FreqResponse3DSection: React.FC = () => {
 
         {/* Right 3D Canvas Viewport & Hover Stability Inspector */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="relative rounded-xl border border-slate-200 bg-slate-950 overflow-hidden">
+          <div className="relative rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden">
             {/* Top Minimal Telemetry Ribbon inside Viewport */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-xs text-slate-200">
               <div className="flex items-center gap-2.5">
                 <span className="font-semibold text-white">
                   3D |H(σ + jω)| Surface &amp; jω Bode Slice
                 </span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span aria-hidden="true" className="text-slate-600 dark:text-slate-400">·</span>
                 <span
                   className={`inline-flex items-center gap-1 font-mono font-semibold ${
                     isSystemStable ? 'text-emerald-400' : 'text-rose-400'
@@ -1334,7 +1334,7 @@ export const FreqResponse3DSection: React.FC = () => {
                   <span className="font-mono text-sky-400">━ jω Bode Slice</span>
                   <span className="font-mono text-amber-300">● Probe ω*</span>
                 </div>
-                <div className="text-slate-400">
+                <div className="text-slate-400 dark:text-slate-500">
                   Drag to orbit · Scroll to zoom · Hover any pole/zero spire to inspect stability
                 </div>
               </div>
@@ -1343,14 +1343,14 @@ export const FreqResponse3DSection: React.FC = () => {
 
           {/* Pole/Zero Hover Stability Inspector Bar */}
           {activeSingularity && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-bold text-slate-950">
+                  <span className="font-bold text-slate-950 dark:text-slate-50">
                     {hoveredItem ? 'Hovered' : 'Selected'}{' '}
                     {activeSingularity.kind === 'pole' ? 'Pole (×)' : 'Zero (○)'}:
                   </span>
-                  <span className="font-mono font-bold text-sky-800 tabular-nums">
+                  <span className="font-mono font-bold text-sky-800 dark:text-sky-300 tabular-nums">
                     s = {activeSingularity.re.toFixed(2)}
                     {Math.abs(activeSingularity.im) > 0.02
                       ? ` ${activeSingularity.im >= 0 ? '+' : '−'} j${Math.abs(activeSingularity.im).toFixed(2)}`
@@ -1360,16 +1360,16 @@ export const FreqResponse3DSection: React.FC = () => {
                   <span
                     className={`font-semibold ${
                       activeSingularity.stability === 'Stable (LHP)'
-                        ? 'text-emerald-700'
+                        ? 'text-emerald-700 dark:text-emerald-300'
                         : activeSingularity.stability === 'Unstable (RHP)'
-                        ? 'text-red-700'
-                        : 'text-amber-700'
+                        ? 'text-red-700 dark:text-red-300'
+                        : 'text-amber-700 dark:text-amber-300'
                     }`}
                   >
                     {activeSingularity.stability}
                   </span>
                 </div>
-                <div className="font-mono text-xs text-slate-600 tabular-nums">
+                <div className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                   ωₙ = {activeSingularity.wn.toFixed(2)} rad/s · ζ ={' '}
                   {activeSingularity.zeta.toFixed(2)}
                   {activeSingularity.tau !== null
@@ -1377,7 +1377,7 @@ export const FreqResponse3DSection: React.FC = () => {
                     : ''}
                 </div>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 {activeSingularity.bodeEffect}
               </p>
             </div>
@@ -1387,13 +1387,13 @@ export const FreqResponse3DSection: React.FC = () => {
 
       {/* Synchronized 2D Bode Magnitude & Phase Plots Linked to 3D Pole-Zero Geometry */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Corresponding Bode Magnitude |H(jω)| (dB)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Matches the cyan σ = 0 ridge · Orange line marks hovered pole corner ω_c
               </p>
             </div>
@@ -1401,23 +1401,23 @@ export const FreqResponse3DSection: React.FC = () => {
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={bodeData} margin={{ top: 8, right: 16, left: 0, bottom: 6 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                 <XAxis
                   dataKey="w"
                   type="number"
                   scale="log"
                   domain={[0.2, 20]}
                   ticks={[0.2, 0.5, 1, 2, 5, 10, 20]}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                   tickFormatter={(v) => `${v}dB`}
                   width={46}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                     borderColor: '#cbd5e1',
                     borderRadius: '8px',
                     fontSize: '12px',
@@ -1428,7 +1428,7 @@ export const FreqResponse3DSection: React.FC = () => {
                     '|H(jω)|',
                   ]}
                 />
-                <ReferenceLine y={0} stroke="#64748b" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke="var(--theme-chart-axis)" strokeDasharray="4 4" />
                 <ReferenceLine x={nearestBodeProbeW} stroke="#eab308" strokeDasharray="3 3" />
                 {nearestHoveredCornerW !== null && (
                   <ReferenceLine
@@ -1456,13 +1456,13 @@ export const FreqResponse3DSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Corresponding Bode Phase ∠H(jω) (deg)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Sum of zero phasor angles minus pole phasor angles along jω
               </p>
             </div>
@@ -1470,23 +1470,23 @@ export const FreqResponse3DSection: React.FC = () => {
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={bodeData} margin={{ top: 8, right: 16, left: 0, bottom: 6 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                 <XAxis
                   dataKey="w"
                   type="number"
                   scale="log"
                   domain={[0.2, 20]}
                   ticks={[0.2, 0.5, 1, 2, 5, 10, 20]}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                   tickFormatter={(v) => `${v}°`}
                   width={46}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                     borderColor: '#cbd5e1',
                     borderRadius: '8px',
                     fontSize: '12px',

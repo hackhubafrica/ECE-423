@@ -156,18 +156,18 @@ export const MatrixExpD3Section: React.FC = () => {
     if (maxRe < -1e-4) {
       return {
         label: 'Asymptotically Stable (Re λ < 0)',
-        tone: 'text-emerald-700',
+        tone: 'text-emerald-700 dark:text-emerald-300',
       };
     }
     if (Math.abs(maxRe) <= 1e-4) {
       return {
         label: 'Marginally Stable (Re λ = 0)',
-        tone: 'text-amber-700',
+        tone: 'text-amber-700 dark:text-amber-300',
       };
     }
     return {
       label: 'Unstable Exponential Growth (Re λ > 0)',
-      tone: 'text-red-700',
+      tone: 'text-red-700 dark:text-red-300',
     };
   }, [eigs]);
 
@@ -321,7 +321,7 @@ export const MatrixExpD3Section: React.FC = () => {
           .tickFormat(() => '')
       )
       .selectAll('line')
-      .attr('stroke', '#e2e8f0')
+      .attr('stroke', 'var(--theme-chart-grid)')
       .attr('stroke-dasharray', '3 3');
     g.select('.grid-y path.domain').remove();
 
@@ -341,12 +341,12 @@ export const MatrixExpD3Section: React.FC = () => {
       .append('g')
       .attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(xScale).ticks(6).tickFormat((d) => `${d}s`));
-    xAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    xAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    xAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    xAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     const yAxis = g.append('g').call(d3.axisLeft(yScale).ticks(5));
-    yAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    yAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    yAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    yAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     const drawCurve = (
       accessor: (d: SimSample) => number,
@@ -377,7 +377,7 @@ export const MatrixExpD3Section: React.FC = () => {
         .attr('cy', yScale(accessor(currentSample)))
         .attr('r', 4.2)
         .attr('fill', color)
-        .attr('stroke', '#ffffff')
+        .attr('stroke', 'var(--theme-surface)')
         .attr('stroke-width', 1.4);
     };
 
@@ -411,14 +411,14 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('x2', xScale(currentSample.t))
       .attr('y1', 0)
       .attr('y2', innerH)
-      .attr('stroke', '#0f172a')
+      .attr('stroke', 'var(--theme-text)')
       .attr('stroke-width', 1.2)
       .attr('stroke-dasharray', '3 3');
 
     g.append('text')
       .attr('x', Math.min(innerW - 44, xScale(currentSample.t) + 6))
       .attr('y', 12)
-      .attr('fill', '#0f172a')
+      .attr('fill', 'var(--theme-text)')
       .attr('font-size', '10px')
       .attr('font-family', 'monospace')
       .text(`t=${currentSample.t.toFixed(2)}s`);
@@ -428,7 +428,7 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('x', innerW / 2)
       .attr('y', innerH + 30)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '11px')
       .text('Time t (seconds)');
   }, [simSeries, currentSample, tMax, leftPlotMode]);
@@ -500,7 +500,7 @@ export const MatrixExpD3Section: React.FC = () => {
           .tickFormat(() => '')
       )
       .selectAll('line')
-      .attr('stroke', '#f1f5f9');
+      .attr('stroke', 'var(--theme-surface-muted)');
     g.append('g')
       .call(
         d3
@@ -510,7 +510,7 @@ export const MatrixExpD3Section: React.FC = () => {
           .tickFormat(() => '')
       )
       .selectAll('line')
-      .attr('stroke', '#f1f5f9');
+      .attr('stroke', 'var(--theme-surface-muted)');
 
     // Origin crosshairs
     g.append('line')
@@ -518,14 +518,14 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('x2', innerW)
       .attr('y1', yScale(0))
       .attr('y2', yScale(0))
-      .attr('stroke', '#cbd5e1')
+      .attr('stroke', 'var(--theme-border)')
       .attr('stroke-width', 1.2);
     g.append('line')
       .attr('x1', xScale(0))
       .attr('x2', xScale(0))
       .attr('y1', 0)
       .attr('y2', innerH)
-      .attr('stroke', '#cbd5e1')
+      .attr('stroke', 'var(--theme-border)')
       .attr('stroke-width', 1.2);
 
     // Vector field arrows dx/dt = A x + B u
@@ -628,7 +628,7 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('cy', yScale(x20))
       .attr('r', 5)
       .attr('fill', '#d97706')
-      .attr('stroke', '#ffffff')
+      .attr('stroke', 'var(--theme-surface)')
       .attr('stroke-width', 1.5);
 
     g.append('text')
@@ -645,7 +645,7 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('cy', yScale(currentSample.x2))
       .attr('r', 5.5)
       .attr('fill', '#0284c7')
-      .attr('stroke', '#ffffff')
+      .attr('stroke', 'var(--theme-surface)')
       .attr('stroke-width', 1.6);
 
     // Outer Axes
@@ -653,18 +653,18 @@ export const MatrixExpD3Section: React.FC = () => {
       .append('g')
       .attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(xScale).ticks(5));
-    xAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    xAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    xAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    xAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     const yAxis = g.append('g').call(d3.axisLeft(yScale).ticks(5));
-    yAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    yAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    yAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    yAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     g.append('text')
       .attr('x', innerW / 2)
       .attr('y', innerH + 31)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '11px')
       .text('State x₁(t)');
 
@@ -673,7 +673,7 @@ export const MatrixExpD3Section: React.FC = () => {
       .attr('x', -innerH / 2)
       .attr('y', -33)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '11px')
       .text('State x₂(t)');
   }, [simSeries, currentSample, A, b1, b2, uStep, x10, x20, eigs]);
@@ -681,13 +681,13 @@ export const MatrixExpD3Section: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Presets & Matrix / Initial State Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               D3 Matrix Exponential e^(At) &amp; LTI State-Space Trajectory Lab
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Explore how eigenvalues of A govern Φ(t) = e^(At) growth/decay and steer x(t) = e^(At)x(0) + ∫ e^(A(t−τ))Bu(τ)dτ across the phase plane.
             </p>
           </div>
@@ -703,7 +703,7 @@ export const MatrixExpD3Section: React.FC = () => {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:bg-sky-50/50 transition-colors"
+              className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition-colors"
             >
               {p.label}
             </button>
@@ -713,13 +713,13 @@ export const MatrixExpD3Section: React.FC = () => {
         {/* Parameter Inputs */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Matrix A */}
-          <div className="lg:col-span-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-            <div className="text-xs font-semibold text-slate-900">
+          <div className="lg:col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               System Matrix A (2×2)
             </div>
             <div className="grid grid-cols-2 gap-2 font-mono text-xs">
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">a₁₁</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₁₁</span>
                 <input
                   type="number"
                   step={0.1}
@@ -728,11 +728,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setA11(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">a₁₂</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₁₂</span>
                 <input
                   type="number"
                   step={0.1}
@@ -741,11 +741,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setA12(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">a₂₁</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₂₁</span>
                 <input
                   type="number"
                   step={0.1}
@@ -754,11 +754,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setA21(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">a₂₂</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₂₂</span>
                 <input
                   type="number"
                   step={0.1}
@@ -767,24 +767,24 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setA22(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
             </div>
-            <div className="font-mono text-[11px] text-sky-800 tabular-nums">
+            <div className="font-mono text-[11px] text-sky-800 dark:text-sky-300 tabular-nums">
               λ₁ = {formatComplex(eigs[0].re, eigs[0].im)} · λ₂ ={' '}
               {formatComplex(eigs[1].re, eigs[1].im)}
             </div>
           </div>
 
           {/* Initial State x(0) & Forced Input B*u */}
-          <div className="lg:col-span-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-            <div className="text-xs font-semibold text-slate-900">
+          <div className="lg:col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               Initial State x(0) &amp; Step Input B·u₀
             </div>
             <div className="grid grid-cols-2 gap-2 font-mono text-xs">
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">x₁(0)</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">x₁(0)</span>
                 <input
                   type="number"
                   step={0.2}
@@ -793,11 +793,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setX10(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">x₂(0)</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">x₂(0)</span>
                 <input
                   type="number"
                   step={0.2}
@@ -806,11 +806,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setX20(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">Input B = [b₁; b₂]</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Input B = [b₁; b₂]</span>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -820,7 +820,7 @@ export const MatrixExpD3Section: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setB1(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 bg-white px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 tabular-nums"
                   />
                   <input
                     type="number"
@@ -830,12 +830,12 @@ export const MatrixExpD3Section: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setB2(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 bg-white px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 tabular-nums"
                   />
                 </div>
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-slate-500">Step u₀ (0 = Homog.)</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Step u₀ (0 = Homog.)</span>
                 <input
                   type="number"
                   step={0.5}
@@ -844,11 +844,11 @@ export const MatrixExpD3Section: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setUStep(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                 />
               </label>
             </div>
-            <div className="font-mono text-[11px] text-slate-600">
+            <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
               {Math.abs(uStep) < 1e-9
                 ? 'Homogeneous: x(t) = e^(At)x(0)'
                 : `Non-Homogeneous: u(t) = ${uStep.toFixed(1)}`}
@@ -856,16 +856,16 @@ export const MatrixExpD3Section: React.FC = () => {
           </div>
 
           {/* Live State Transition Matrix Φ(t) Readout & Time Scrubber */}
-          <div className="lg:col-span-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div className="lg:col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-900">
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Φ(t) = e^(At) at t = {tCursor.toFixed(2)} s
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                  className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                 >
                   {isPlaying ? (
                     <>
@@ -874,7 +874,7 @@ export const MatrixExpD3Section: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Play className="h-3 w-3 text-sky-600" />
+                      <Play className="h-3 w-3 text-sky-600 dark:text-sky-400" />
                       <span>Animate</span>
                     </>
                   )}
@@ -885,7 +885,7 @@ export const MatrixExpD3Section: React.FC = () => {
                     setIsPlaying(false);
                     setTCursor(0);
                   }}
-                  className="cursor-pointer rounded border border-slate-300 bg-white p-1 text-slate-600 hover:bg-slate-50"
+                  className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   aria-label="Reset time cursor"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -907,23 +907,23 @@ export const MatrixExpD3Section: React.FC = () => {
             />
 
             <div className="grid grid-cols-2 gap-2 font-mono text-xs tabular-nums">
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="text-[10px] text-slate-500">Φ(t) = e^(At)</div>
-                <div className="flex justify-between mt-0.5 text-slate-950 font-semibold">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Φ(t) = e^(At)</div>
+                <div className="flex justify-between mt-0.5 text-slate-950 dark:text-slate-50 font-semibold">
                   <span>{clampVal(phiAtCursor[0][0], 9999).toFixed(3)}</span>
                   <span>{clampVal(phiAtCursor[0][1], 9999).toFixed(3)}</span>
                 </div>
-                <div className="flex justify-between text-slate-950 font-semibold">
+                <div className="flex justify-between text-slate-950 dark:text-slate-50 font-semibold">
                   <span>{clampVal(phiAtCursor[1][0], 9999).toFixed(3)}</span>
                   <span>{clampVal(phiAtCursor[1][1], 9999).toFixed(3)}</span>
                 </div>
               </div>
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="text-[10px] text-slate-500">State Vector x(t)</div>
-                <div className="mt-0.5 text-sky-700 font-semibold">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">State Vector x(t)</div>
+                <div className="mt-0.5 text-sky-700 dark:text-sky-300 font-semibold">
                   x₁ = {currentSample.x1.toFixed(3)}
                 </div>
-                <div className="text-emerald-700 font-semibold">
+                <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
                   x₂ = {currentSample.x2.toFixed(3)}
                 </div>
               </div>
@@ -935,13 +935,13 @@ export const MatrixExpD3Section: React.FC = () => {
       {/* Two D3 Visualization Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: D3 Matrix Exponential Curves */}
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Matrix Exponential Evolution (D3)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {leftPlotMode === 'entries'
                   ? 'Blue Φ₁₁ · Green Φ₁₂ · Dashed Amber Φ₂₁ · Violet Φ₂₂'
                   : leftPlotMode === 'norm'
@@ -950,7 +950,7 @@ export const MatrixExpD3Section: React.FC = () => {
               </p>
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
               {[
                 { id: 'entries', label: 'Φᵢⱼ(t)' },
                 { id: 'norm', label: '||e^(At)||' },
@@ -962,8 +962,8 @@ export const MatrixExpD3Section: React.FC = () => {
                   onClick={() => setLeftPlotMode(m.id as typeof leftPlotMode)}
                   className={`cursor-pointer rounded-md px-2.5 py-1 ${
                     leftPlotMode === m.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {m.label}
@@ -974,26 +974,26 @@ export const MatrixExpD3Section: React.FC = () => {
 
           <svg
             ref={expSvgRef}
-            className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/40"
+            className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35"
             role="img"
             aria-label="D3 Matrix exponential time evolution chart"
           />
         </div>
 
         {/* Right: D3 Phase Portrait & Trajectory Evolution */}
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               State-Space Phase Portrait &amp; Vector Field (D3)
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Amber dot: x(0) · Solid blue: trajectory to t · Green arrow: live state vector x(t) · Grey arrows: ẋ = Ax + Bu
             </p>
           </div>
 
           <svg
             ref={phaseSvgRef}
-            className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/40"
+            className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35"
             role="img"
             aria-label="D3 State-space phase plane trajectory and vector field"
           />

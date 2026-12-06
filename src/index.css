@@ -1,16 +1,93 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --bg-surface-subtle: #f8fafc;
+  --bg-header: rgba(255, 255, 255, 0.95);
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-primary: #0284c7;
+
+  --theme-surface: #ffffff;
+  --theme-surface-muted: #f8fafc;
+  --theme-border: #cbd5e1;
+  --theme-text: #0f172a;
+  --theme-muted: #475569;
+  --theme-chart-grid: #e2e8f0;
+  --theme-chart-axis: #475569;
+  --theme-chart-tooltip-bg: #ffffff;
+  --theme-chart-tooltip-border: #e2e8f0;
+  --theme-node-fill: #ffffff;
+  --theme-node-active-fill: #f0f9ff;
+  --theme-node-stroke: #cbd5e1;
+  --theme-grid-dot: #cbd5e1;
+  --theme-wire: #334155;
+  --theme-wire-muted: #64748b;
+  --theme-amber-bg: #fffbeb;
+  --theme-amber-tint: #fef3c7;
+  --theme-emerald-bg: #ecfdf5;
+  --theme-indigo-bg: #eef2ff;
+  --theme-red-bg: #fef2f2;
+  --theme-sky-bg: #f0f9ff;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #020617;
+  --bg-surface: #0f172a;
+  --bg-surface-muted: #1e293b;
+  --bg-surface-subtle: #0b1120;
+  --bg-header: rgba(15, 23, 42, 0.94);
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #38bdf8;
+
+  --theme-surface: #0f172a;
+  --theme-surface-muted: #1e293b;
+  --theme-border: #334155;
+  --theme-text: #f8fafc;
+  --theme-muted: #94a3b8;
+  --theme-chart-grid: #1e293b;
+  --theme-chart-axis: #94a3b8;
+  --theme-chart-tooltip-bg: #0f172a;
+  --theme-chart-tooltip-border: #334155;
+  --theme-node-fill: #0f172a;
+  --theme-node-active-fill: #0c4a6e;
+  --theme-node-stroke: #334155;
+  --theme-grid-dot: #334155;
+  --theme-wire: #cbd5e1;
+  --theme-wire-muted: #94a3b8;
+  --theme-amber-bg: #2a1805;
+  --theme-amber-tint: #3b2206;
+  --theme-emerald-bg: #042f22;
+  --theme-indigo-bg: #1e1b4b;
+  --theme-red-bg: #3b0a0a;
+  --theme-sky-bg: #082f49;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, h3, h4 {
@@ -25,7 +102,7 @@
 
 /* Custom range slider styling for engineering instrument precision */
 input[type="range"] {
-  accent-color: #0284c7;
+  accent-color: var(--accent-primary);
 }
 
 @keyframes masterPop {

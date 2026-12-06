@@ -52,18 +52,18 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950 text-balance">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 text-balance">
             COE 363 Theory, Multi-Language OOP &amp; Software Pioneers
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Master abstraction, modularity, message-passing encapsulation, vtable polymorphism across
             C++, Java, and Object Pascal, and event-driven Windows software engineering.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 shrink-0">
           {[
             { id: 'principles', label: 'Core Principles', icon: BookOpen },
             { id: 'timeline', label: 'OOP Pioneers', icon: History },
@@ -81,7 +81,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                 type="button"
                 onClick={() => setSubTab(tab.id as 'principles' | 'timeline' | 'essays')}
                 className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  active ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950'
+                  active ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -101,7 +101,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
               className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-semibold ${
                 modFilter === 'all'
                   ? 'border-cyan-600 bg-cyan-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
               }`}
             >
               All Modules
@@ -114,7 +114,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                 className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-semibold ${
                   modFilter === mod
                     ? 'border-cyan-600 bg-cyan-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
                 {OOP_MODULE_META[mod].shortLabel}
@@ -126,24 +126,24 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
             {filteredPrinciples.map((pr) => (
               <article
                 key={pr.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
               >
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   {OOP_MODULE_META[pr.module].label} · {pr.pioneerHighlight}
                 </div>
-                <h2 className="text-base font-bold text-slate-950">{pr.title}</h2>
-                <p className="text-xs leading-relaxed text-slate-700">{pr.plainEnglishIntuition}</p>
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">{pr.title}</h2>
+                <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">{pr.plainEnglishIntuition}</p>
 
-                <div className="space-y-2 border-t border-slate-100 pt-2.5 text-xs">
+                <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-2.5 text-xs">
                   <div>
-                    <span className="font-semibold text-slate-900">Mechanism: </span>
-                    <span className="text-slate-700">{pr.mechanism}</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">Mechanism: </span>
+                    <span className="text-slate-700 dark:text-slate-300">{pr.mechanism}</span>
                   </div>
                   <div>
-                    <span className="font-semibold text-cyan-800">C++ / Java / Object Pascal: </span>
-                    <span className="text-slate-700">{pr.languageNote}</span>
+                    <span className="font-semibold text-cyan-800 dark:text-cyan-300">C++ / Java / Object Pascal: </span>
+                    <span className="text-slate-700 dark:text-slate-300">{pr.languageNote}</span>
                   </div>
-                  <div className="rounded border border-amber-200 bg-amber-50/50 px-2.5 py-1.5 text-amber-950">
+                  <div className="rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/30 px-2.5 py-1.5 text-amber-950 dark:text-amber-100">
                     <span className="font-semibold">Common Trap: </span>
                     {pr.commonMisconception}
                   </div>
@@ -154,7 +154,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenLab(pr.recommendedLab!)}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       <Sliders className="h-3.5 w-3.5" />
                       <span>Open Interactive Lab</span>
@@ -164,7 +164,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenCalculator(pr.recommendedCalc)}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     >
                       <Calculator className="h-3.5 w-3.5" />
                       <span>Open Evaluator</span>
@@ -182,21 +182,21 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
           {OOP_MILESTONES.map((m) => (
             <div
               key={m.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
             >
               <div className="space-y-1.5 max-w-3xl">
-                <div className="text-xs text-slate-500">
-                  <span className="font-mono font-bold text-cyan-700">{m.year}</span>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">{m.year}</span>
                   <span aria-hidden="true"> · </span>
                   <span>{m.era}</span>
                   <span aria-hidden="true"> · </span>
                   <span>{m.affiliation}</span>
                 </div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
                   {m.pioneer} — {m.breakthrough}
                 </h2>
-                <p className="text-xs text-slate-700 leading-relaxed">{m.storyAndContext}</p>
-                <div className="text-xs text-slate-800 pt-1">
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{m.storyAndContext}</p>
+                <div className="text-xs text-slate-800 dark:text-slate-200 pt-1">
                   <span className="font-semibold">COE 363 Relevance: </span>
                   {m.coe363Connection}
                 </div>
@@ -206,7 +206,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenLab(m.recommendedLab!)}
-                  className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 shrink-0 whitespace-nowrap"
+                  className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 whitespace-nowrap"
                 >
                   <span>Explore in Lab</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -225,14 +225,14 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
             return (
               <article
                 key={essay.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       {OOP_MODULE_META[essay.module].label} · {essay.catRelevance} · {essay.marksGuide}
                     </div>
-                    <h2 className="text-base font-bold text-slate-950 mt-0.5">{essay.title}</h2>
+                    <h2 className="text-base font-bold text-slate-950 dark:text-slate-50 mt-0.5">{essay.title}</h2>
                   </div>
 
                   <button
@@ -240,20 +240,20 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                     onClick={() => onToggleMasteredEssay(essay.id)}
                     className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold ${
                       mastered
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                        : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     {mastered ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <Circle className="h-3.5 w-3.5 text-slate-400" />
+                      <Circle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                     )}
                     <span>{mastered ? 'Mastered' : 'Mark Mastered'}</span>
                   </button>
                 </div>
 
-                <p className="text-sm text-slate-800 leading-relaxed">{essay.question}</p>
+                <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{essay.question}</p>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -261,7 +261,7 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                     onClick={() =>
                       setRevealedEssays((prev) => ({ ...prev, [essay.id]: !prev[essay.id] }))
                     }
-                    className="cursor-pointer rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="cursor-pointer rounded-md bg-slate-900 dark:bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
                   >
                     {revealed ? 'Hide Model Answer' : 'Reveal Key Points & Model Answer'}
                   </button>
@@ -278,23 +278,23 @@ export const OopTheoryView: React.FC<OopTheoryViewProps> = ({
                         lastReason: 'Flagged for written OOP essay review',
                       });
                     }}
-                    className="cursor-pointer rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                    className="cursor-pointer rounded-md border border-rose-200 dark:border-rose-800/70 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50"
                   >
                     {flaggedEssays[essay.id] ? 'Flagged to Weak Topics' : 'Flag for Review'}
                   </button>
                 </div>
 
                 {revealed && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-xs">
-                    <div className="font-bold text-slate-900">Marking Rubric Points:</div>
-                    <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 text-xs">
+                    <div className="font-bold text-slate-900 dark:text-slate-100">Marking Rubric Points:</div>
+                    <ul className="list-disc pl-5 space-y-1 text-slate-700 dark:text-slate-300">
                       {essay.keyPoints.map((kp) => (
                         <li key={kp}>{kp}</li>
                       ))}
                     </ul>
-                    <div className="border-t border-slate-200 pt-2.5">
-                      <span className="font-bold text-slate-900">Model Answer: </span>
-                      <span className="text-slate-700 leading-relaxed">{essay.modelAnswer}</span>
+                    <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5">
+                      <span className="font-bold text-slate-900 dark:text-slate-100">Model Answer: </span>
+                      <span className="text-slate-700 dark:text-slate-300 leading-relaxed">{essay.modelAnswer}</span>
                     </div>
                   </div>
                 )}

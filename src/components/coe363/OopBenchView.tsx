@@ -32,11 +32,11 @@ export const OopBenchView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
-        <h1 className="text-2xl font-bold text-slate-950 text-balance">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+        <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 text-balance">
           Tri-Language OOP Bench: C++, Java &amp; Object Pascal
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
           Inspect identical object-oriented designs written side-by-side in C++, Java, and Object
           Pascal (Delphi/Free Pascal), plus compare per-object memory headers (`vptr` vs. JVM header
           vs. VMT).
@@ -44,11 +44,11 @@ export const OopBenchView: React.FC = () => {
       </div>
 
       {/* Tri-Language Snippets */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
-            <Code2 className="h-5 w-5 text-cyan-600" />
-            <h2 className="text-base font-bold text-slate-950">
+            <Code2 className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               C++ vs. Java vs. Object Pascal Implementation Bench
             </h2>
           </div>
@@ -62,7 +62,7 @@ export const OopBenchView: React.FC = () => {
                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold ${
                   s.id === active.id
                     ? 'border-cyan-600 bg-cyan-600 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {s.title}
@@ -71,11 +71,11 @@ export const OopBenchView: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-xs text-slate-600">{active.summary}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-400">{active.summary}</p>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-slate-200 overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-sky-800">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-bold text-sky-800 dark:text-sky-300">
               C++ (vptr / vtable + RAII)
             </div>
             <pre className="bg-slate-950 p-3.5 font-mono text-[11px] text-slate-100 overflow-x-auto leading-relaxed">
@@ -83,8 +83,8 @@ export const OopBenchView: React.FC = () => {
             </pre>
           </div>
 
-          <div className="rounded-lg border border-slate-200 overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-amber-800">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-bold text-amber-800 dark:text-amber-300">
               Java (Default Virtual + GC)
             </div>
             <pre className="bg-slate-950 p-3.5 font-mono text-[11px] text-slate-100 overflow-x-auto leading-relaxed">
@@ -92,8 +92,8 @@ export const OopBenchView: React.FC = () => {
             </pre>
           </div>
 
-          <div className="rounded-lg border border-slate-200 overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-emerald-800">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
               Object Pascal (TObject VMT + VCL)
             </div>
             <pre className="bg-slate-950 p-3.5 font-mono text-[11px] text-slate-100 overflow-x-auto leading-relaxed">
@@ -104,14 +104,14 @@ export const OopBenchView: React.FC = () => {
       </section>
 
       {/* Object Memory Overhead Inspector */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex items-start gap-2.5 border-b border-slate-100 pb-3">
-          <Cpu className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <Cpu className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Runtime Object Layout &amp; Virtual Dispatch Memory Bench (64-bit)
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Compare how virtual method table pointers (`vptr` / VMT) and JVM object headers
               affect instance RAM size.
             </p>
@@ -119,8 +119,8 @@ export const OopBenchView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-xs">
-            <label className="space-y-1 font-semibold text-slate-700">
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 text-xs">
+            <label className="space-y-1 font-semibold text-slate-700 dark:text-slate-300">
               <span>32-bit `int` Fields</span>
               <input
                 type="number"
@@ -128,10 +128,10 @@ export const OopBenchView: React.FC = () => {
                 max={20}
                 value={intCount}
                 onChange={(e) => setIntCount(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-bold text-slate-900"
+                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono font-bold text-slate-900 dark:text-slate-100"
               />
             </label>
-            <label className="space-y-1 font-semibold text-slate-700">
+            <label className="space-y-1 font-semibold text-slate-700 dark:text-slate-300">
               <span>64-bit `double` Fields</span>
               <input
                 type="number"
@@ -139,10 +139,10 @@ export const OopBenchView: React.FC = () => {
                 max={20}
                 value={doubleCount}
                 onChange={(e) => setDoubleCount(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-bold text-slate-900"
+                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono font-bold text-slate-900 dark:text-slate-100"
               />
             </label>
-            <label className="space-y-1 font-semibold text-slate-700">
+            <label className="space-y-1 font-semibold text-slate-700 dark:text-slate-300">
               <span>Object Instances</span>
               <input
                 type="number"
@@ -150,14 +150,14 @@ export const OopBenchView: React.FC = () => {
                 max={1000000}
                 value={instanceCount}
                 onChange={(e) => setInstanceCount(Math.max(1, Number(e.target.value) || 100))}
-                className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-bold text-slate-900"
+                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono font-bold text-slate-900 dark:text-slate-100"
               />
             </label>
             <div className="flex items-end">
               <button
                 type="button"
                 onClick={() => setHasVirtual((v) => !v)}
-                className="cursor-pointer w-full rounded border border-slate-300 bg-white py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="cursor-pointer w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
                 C++ `virtual`: {hasVirtual ? 'Yes (+8B vptr)' : 'No (0B)'}
               </button>
@@ -165,32 +165,32 @@ export const OopBenchView: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <div className="font-semibold text-sky-800">C++ Instance Size</div>
-              <div className="font-mono text-lg font-bold text-slate-950 tabular-nums mt-1">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5">
+              <div className="font-semibold text-sky-800 dark:text-sky-300">C++ Instance Size</div>
+              <div className="font-mono text-lg font-bold text-slate-950 dark:text-slate-50 tabular-nums mt-1">
                 {memStats.cppObj} Bytes
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {instanceCount.toLocaleString()} objs = {memStats.cppTotalKb} KB
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <div className="font-semibold text-amber-800">Java Heap Object</div>
-              <div className="font-mono text-lg font-bold text-slate-950 tabular-nums mt-1">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5">
+              <div className="font-semibold text-amber-800 dark:text-amber-300">Java Heap Object</div>
+              <div className="font-mono text-lg font-bold text-slate-950 dark:text-slate-50 tabular-nums mt-1">
                 {memStats.javaObj} Bytes
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {instanceCount.toLocaleString()} objs = {memStats.javaTotalKb} KB (+16B JVM hdr)
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <div className="font-semibold text-emerald-800">Object Pascal `TObject`</div>
-              <div className="font-mono text-lg font-bold text-slate-950 tabular-nums mt-1">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5">
+              <div className="font-semibold text-emerald-800 dark:text-emerald-300">Object Pascal `TObject`</div>
+              <div className="font-mono text-lg font-bold text-slate-950 dark:text-slate-50 tabular-nums mt-1">
                 {memStats.pascalObj} Bytes
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {instanceCount.toLocaleString()} objs = {memStats.pascalTotalKb} KB (+8B VMT ptr)
               </div>
             </div>

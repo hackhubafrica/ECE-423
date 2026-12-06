@@ -183,24 +183,24 @@ export const LqrDesignSection: React.FC = () => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Controls: Plant (A,B), Q & R Weighting */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 LQR Optimal Weighting (Q &amp; R)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Minimize J = ∫(xᵀQx + R·u²)dt via CARE.
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyMatlab}
-              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               {copiedMatlab ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   <span>Copied .m</span>
                 </>
               ) : (
@@ -214,7 +214,7 @@ export const LqrDesignSection: React.FC = () => {
 
           {/* Plant Presets */}
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               LTI Plant Scenarios
             </label>
             <select
@@ -223,7 +223,7 @@ export const LqrDesignSection: React.FC = () => {
                 if (found) applyPreset(found);
               }}
               defaultValue={LQR_PRESETS[0].id}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-slate-100"
             >
               {LQR_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -235,7 +235,7 @@ export const LqrDesignSection: React.FC = () => {
 
           {/* Quick Weighting Trade-Off Regimes */}
           <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Cost Trade-off Regimes
             </div>
             <div className="grid grid-cols-3 gap-1.5 text-xs">
@@ -247,7 +247,7 @@ export const LqrDesignSection: React.FC = () => {
                   setQ12(0);
                   setRVal(0.1);
                 }}
-                className="cursor-pointer rounded border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-sky-400"
+                className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400"
               >
                 Cheap Control
               </button>
@@ -259,7 +259,7 @@ export const LqrDesignSection: React.FC = () => {
                   setQ12(0);
                   setRVal(1.0);
                 }}
-                className="cursor-pointer rounded border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-sky-400"
+                className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400"
               >
                 Balanced
               </button>
@@ -271,7 +271,7 @@ export const LqrDesignSection: React.FC = () => {
                   setQ12(0);
                   setRVal(12.0);
                 }}
-                className="cursor-pointer rounded border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-sky-400"
+                className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400"
               >
                 Low Energy
               </button>
@@ -279,11 +279,11 @@ export const LqrDesignSection: React.FC = () => {
           </div>
 
           {/* Q Matrix Diagonal & Off-Diagonal Sliders */}
-          <div className="space-y-3 border-t border-slate-100 pt-4 text-xs">
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs">
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">State Weight q₁₁ (x₁ penalty)</span>
-                <span className="font-mono font-semibold text-sky-700 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">State Weight q₁₁ (x₁ penalty)</span>
+                <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                   {q11.toFixed(1)}
                 </span>
               </div>
@@ -300,8 +300,8 @@ export const LqrDesignSection: React.FC = () => {
 
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">State Weight q₂₂ (x₂ penalty)</span>
-                <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">State Weight q₂₂ (x₂ penalty)</span>
+                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {q22.toFixed(1)}
                 </span>
               </div>
@@ -318,8 +318,8 @@ export const LqrDesignSection: React.FC = () => {
 
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">Cross-Term q₁₂ = q₂₁</span>
-                <span className="font-mono font-semibold text-slate-800 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Cross-Term q₁₂ = q₂₁</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                   {q12.toFixed(1)}
                 </span>
               </div>
@@ -336,8 +336,8 @@ export const LqrDesignSection: React.FC = () => {
 
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">Control Weight R (u penalty)</span>
-                <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Control Weight R (u penalty)</span>
+                <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                   {rVal.toFixed(2)}
                 </span>
               </div>
@@ -354,13 +354,13 @@ export const LqrDesignSection: React.FC = () => {
           </div>
 
           {/* Editable A, B & x(0) */}
-          <div className="border-t border-slate-100 pt-4 space-y-3 text-xs">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3 text-xs">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Plant Matrices A, B &amp; Initial State x(0)
             </div>
             <div className="grid grid-cols-2 gap-2 font-mono">
               <label className="space-y-0.5">
-                <span className="text-[10px] text-slate-500">a₁₁ / a₁₂</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₁₁ / a₁₂</span>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -370,7 +370,7 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setA11(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                   <input
                     type="number"
@@ -380,12 +380,12 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setA12(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                 </div>
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10px] text-slate-500">a₂₁ / a₂₂</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">a₂₁ / a₂₂</span>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -395,7 +395,7 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setA21(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                   <input
                     type="number"
@@ -405,12 +405,12 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setA22(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                 </div>
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10px] text-slate-500">B = [b₁; b₂]</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">B = [b₁; b₂]</span>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -420,7 +420,7 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setB1(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                   <input
                     type="number"
@@ -430,12 +430,12 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setB2(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                 </div>
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10px] text-slate-500">x(0) = [x₁; x₂]</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">x(0) = [x₁; x₂]</span>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -445,7 +445,7 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setX10(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                   <input
                     type="number"
@@ -455,20 +455,20 @@ export const LqrDesignSection: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setX20(v);
                     }}
-                    className="w-1/2 rounded border border-slate-300 px-1.5 py-1 tabular-nums"
+                    className="w-1/2 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-1 tabular-nums"
                   />
                 </div>
               </label>
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-1">
-              <span className="font-semibold text-slate-700">Reference Mode:</span>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Reference Mode:</span>
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setRefStep(0)}
                   className={`cursor-pointer rounded px-2.5 py-1 ${
-                    refStep === 0 ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                    refStep === 0 ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Regulate → 0
@@ -477,7 +477,7 @@ export const LqrDesignSection: React.FC = () => {
                   type="button"
                   onClick={() => setRefStep(1)}
                   className={`cursor-pointer rounded px-2.5 py-1 ${
-                    refStep === 1 ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                    refStep === 1 ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Step Track r=1
@@ -490,65 +490,65 @@ export const LqrDesignSection: React.FC = () => {
         {/* Right Column: Optimal Gain K, Riccati P, Eigenvalues & Recharts Simulation */}
         <div className="lg:col-span-8 space-y-5">
           {!lqr.feasible && lqr.errorMsg && (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-950 dark:text-amber-100">
+              <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
               <span>{lqr.errorMsg}</span>
             </div>
           )}
 
           {/* Optimal Gain & Riccati Matrix Readout */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3.5">
-              <div className="text-[11px] font-semibold text-sky-900">
+            <div className="rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/50 dark:bg-sky-950/30 p-3.5">
+              <div className="text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                 Optimal Gain K = R⁻¹BᵀP
               </div>
-              <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-800">
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-800 dark:text-sky-300">
                 [{lqr.K[0].toFixed(3)}, {lqr.K[1].toFixed(3)}]
               </div>
-              <div className="text-[10px] font-mono text-slate-600">
+              <div className="text-[10px] font-mono text-slate-600 dark:text-slate-400">
                 u = −k₁x₁ − k₂x₂
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Closed-Loop Poles (A−BK)</div>
-              <div className="mt-1 font-mono text-xs font-bold tabular-nums text-emerald-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Closed-Loop Poles (A−BK)</div>
+              <div className="mt-1 font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                 λ₁ = {formatComplex(lqr.closedLoopEigs[0].re, lqr.closedLoopEigs[0].im)}
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-emerald-700">
+              <div className="font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                 λ₂ = {formatComplex(lqr.closedLoopEigs[1].re, lqr.closedLoopEigs[1].im)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Riccati Solution P</div>
-              <div className="mt-1 font-mono text-xs font-semibold tabular-nums text-slate-900">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Riccati Solution P</div>
+              <div className="mt-1 font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 [{lqr.P[0][0].toFixed(2)}, {lqr.P[0][1].toFixed(2)}]
               </div>
-              <div className="font-mono text-xs font-semibold tabular-nums text-slate-900">
+              <div className="font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 [{lqr.P[1][0].toFixed(2)}, {lqr.P[1][1].toFixed(2)}]
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Optimal Cost J* = x₀ᵀPx₀</div>
-              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Optimal Cost J* = x₀ᵀPx₀</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {lqr.optimalCostJ.toFixed(3)}
               </div>
-              <div className="text-[10px] font-mono text-slate-500 tabular-nums">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 CARE Residual: {lqr.riccatiResidual.toExponential(1)}
               </div>
             </div>
           </div>
 
           {/* Chart 1: Optimal Closed-Loop State Trajectories */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   LQR Closed-Loop State Trajectories x₁(t) &amp; x₂(t)
                 </h3>
-                <p className="text-xs text-slate-500 font-mono">
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                   Open-Loop eig(A): {formatComplex(lqr.openLoopEigs[0].re, lqr.openLoopEigs[0].im)},{' '}
                   {formatComplex(lqr.openLoopEigs[1].re, lqr.openLoopEigs[1].im)}
                   {refStep > 0 && lqr.nrFeedforward !== null
@@ -564,16 +564,16 @@ export const LqrDesignSection: React.FC = () => {
                   data={chartData}
                   margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}s`}
                   />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -585,7 +585,7 @@ export const LqrDesignSection: React.FC = () => {
                     ]}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <ReferenceLine y={refStep} stroke="#64748b" strokeDasharray="4 4" />
+                  <ReferenceLine y={refStep} stroke="var(--theme-chart-axis)" strokeDasharray="4 4" />
                   <Line
                     type="monotone"
                     dataKey="x1"
@@ -610,12 +610,12 @@ export const LqrDesignSection: React.FC = () => {
           </div>
 
           {/* Chart 2: Control Effort u(t) & Instantaneous Cost Integrand */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 className="text-sm font-bold text-slate-950">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Optimal Control Effort u(t) = −Kx(t) &amp; Cost Rate (xᵀQx + Ru²)
               </h3>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 Higher R lowers peak |u(t)|; higher Q speeds convergence
               </span>
             </div>
@@ -626,16 +626,16 @@ export const LqrDesignSection: React.FC = () => {
                   data={chartData}
                   margin={{ top: 8, right: 20, left: 0, bottom: 6 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}s`}
                   />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',

@@ -284,19 +284,19 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Control Column: Transfer Function & Compensator Designer */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Transfer Function G(s) &amp; Compensator
             </h2>
             <button
               type="button"
               onClick={handleCopyMatlab}
-              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               {copiedMatlab ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   <span>Copied .m</span>
                 </>
               ) : (
@@ -310,7 +310,7 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
 
           {/* Textbook Transfer Function Presets */}
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Plant Presets (Descending Powers of s)
             </label>
             <select
@@ -319,7 +319,7 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                 if (found) handleApplyPreset(found);
               }}
               defaultValue={TF_PRESETS[0].id}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-slate-100"
             >
               {TF_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -332,7 +332,7 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
           {/* Numerator & Denominator Polynomial Inputs */}
           <div className="space-y-3">
             <div className="space-y-1">
-              <label htmlFor="bode-num" className="block text-xs font-semibold text-slate-900">
+              <label htmlFor="bode-num" className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Numerator Coefficients (num)
               </label>
               <input
@@ -341,15 +341,15 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                 value={numInput}
                 onChange={(e) => setNumInput(e.target.value)}
                 placeholder="e.g. 20 or 15, 30"
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs text-slate-900"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
               />
               {parsedNum.error && (
-                <p className="text-[11px] text-red-600">{parsedNum.error}</p>
+                <p className="text-[11px] text-red-600 dark:text-red-400">{parsedNum.error}</p>
               )}
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="bode-den" className="block text-xs font-semibold text-slate-900">
+              <label htmlFor="bode-den" className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Denominator Coefficients (den)
               </label>
               <input
@@ -358,38 +358,38 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                 value={denInput}
                 onChange={(e) => setDenInput(e.target.value)}
                 placeholder="e.g. 1, 4, 0"
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs text-slate-900"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100"
               />
               {parsedDen.error && (
-                <p className="text-[11px] text-red-600">{parsedDen.error}</p>
+                <p className="text-[11px] text-red-600 dark:text-red-400">{parsedDen.error}</p>
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 font-mono text-[11px] text-slate-700 space-y-0.5">
-              <div className="text-[10px] text-slate-500 uppercase">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 space-y-0.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">
                 Parsed Plant (Type {Math.max(0, bode.systemType)})
               </div>
-              <div className="text-sky-800 font-semibold break-all">
+              <div className="text-sky-800 dark:text-sky-300 font-semibold break-all">
                 G(s) = ({formatPolyString(numCoeffs)}) / ({formatPolyString(denCoeffs)})
               </div>
             </div>
           </div>
 
           {/* Compensator Selection */}
-          <div className="border-t border-slate-100 pt-4 space-y-3">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-950">Compensator C(s)</span>
+              <span className="text-xs font-bold text-slate-950 dark:text-slate-50">Compensator C(s)</span>
               <button
                 type="button"
                 onClick={handleAutoAlignLead}
-                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Auto-Target 52° PM</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'none', label: 'None' },
                 { id: 'lead', label: 'Lead' },
@@ -404,8 +404,8 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                   onClick={() => setCompType(c.id as typeof compType)}
                   className={`cursor-pointer rounded py-1 text-[11px] font-semibold ${
                     compType === c.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {c.label}
@@ -416,8 +416,8 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
             {/* Compensator Gain Kc */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="font-semibold text-slate-800">Series Gain Kc</span>
-                <span className="font-mono font-semibold text-sky-700 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Series Gain Kc</span>
+                <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                   {kc.toFixed(2)} ({(20 * Math.log10(Math.max(0.01, kc))).toFixed(1)} dB)
                 </span>
               </div>
@@ -434,12 +434,12 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
 
             {/* Lead / PD Controls */}
             {(compType === 'lead' || compType === 'lead_lag' || compType === 'pd') && (
-              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+              <div className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
                 {compType !== 'pd' && (
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-slate-800">Max Phase Lead φm</span>
-                      <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">Max Phase Lead φm</span>
+                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                         {phiLeadDeg}° (α = {alphaLead.toFixed(3)})
                       </span>
                     </div>
@@ -457,10 +457,10 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {compType === 'pd' ? 'Zero Break ωz' : 'Center Freq ωm'}
                     </span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                       {wm.toFixed(2)} rad/s (τ = {tauLead.toFixed(3)}s)
                     </span>
                   </div>
@@ -479,12 +479,12 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
 
             {/* Lag / PI Controls */}
             {(compType === 'lag' || compType === 'lead_lag' || compType === 'pi') && (
-              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+              <div className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
                 {compType !== 'pi' && (
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-slate-800">Lag Ratio β (&gt; 1)</span>
-                      <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">Lag Ratio β (&gt; 1)</span>
+                      <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                         {betaLag.toFixed(1)} (−{(20 * Math.log10(betaLag)).toFixed(1)} dB HF)
                       </span>
                     </div>
@@ -502,8 +502,8 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-semibold text-slate-800">Lag Time Constant τ_lag</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Lag Time Constant τ_lag</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                       {tauLag.toFixed(2)} s (ωz = {(1 / tauLag).toFixed(2)})
                     </span>
                   </div>
@@ -525,18 +525,18 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
         {/* Right Visualization Column: Margins & Bode Plots */}
         <div className="lg:col-span-8 space-y-5">
           {/* Phase & Gain Margin Comparison Scorecard */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div className="text-sm font-bold text-slate-950">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Frequency Stability Margins Verification
               </div>
               <div
                 className={`text-xs font-semibold tabular-nums ${
                   !isStableMargins
-                    ? 'text-red-700'
+                    ? 'text-red-700 dark:text-red-300'
                     : isHealthyMargins
-                    ? 'text-emerald-700'
-                    : 'text-amber-700'
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-amber-700 dark:text-amber-300'
                 }`}
               >
                 {!isStableMargins
@@ -548,20 +548,20 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Phase Margin (PM)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Phase Margin (PM)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {compType === 'none'
                     ? formatPm(bode.uncomp.phaseMarginDeg)
                     : formatPm(bode.comp.phaseMarginDeg)}
                 </div>
                 {compType !== 'none' && (
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                     Plant: {formatPm(bode.uncomp.phaseMarginDeg)}
                     {pmDelta !== null && (
                       <span
                         className={
-                          pmDelta >= 0 ? ' text-emerald-700 font-semibold' : ' text-red-600 font-semibold'
+                          pmDelta >= 0 ? ' text-emerald-700 dark:text-emerald-300 font-semibold' : ' text-red-600 dark:text-red-400 font-semibold'
                         }
                       >
                         {' '}
@@ -573,43 +573,43 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Gain Margin (GM)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Gain Margin (GM)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {compType === 'none'
                     ? formatGm(bode.uncomp.gainMarginDb)
                     : formatGm(bode.comp.gainMarginDb)}
                 </div>
                 {compType !== 'none' && (
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                     Plant: {formatGm(bode.uncomp.gainMarginDb)}
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Gain Crossover (ω_gc)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Gain Crossover (ω_gc)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-700 dark:text-sky-300">
                   {compType === 'none'
                     ? formatFreq(bode.uncomp.wgc)
                     : formatFreq(bode.comp.wgc)}
                 </div>
                 {compType !== 'none' && (
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                     Plant: {formatFreq(bode.uncomp.wgc)}
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Phase Crossover (ω_pc)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-amber-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Phase Crossover (ω_pc)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-amber-700 dark:text-amber-300">
                   {compType === 'none'
                     ? formatFreq(bode.uncomp.wpc)
                     : formatFreq(bode.comp.wpc)}
                 </div>
                 {compType !== 'none' && (
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                     Plant: {formatFreq(bode.uncomp.wpc)}
                   </div>
                 )}
@@ -618,12 +618,12 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
           </div>
 
           {/* Bode Magnitude Plot (dB vs log ω) */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 className="text-sm font-bold text-slate-950">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Bode Magnitude Plot |L(jω)| (dB)
               </h3>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 0 dB crossing determines ω_gc and Phase Margin
               </span>
             </div>
@@ -634,24 +634,24 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                   data={chartData}
                   margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="w"
                     type="number"
                     scale="log"
                     domain={[0.02, 200]}
                     ticks={[0.05, 0.1, 0.5, 1, 5, 10, 50, 100]}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}`}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}dB`}
                     width={48}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -668,7 +668,7 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                     type="monotone"
                     dataKey="uncompMagDb"
                     name="Uncompensated |G(jω)|"
-                    stroke="#64748b"
+                    stroke="var(--theme-chart-axis)"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                     dot={false}
@@ -691,12 +691,12 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
           </div>
 
           {/* Bode Phase Plot (deg vs log ω) */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 className="text-sm font-bold text-slate-950">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Bode Phase Plot ∠L(jω) (degrees)
               </h3>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 −180° crossing determines ω_pc and Gain Margin
               </span>
             </div>
@@ -707,24 +707,24 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                   data={chartData}
                   margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="w"
                     type="number"
                     scale="log"
                     domain={[0.02, 200]}
                     ticks={[0.05, 0.1, 0.5, 1, 5, 10, 50, 100]}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}`}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}°`}
                     width={48}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -746,7 +746,7 @@ export const BodeGeneratorSection: React.FC<BodeGeneratorSectionProps> = ({
                     type="monotone"
                     dataKey="uncompPhaseDeg"
                     name="Uncompensated ∠G(jω)"
-                    stroke="#64748b"
+                    stroke="var(--theme-chart-axis)"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                     dot={false}

@@ -336,7 +336,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
           .tickFormat(() => '')
       )
       .selectAll('line')
-      .attr('stroke', '#f1f5f9');
+      .attr('stroke', 'var(--theme-surface-muted)');
     g.append('g')
       .call(
         d3
@@ -346,7 +346,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
           .tickFormat(() => '')
       )
       .selectAll('line')
-      .attr('stroke', '#f1f5f9');
+      .attr('stroke', 'var(--theme-surface-muted)');
 
     // Constant damping rays (zeta = 0.45 and 0.707)
     [0.45, 0.707].forEach((z) => {
@@ -361,7 +361,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
           .attr('y1', yScale(0))
           .attr('x2', xScale(sx))
           .attr('y2', yScale(sign * sy))
-          .attr('stroke', '#cbd5e1')
+          .attr('stroke', 'var(--theme-border)')
           .attr('stroke-width', 1)
           .attr('stroke-dasharray', '2 4');
       });
@@ -448,7 +448,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
         .attr('y1', cy - r)
         .attr('x2', cx + r)
         .attr('y2', cy + r)
-        .attr('stroke', '#0f172a')
+        .attr('stroke', 'var(--theme-text)')
         .attr('stroke-width', 2);
       plotLayer
         .append('line')
@@ -456,7 +456,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
         .attr('y1', cy + r)
         .attr('x2', cx + r)
         .attr('y2', cy - r)
-        .attr('stroke', '#0f172a')
+        .attr('stroke', 'var(--theme-text)')
         .attr('stroke-width', 2);
     });
 
@@ -467,7 +467,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
         .attr('cx', xScale(z.re))
         .attr('cy', yScale(z.im))
         .attr('r', 5.5)
-        .attr('fill', '#ffffff')
+        .attr('fill', 'var(--theme-surface)')
         .attr('stroke', '#0284c7')
         .attr('stroke-width', 2);
     });
@@ -481,7 +481,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
         .attr('cy', yScale(cp.im))
         .attr('r', 6)
         .attr('fill', isRhp ? '#dc2626' : BRANCH_COLORS[idx % BRANCH_COLORS.length])
-        .attr('stroke', '#ffffff')
+        .attr('stroke', 'var(--theme-surface)')
         .attr('stroke-width', 2);
     });
 
@@ -490,18 +490,18 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
       .append('g')
       .attr('transform', `translate(0,${innerH})`)
       .call(d3.axisBottom(xScale).ticks(7));
-    xAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    xAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    xAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    xAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     const yAxis = g.append('g').call(d3.axisLeft(yScale).ticks(6));
-    yAxis.selectAll('text').attr('fill', '#64748b').attr('font-size', '10px');
-    yAxis.selectAll('path, line').attr('stroke', '#cbd5e1');
+    yAxis.selectAll('text').attr('fill', 'var(--theme-muted)').attr('font-size', '10px');
+    yAxis.selectAll('path, line').attr('stroke', 'var(--theme-border)');
 
     g.append('text')
       .attr('x', innerW / 2)
       .attr('y', innerH + 32)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '11px')
       .text('Real Axis σ = Re(s)');
 
@@ -510,7 +510,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
       .attr('x', -innerH / 2)
       .attr('y', -36)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '11px')
       .text('Imaginary Axis jω = Im(s)');
   }, [locus, uncompLocus]);
@@ -519,19 +519,19 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Controls */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Root Locus Plant &amp; Compensator
             </h2>
             <button
               type="button"
               onClick={handleCopyMatlab}
-              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               {copiedMatlab ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   <span>Copied .m</span>
                 </>
               ) : (
@@ -545,7 +545,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
 
           {/* Presets */}
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               ECE 433 Root Locus Scenarios
             </label>
             <select
@@ -554,7 +554,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                 if (found) handleApplyPreset(found);
               }}
               defaultValue={RL_PRESETS[0].id}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-900 dark:text-slate-100"
             >
               {RL_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -567,7 +567,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
           {/* Plant Polynomials */}
           <div className="grid grid-cols-1 gap-3">
             <div className="space-y-1">
-              <label htmlFor="rl-num" className="block text-xs font-semibold text-slate-900">
+              <label htmlFor="rl-num" className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Plant Numerator G_num(s)
               </label>
               <input
@@ -575,14 +575,14 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                 type="text"
                 value={numStr}
                 onChange={(e) => setNumStr(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs"
               />
               {parsedNum.error && (
-                <p className="text-[11px] text-red-600">{parsedNum.error}</p>
+                <p className="text-[11px] text-red-600 dark:text-red-400">{parsedNum.error}</p>
               )}
             </div>
             <div className="space-y-1">
-              <label htmlFor="rl-den" className="block text-xs font-semibold text-slate-900">
+              <label htmlFor="rl-den" className="block text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Plant Denominator G_den(s)
               </label>
               <input
@@ -590,18 +590,18 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                 type="text"
                 value={denStr}
                 onChange={(e) => setDenStr(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs"
               />
               {parsedDen.error && (
-                <p className="text-[11px] text-red-600">{parsedDen.error}</p>
+                <p className="text-[11px] text-red-600 dark:text-red-400">{parsedDen.error}</p>
               )}
             </div>
           </div>
 
           {/* Compensator Selection */}
-          <div className="border-t border-slate-100 pt-4 space-y-3">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-950">Lead / Lag Zero-Pole Shaping</span>
+              <span className="text-xs font-bold text-slate-950 dark:text-slate-50">Lead / Lag Zero-Pole Shaping</span>
               <button
                 type="button"
                 onClick={() => {
@@ -609,14 +609,14 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                   setZLead(2.0);
                   setPLead(9.5);
                 }}
-                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Lead Pull Left</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'none', label: 'None' },
                 { id: 'lead', label: 'Lead' },
@@ -631,8 +631,8 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                   onClick={() => setCompType(c.id as typeof compType)}
                   className={`cursor-pointer rounded py-1 text-[11px] font-semibold ${
                     compType === c.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {c.label}
@@ -641,11 +641,11 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
             </div>
 
             {(compType === 'lead' || compType === 'lead_lag' || compType === 'pd') && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-2.5 text-xs">
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800">Lead Zero (−z)</span>
-                    <span className="font-mono font-semibold text-sky-700 tabular-nums">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Lead Zero (−z)</span>
+                    <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                       −{zLead.toFixed(2)}
                     </span>
                   </div>
@@ -662,8 +662,8 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                 {compType !== 'pd' && (
                   <div className="space-y-1">
                     <div className="flex justify-between">
-                      <span className="font-semibold text-slate-800">Lead Pole (−p)</span>
-                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">Lead Pole (−p)</span>
+                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                         −{pLead.toFixed(2)}
                       </span>
                     </div>
@@ -682,11 +682,11 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
             )}
 
             {(compType === 'lag' || compType === 'lead_lag' || compType === 'pi') && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-2.5 text-xs">
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800">Lag Zero (−z)</span>
-                    <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Lag Zero (−z)</span>
+                    <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                       −{zLag.toFixed(2)}
                     </span>
                   </div>
@@ -703,8 +703,8 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                 {compType !== 'pi' && (
                   <div className="space-y-1">
                     <div className="flex justify-between">
-                      <span className="font-semibold text-slate-800">Lag Pole (−p)</span>
-                      <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">Lag Pole (−p)</span>
+                      <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                         −{pLag.toFixed(3)}
                       </span>
                     </div>
@@ -724,9 +724,9 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
           </div>
 
           {/* Gain Sweep K & K_max */}
-          <div className="border-t border-slate-100 pt-4 space-y-3 text-xs">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <label htmlFor="rl-k" className="font-bold text-slate-950">
+              <label htmlFor="rl-k" className="font-bold text-slate-950 dark:text-slate-50">
                 Loop Gain K
               </label>
               <input
@@ -739,7 +739,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                   const v = parseFloat(e.target.value);
                   if (Number.isFinite(v)) setKCurrent(Math.max(0, Math.min(kMax, v)));
                 }}
-                className="w-20 rounded border border-slate-300 px-2 py-0.5 text-right font-mono font-semibold text-sky-700 tabular-nums"
+                className="w-20 rounded border border-slate-300 dark:border-slate-700 px-2 py-0.5 text-right font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums"
               />
             </div>
             <input
@@ -753,7 +753,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
               className="w-full accent-sky-600 cursor-pointer"
             />
             <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500 font-mono">Sweep Max K:</span>
+              <span className="text-slate-500 dark:text-slate-400 font-mono">Sweep Max K:</span>
               <select
                 value={kMax}
                 onChange={(e) => {
@@ -761,7 +761,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
                   setKMax(next);
                   if (kCurrent > next) setKCurrent(next);
                 }}
-                className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
               >
                 <option value={30}>30</option>
                 <option value={80}>80</option>
@@ -771,7 +771,7 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
             </div>
 
             {compType !== 'none' && (
-              <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showUncompOverlay}
@@ -788,46 +788,46 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
         <div className="lg:col-span-8 space-y-5">
           {/* Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Closed-Loop Stability</div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Closed-Loop Stability</div>
               <div
                 className={`mt-1 text-sm font-bold ${
-                  poleMetrics.isStable ? 'text-emerald-700' : 'text-red-700'
+                  poleMetrics.isStable ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                 }`}
               >
                 {poleMetrics.isStable ? 'Stable (All LHP)' : 'Unstable (RHP Pole)'}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Critical Crossing K_crit</div>
-              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Critical Crossing K_crit</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {locus.kCritical !== null ? locus.kCritical.toFixed(2) : 'None in [0, Kmax]'}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Asymptote Centroid σ_a</div>
-              <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Asymptote Centroid σ_a</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-700 dark:text-sky-300">
                 {locus.asymptoteCentroid !== null
                   ? locus.asymptoteCentroid.toFixed(2)
                   : 'N/A (n = m)'}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Dom. Damping ζ / %OS</div>
-              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Dom. Damping ζ / %OS</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {poleMetrics.zeta.toFixed(2)} · {poleMetrics.osPct.toFixed(1)}%
               </div>
             </div>
           </div>
 
           {/* D3 S-Plane Canvas */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   S-Plane Root Locus Paths (1 + K·C(s)G(s) = 0)
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   × Open-loop poles · ○ Open-loop zeros · Solid dots: closed-loop poles at K = {kCurrent.toFixed(1)} · Dashed rays: ζ = 0.45 &amp; 0.707
                 </p>
               </div>
@@ -835,22 +835,22 @@ export const RootLocusSection: React.FC<RootLocusSectionProps> = ({
 
             <svg
               ref={svgRef}
-              className="w-full h-auto rounded-lg border border-slate-200 bg-white"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
               role="img"
               aria-label="Interactive Root Locus s-plane plot"
             />
           </div>
 
           {/* Current Closed-Loop Poles Readout */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="font-semibold text-slate-900">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="font-semibold text-slate-900 dark:text-slate-100">
               Active Closed-Loop Poles at K = {kCurrent.toFixed(2)}:
             </div>
             <div className="flex flex-wrap gap-3 font-mono tabular-nums">
               {locus.currentPoles.map((p, idx) => (
                 <span
                   key={`${idx}-${p.re.toFixed(2)}`}
-                  className={p.re >= 0 ? 'font-bold text-red-700' : 'font-semibold text-slate-800'}
+                  className={p.re >= 0 ? 'font-bold text-red-700 dark:text-red-300' : 'font-semibold text-slate-800 dark:text-slate-200'}
                 >
                   s{idx + 1} = {formatPole(p)}
                 </span>

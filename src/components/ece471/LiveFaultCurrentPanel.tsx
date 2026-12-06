@@ -304,7 +304,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
         grp.select('.domain').remove();
         grp
           .selectAll('line')
-          .attr('stroke', '#e2e8f0')
+          .attr('stroke', 'var(--theme-chart-grid)')
           .attr('stroke-dasharray', '2,3');
       });
 
@@ -322,7 +322,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
         grp.select('.domain').remove();
         grp
           .selectAll('line')
-          .attr('stroke', '#e2e8f0')
+          .attr('stroke', 'var(--theme-chart-grid)')
           .attr('stroke-dasharray', '2,3');
       });
 
@@ -351,11 +351,11 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       .attr('transform', `translate(0,${innerH})`)
       .call(xAxis)
       .call((grp) => {
-        grp.select('.domain').attr('stroke', '#cbd5e1');
-        grp.selectAll('line').attr('stroke', '#cbd5e1');
+        grp.select('.domain').attr('stroke', 'var(--theme-border)');
+        grp.selectAll('line').attr('stroke', 'var(--theme-border)');
         grp
           .selectAll('text')
-          .attr('fill', '#475569')
+          .attr('fill', 'var(--theme-muted)')
           .attr('font-size', '10px')
           .attr('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
       });
@@ -363,11 +363,11 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
     g.append('g')
       .call(yAxis)
       .call((grp) => {
-        grp.select('.domain').attr('stroke', '#cbd5e1');
-        grp.selectAll('line').attr('stroke', '#cbd5e1');
+        grp.select('.domain').attr('stroke', 'var(--theme-border)');
+        grp.selectAll('line').attr('stroke', 'var(--theme-border)');
         grp
           .selectAll('text')
-          .attr('fill', '#475569')
+          .attr('fill', 'var(--theme-muted)')
           .attr('font-size', '10px')
           .attr('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
       });
@@ -377,7 +377,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       .attr('x', innerW / 2)
       .attr('y', innerH + 32)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '10px')
       .attr('font-weight', '600')
       .text('Time after fault inception (ms)');
@@ -387,7 +387,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       .attr('x', -innerH / 2)
       .attr('y', -43)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--theme-muted)')
       .attr('font-size', '10px')
       .attr('font-weight', '600')
       .text('Current (kA)');
@@ -473,7 +473,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       .append('line')
       .attr('y1', 0)
       .attr('y2', innerH)
-      .attr('stroke', '#64748b')
+      .attr('stroke', 'var(--theme-muted)')
       .attr('stroke-width', 1)
       .attr('stroke-dasharray', '3,2');
 
@@ -481,21 +481,21 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       .append('circle')
       .attr('r', 4)
       .attr('fill', '#dc2626')
-      .attr('stroke', '#ffffff')
+      .attr('stroke', 'var(--theme-surface)')
       .attr('stroke-width', 1.5);
 
     const dotAc = focusGroup
       .append('circle')
       .attr('r', 3.5)
       .attr('fill', '#047857')
-      .attr('stroke', '#ffffff')
+      .attr('stroke', 'var(--theme-surface)')
       .attr('stroke-width', 1.5);
 
     const dotDc = focusGroup
       .append('circle')
       .attr('r', 3.5)
       .attr('fill', '#d97706')
-      .attr('stroke', '#ffffff')
+      .attr('stroke', 'var(--theme-surface)')
       .attr('stroke-width', 1.5);
 
     const bisectTime = d3.bisector<AsymmetricalTransientPoint, number>((d) => d.tMs).center;
@@ -696,9 +696,9 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
 
   if (z1Open || !activeEntry) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2">
-        <h3 className="text-sm font-bold text-slate-950">{title}</h3>
-        <p className="text-xs text-slate-600">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+        <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">{title}</h3>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           Connect at least one Positive-sequence generator path to {faultBusName} on the D3 canvas to calculate live symmetrical and asymmetrical fault currents.
         </p>
       </div>
@@ -801,24 +801,24 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
       {/* Header & Transient Controls */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-slate-950">{title}</h3>
+            <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">{title}</h3>
             {onJumpToD3 && (
               <button
                 type="button"
                 onClick={onJumpToD3}
-                className="inline-flex items-center gap-1 cursor-pointer rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 hover:bg-sky-100"
+                className="inline-flex items-center gap-1 cursor-pointer rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
               >
                 <span>Edit D3 Grid</span>
                 <ArrowUpRight className="w-3 h-3" />
               </button>
             )}
           </div>
-          <p className="text-xs text-slate-600 mt-0.5 font-mono tabular-nums">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
             {subtitle ??
               `Target: ${faultBusName} · S_base = ${sBaseMva} MVA · V_base = ${vBaseKv} kV · I_base = ${iBaseKa.toFixed(
                 3
@@ -828,14 +828,14 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
 
         {/* Frequency / Breaker Parting / Inception Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+          <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5">
             {([50, 60] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFreqHz(f)}
                 className={`cursor-pointer rounded px-2 py-1 text-[11px] font-semibold ${
-                  freqHz === f ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                  freqHz === f ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {f} Hz
@@ -843,12 +843,12 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
             ))}
           </div>
 
-          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px]">
-            <span className="text-slate-600 font-medium whitespace-nowrap">Breaker Parting</span>
+          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-[11px]">
+            <span className="text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">Breaker Parting</span>
             <select
               value={contactCycles}
               onChange={(e) => setContactCycles(Number(e.target.value))}
-              className="bg-transparent font-mono font-semibold text-slate-950 focus:outline-none"
+              className="bg-transparent font-mono font-semibold text-slate-950 dark:text-slate-50 focus:outline-none"
             >
               <option value={2}>2 cyc</option>
               <option value={3}>3 cyc</option>
@@ -857,12 +857,12 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
             </select>
           </label>
 
-          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px]">
-            <span className="text-slate-600 font-medium whitespace-nowrap">Inception</span>
+          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-[11px]">
+            <span className="text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">Inception</span>
             <select
               value={inceptionMode}
               onChange={(e) => setInceptionMode(e.target.value as FaultInceptionMode)}
-              className="bg-transparent font-semibold text-slate-950 focus:outline-none"
+              className="bg-transparent font-semibold text-slate-950 dark:text-slate-50 focus:outline-none"
             >
               <option value="worst_case">Worst-Case DC Offset</option>
               <option value="zero_crossing">Zero DC (Symmetrical)</option>
@@ -871,8 +871,8 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
           </label>
 
           {inceptionMode === 'custom' && (
-            <label className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">
-              <span className="text-slate-600">α°</span>
+            <label className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 text-[11px]">
+              <span className="text-slate-600 dark:text-slate-400">α°</span>
               <input
                 type="number"
                 min={-180}
@@ -880,16 +880,16 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                 step={5}
                 value={customInceptionDeg}
                 onChange={(e) => setCustomInceptionDeg(Number(e.target.value) || 0)}
-                className="w-12 rounded border border-slate-200 bg-white px-1 py-0.5 font-mono tabular-nums"
+                className="w-12 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1 py-0.5 font-mono tabular-nums"
               />
             </label>
           )}
 
           <label
-            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]"
+            className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 text-[11px]"
             title="Used when network R = 0 (ideal lossless reactance model)"
           >
-            <span className="text-slate-600 whitespace-nowrap">Default X/R</span>
+            <span className="text-slate-600 dark:text-slate-400 whitespace-nowrap">Default X/R</span>
             <input
               type="number"
               min={2}
@@ -897,14 +897,14 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
               step={1}
               value={fallbackXR}
               onChange={(e) => setFallbackXR(Math.max(2, Number(e.target.value) || 15))}
-              className="w-12 rounded border border-slate-200 bg-white px-1 py-0.5 font-mono tabular-nums"
+              className="w-12 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1 py-0.5 font-mono tabular-nums"
             />
           </label>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap shrink-0"
           >
             {csvExported ? (
               <>
@@ -924,9 +924,9 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       {/* Fault Type Radio-Button Selector (3ϕ / SLG / LL / DLG) with Info Popovers */}
       <fieldset
         ref={fieldsetRef}
-        className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5"
+        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5"
       >
-        <legend className="px-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+        <legend className="px-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
           Select Fault Simulation Type
         </legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
@@ -949,8 +949,8 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                 key={opt.id}
                 className={`relative flex items-center justify-between gap-1.5 rounded-lg border transition-colors ${
                   isChecked
-                    ? 'border-red-600 bg-white text-slate-950 shadow-xs'
-                    : 'border-slate-200 bg-white/75 text-slate-700 hover:border-slate-300 hover:bg-white'
+                    ? 'border-red-600 bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'border-slate-200 dark:border-slate-800 bg-white/75 dark:bg-slate-900/75 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-white dark:hover:bg-slate-800'
                 }`}
               >
                 <label className="flex flex-1 min-w-0 items-center gap-2.5 cursor-pointer px-3 py-2">
@@ -963,10 +963,10 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                     className="h-3.5 w-3.5 accent-red-700 cursor-pointer shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="font-semibold text-slate-950 leading-tight whitespace-nowrap">
+                    <div className="font-semibold text-slate-950 dark:text-slate-50 leading-tight whitespace-nowrap">
                       {opt.title}
                     </div>
-                    <div className="text-[10px] text-slate-500 truncate">{opt.sub}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{opt.sub}</div>
                   </div>
                 </label>
 
@@ -988,8 +988,8 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                   }}
                   className={`mr-2 p-1.5 rounded-md cursor-pointer transition-colors shrink-0 ${
                     isPinned
-                      ? 'bg-sky-100 text-sky-900'
-                      : 'text-slate-400 hover:bg-slate-100 hover:text-slate-800'
+                      ? 'bg-sky-100 dark:bg-sky-900/50 text-sky-900 dark:text-sky-200'
+                      : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800'
                   }`}
                 >
                   <Info className="w-3.5 h-3.5" />
@@ -999,14 +999,14 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                   <div
                     role="dialog"
                     aria-label={info.name}
-                    className={`absolute top-full mt-2 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3.5 shadow-lg text-left space-y-2 ${
+                    className={`absolute top-full mt-2 z-30 w-72 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-lg text-left space-y-2 ${
                       alignRight ? 'right-0' : 'left-0'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                    <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
                       <div>
-                        <div className="text-xs font-bold text-slate-950">{info.name}</div>
-                        <div className="text-[11px] font-medium text-slate-500">
+                        <div className="text-xs font-bold text-slate-950 dark:text-slate-50">{info.name}</div>
+                        <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           {info.classification}
                         </div>
                       </div>
@@ -1018,7 +1018,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                             e.stopPropagation();
                             setPinnedFaultInfo(null);
                           }}
-                          className="cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          className="cursor-pointer rounded p-0.5 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1026,13 +1026,13 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                     </div>
 
                     <div className="space-y-1 text-[11px]">
-                      <div className="font-semibold text-sky-900">{info.sequenceRule}</div>
-                      <div className="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10.5px] text-slate-900">
+                      <div className="font-semibold text-sky-900 dark:text-sky-200">{info.sequenceRule}</div>
+                      <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 font-mono text-[10.5px] text-slate-900 dark:text-slate-100">
                         {info.equation}
                       </div>
                     </div>
 
-                    <p className="text-[11px] leading-relaxed text-slate-600">
+                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                       {info.characteristics}
                     </p>
                   </div>
@@ -1045,50 +1045,50 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
 
       {/* Top 4 Breaker Duty & Symmetrical / Asymmetrical KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-          <div className="text-[11px] font-semibold text-emerald-900">
+        <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/35 p-3">
+          <div className="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200">
             Symmetrical I_sym ({faultCase.shortLabel})
           </div>
-          <div className="font-mono tabular-nums text-lg font-bold text-emerald-950 mt-0.5">
+          <div className="font-mono tabular-nums text-lg font-bold text-emerald-950 dark:text-emerald-100 mt-0.5">
             {transient.symRmsKa.toFixed(3)} kA
           </div>
-          <div className="font-mono tabular-nums text-[11px] text-emerald-800">
+          <div className="font-mono tabular-nums text-[11px] text-emerald-800 dark:text-emerald-300">
             Sym Duty = {transient.symInterruptingMva.toFixed(1)} MVA
           </div>
         </div>
 
-        <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3">
-          <div className="text-[11px] font-semibold text-sky-900">
+        <div className="rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/60 dark:bg-sky-950/35 p-3">
+          <div className="text-[11px] font-semibold text-sky-900 dark:text-sky-200">
             Asymmetrical I_asym (@ {contactCycles} cyc)
           </div>
-          <div className="font-mono tabular-nums text-lg font-bold text-sky-950 mt-0.5">
+          <div className="font-mono tabular-nums text-lg font-bold text-sky-950 dark:text-sky-100 mt-0.5">
             {transient.asymRmsKa.toFixed(3)} kA
           </div>
-          <div className="font-mono tabular-nums text-[11px] text-sky-800">
+          <div className="font-mono tabular-nums text-[11px] text-sky-800 dark:text-sky-300">
             k_asym = {transient.kAsymAtParting.toFixed(3)}× · {transient.asymInterruptingMva.toFixed(1)} MVA
           </div>
         </div>
 
-        <div className="rounded-lg border border-red-200 bg-red-50/60 p-3">
-          <div className="text-[11px] font-semibold text-red-900">
+        <div className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/35 p-3">
+          <div className="text-[11px] font-semibold text-red-900 dark:text-red-200">
             Momentary Peak i_peak
           </div>
-          <div className="font-mono tabular-nums text-lg font-bold text-red-950 mt-0.5">
+          <div className="font-mono tabular-nums text-lg font-bold text-red-950 dark:text-red-100 mt-0.5">
             {transient.peakMomentaryKa.toFixed(3)} kA
           </div>
-          <div className="font-mono tabular-nums text-[11px] text-red-800">
+          <div className="font-mono tabular-nums text-[11px] text-red-800 dark:text-red-300">
             Peak factor = {transient.peakDoublingFactor.toFixed(3)} × √2·I_sym
           </div>
         </div>
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-          <div className="text-[11px] font-semibold text-amber-900">
+        <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/35 p-3">
+          <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-200">
             Effective X/R &amp; DC Decay τ
           </div>
-          <div className="font-mono tabular-nums text-lg font-bold text-amber-950 mt-0.5">
+          <div className="font-mono tabular-nums text-lg font-bold text-amber-950 dark:text-amber-100 mt-0.5">
             X/R = {transient.xrRatio.toFixed(1)}
           </div>
-          <div className="font-mono tabular-nums text-[11px] text-amber-800">
+          <div className="font-mono tabular-nums text-[11px] text-amber-800 dark:text-amber-300">
             τ_dc = {transient.tauDcMs.toFixed(1)} ms ({transient.xrSource === 'network' ? 'from network R+jX' : 'from default X/R'})
           </div>
         </div>
@@ -1099,18 +1099,18 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
         {/* Left 6 Cols: All-4-Fault Table + Ia/Ib/Ic Phasor Diagram */}
         <div className="xl:col-span-6 space-y-4">
           {/* Side-by-Side 4-Fault Comparison Table */}
-          <div className="rounded-lg border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
-              <span className="text-xs font-bold text-slate-900">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                 All Fault Cases at {faultBusName} (Click Row to Inspect)
               </span>
-              <span className="text-[11px] text-slate-500 font-mono">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                 R_f = {rfPu.toFixed(2)} pu
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 border-b border-slate-200 text-[11px] text-slate-600">
+                <thead className="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                   <tr>
                     <th className="py-2 px-3 font-semibold">Fault Type</th>
                     <th className="py-2 px-2 font-semibold text-right">Max |I| (pu)</th>
@@ -1120,7 +1120,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                     <th className="py-2 px-3 font-semibold text-right">Fault MVA</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono tabular-nums">
                   {caseTransients.map(({ faultCase: fc, transient: tr }) => {
                     const isRowActive = fc.faultType === faultCase.faultType;
                     return (
@@ -1129,13 +1129,13 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                         onClick={() => onSelectFaultType(fc.faultType)}
                         className={`cursor-pointer transition-colors ${
                           isRowActive
-                            ? 'bg-sky-50/90 text-slate-950 font-semibold'
-                            : 'hover:bg-slate-50 text-slate-800'
+                            ? 'bg-sky-50/90 dark:bg-sky-950/45 text-slate-950 dark:text-slate-50 font-semibold'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <td className="py-2 px-3 font-sans">
-                          <div className="font-semibold text-slate-950">{fc.label}</div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="font-semibold text-slate-950 dark:text-slate-50">{fc.label}</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {fc.classification}
                             {fc.isBlockedByZeroSeq && fc.faultType === 'slg'
                               ? ' · Blocked by Δ (Z₀ = ∞)'
@@ -1143,13 +1143,13 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                           </div>
                         </td>
                         <td className="py-2 px-2 text-right">{fc.maxIPu.toFixed(3)}</td>
-                        <td className="py-2 px-2 text-right text-emerald-800">
+                        <td className="py-2 px-2 text-right text-emerald-800 dark:text-emerald-300">
                           {tr.symRmsKa.toFixed(2)}
                         </td>
-                        <td className="py-2 px-2 text-right text-sky-800">
+                        <td className="py-2 px-2 text-right text-sky-800 dark:text-sky-300">
                           {tr.asymRmsKa.toFixed(2)}
                         </td>
-                        <td className="py-2 px-2 text-right text-red-700">
+                        <td className="py-2 px-2 text-right text-red-700 dark:text-red-300">
                           {tr.peakMomentaryKa.toFixed(2)}
                         </td>
                         <td className="py-2 px-3 text-right">
@@ -1164,12 +1164,12 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
           </div>
 
           {/* Phase Current Phasor Diagram (Ia, Ib, Ic) & Sequence Currents */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 space-y-3">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3.5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900">
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                 Phase Current Phasor Diagram ({faultCase.label})
               </span>
-              <span className="text-[11px] font-mono text-slate-500">
+              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 {faultCase.topologyHint}
               </span>
             </div>
@@ -1178,13 +1178,13 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
               <div className="sm:col-span-5">
                 <svg
                   viewBox="-110 -110 220 220"
-                  className="w-full max-w-[205px] mx-auto rounded-lg border border-slate-200 bg-white"
+                  className="w-full max-w-[205px] mx-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                   aria-label="Phase Current Phasors Ia Ib Ic"
                 >
-                  <circle cx="0" cy="0" r="80" fill="none" stroke="#e2e8f0" strokeDasharray="3 3" />
-                  <circle cx="0" cy="0" r="40" fill="none" stroke="#f1f5f9" />
-                  <line x1="-96" y1="0" x2="96" y2="0" stroke="#cbd5e1" strokeWidth="1" />
-                  <line x1="0" y1="-96" x2="0" y2="96" stroke="#cbd5e1" strokeWidth="1" />
+                  <circle cx="0" cy="0" r="80" fill="none" stroke="var(--theme-chart-grid)" strokeDasharray="3 3" />
+                  <circle cx="0" cy="0" r="40" fill="none" stroke="var(--theme-chart-grid)" />
+                  <line x1="-96" y1="0" x2="96" y2="0" stroke="var(--theme-border)" strokeWidth="1" />
+                  <line x1="0" y1="-96" x2="0" y2="96" stroke="var(--theme-border)" strokeWidth="1" />
 
                   <defs>
                     {phasorVectors.map((pv) => (
@@ -1236,18 +1236,18 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                 {phasorVectors.map((pv) => (
                   <div
                     key={pv.key}
-                    className="flex items-center justify-between rounded border border-slate-200 bg-white px-2.5 py-1.5"
+                    className="flex items-center justify-between rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5"
                   >
                     <span className="font-bold" style={{ color: pv.color }}>
                       {pv.label}
                     </span>
-                    <span className="text-slate-900">
+                    <span className="text-slate-900 dark:text-slate-100">
                       {pv.magPu.toFixed(3)} ∠ {pv.deg.toFixed(1)}° pu ({pv.magKa.toFixed(2)} kA)
                     </span>
                   </div>
                 ))}
 
-                <div className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 space-y-0.5">
+                <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-slate-700 dark:text-slate-300 space-y-0.5">
                   <div className="flex justify-between">
                     <span>I₁ (Pos)</span>
                     <span>{cFmtPolar(faultCase.analysis.i1, 3)} pu</span>
@@ -1267,13 +1267,13 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
         </div>
 
         {/* Right 6 Cols: Asymmetrical i(t) Transient Waveform & DC-Offset Plot */}
-        <div className="xl:col-span-6 rounded-lg border border-slate-200 bg-white p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div className="xl:col-span-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <div>
-              <h4 className="text-xs font-bold text-slate-950">
+              <h4 className="text-xs font-bold text-slate-950 dark:text-slate-50">
                 Asymmetrical Short-Circuit Current i(t) &amp; DC Offset ({faultCase.shortLabel})
               </h4>
-              <p className="text-[11px] font-mono text-slate-500">
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 i(t) = √2·I_sym·[sin(ωt + α − θ) − sin(α − θ)·e^(−t/τ)] · Parting at t ={' '}
                 {transient.tPartMs.toFixed(1)} ms
               </p>
@@ -1281,7 +1281,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 font-medium">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 dark:text-slate-300 font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-0.5 w-4 bg-red-600" />
                 Total i_asym(t)
@@ -1294,22 +1294,22 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                 <span className="inline-block h-0.5 w-4 bg-amber-600" />
                 DC Offset I_dc(t)
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-500">
-                <span className="inline-block h-0.5 w-4 border-t border-dotted border-red-300" />
+              <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                <span className="inline-block h-0.5 w-4 border-t border-dotted border-red-300 dark:border-red-700/70" />
                 Envelope
               </span>
             </div>
 
-            <div className="font-mono tabular-nums text-[11px] text-slate-700 rounded border border-slate-200 bg-slate-50 px-2 py-0.5">
+            <div className="font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5">
               {hoverWavePt ? (
                 <span>
                   t={hoverWavePt.tMs.toFixed(1)} ms ·{' '}
-                  <strong className="text-red-700">i={hoverWavePt.iTotalKa.toFixed(2)}</strong> ·{' '}
-                  <span className="text-emerald-800">ac={hoverWavePt.iAcKa.toFixed(2)}</span> ·{' '}
-                  <span className="text-amber-700">dc={hoverWavePt.iDcKa.toFixed(2)}</span> kA
+                  <strong className="text-red-700 dark:text-red-300">i={hoverWavePt.iTotalKa.toFixed(2)}</strong> ·{' '}
+                  <span className="text-emerald-800 dark:text-emerald-300">ac={hoverWavePt.iAcKa.toFixed(2)}</span> ·{' '}
+                  <span className="text-amber-700 dark:text-amber-300">dc={hoverWavePt.iDcKa.toFixed(2)}</span> kA
                 </span>
               ) : (
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   Hover D3 waveform · Peak {transient.peakMomentaryKa.toFixed(2)} kA
                 </span>
               )}
@@ -1320,21 +1320,21 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
             <svg
               ref={chartSvgRef}
               viewBox="0 0 640 310"
-              className="w-full h-[295px] select-none rounded-lg border border-slate-200 bg-slate-50/40"
+              className="w-full h-[295px] select-none rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35"
               role="img"
               aria-label={`Real-time D3.js transient fault current waveform for ${faultCase.shortLabel}`}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono tabular-nums border-t border-slate-100 pt-2.5 text-slate-700">
-            <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-              <div className="font-sans font-semibold text-slate-900">Asymmetrical RMS at Parting</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono tabular-nums border-t border-slate-100 dark:border-slate-800 pt-2.5 text-slate-700 dark:text-slate-300">
+            <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+              <div className="font-sans font-semibold text-slate-900 dark:text-slate-100">Asymmetrical RMS at Parting</div>
               <div>
                 I_asym = I_sym · √(1 + 2·e^(−2t/τ)) = {transient.asymRmsKa.toFixed(3)} kA
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-              <div className="font-sans font-semibold text-slate-900">Breaker Interrupting Duty</div>
+            <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+              <div className="font-sans font-semibold text-slate-900 dark:text-slate-100">Breaker Interrupting Duty</div>
               <div>
                 √3 · {vBaseKv} kV · {transient.asymRmsKa.toFixed(2)} kA ={' '}
                 {transient.asymInterruptingMva.toFixed(1)} MVA
@@ -1345,16 +1345,16 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
       </div>
 
       {/* Scrollable Session Simulation History Log (Last 10 Runs) */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
           <div>
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-slate-700" aria-hidden="true" />
-              <h4 className="text-xs font-bold text-slate-950">
+              <History className="w-4 h-4 text-slate-700 dark:text-slate-300" aria-hidden="true" />
+              <h4 className="text-xs font-bold text-slate-950 dark:text-slate-50">
                 Session Fault Simulation History ({resolvedHistory.length}/10)
               </h4>
             </div>
-            <p className="text-[11px] text-slate-600 mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
               Auto-records settled fault runs during this session · Click any entry to restore parameters
             </p>
           </div>
@@ -1363,11 +1363,11 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
             <button
               type="button"
               onClick={handleSaveSnapshot}
-              className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 whitespace-nowrap shrink-0"
             >
               {snapshotSaved ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                   <span>Saved</span>
                 </>
               ) : (
@@ -1382,7 +1382,7 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
               type="button"
               disabled={resolvedHistory.length === 0}
               onClick={handleClearHistory}
-              className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Log</span>
@@ -1391,12 +1391,12 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
         </div>
 
         {resolvedHistory.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-500">
+          <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
             No fault simulations logged yet. Toggle fault types or adjust network parameters to record up to 10 recent runs, or click Save Snapshot.
           </div>
         ) : (
           <div
-            className="max-h-[250px] overflow-y-auto rounded-lg border border-slate-200 bg-white divide-y divide-slate-100"
+            className="max-h-[250px] overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800"
             role="region"
             aria-label="Scrollable fault simulation history log"
           >
@@ -1407,42 +1407,42 @@ export const LiveFaultCurrentPanel: React.FC<LiveFaultCurrentPanelProps> = ({
                   key={entry.id}
                   type="button"
                   onClick={() => handleRestoreEntry(entry)}
-                  className={`cursor-pointer w-full text-left px-3.5 py-2.5 transition-colors flex flex-wrap items-center justify-between gap-2 hover:bg-emerald-50/40 ${
-                    isJustRestored ? 'bg-emerald-50/70' : ''
+                  className={`cursor-pointer w-full text-left px-3.5 py-2.5 transition-colors flex flex-wrap items-center justify-between gap-2 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/35 ${
+                    isJustRestored ? 'bg-emerald-50/70 dark:bg-emerald-950/35' : ''
                   }`}
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                      <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                      <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                         #{idx + 1} · {entry.timestampLabel}
                       </span>
-                      <span className="font-bold text-slate-950">{entry.faultShortLabel}</span>
-                      <span className="text-slate-400" aria-hidden="true">·</span>
-                      <span className="text-slate-700 font-medium">{entry.faultBusName}</span>
-                      <span className="text-slate-400" aria-hidden="true">·</span>
-                      <span className="font-mono text-[11px] text-slate-600">
+                      <span className="font-bold text-slate-950 dark:text-slate-50">{entry.faultShortLabel}</span>
+                      <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
+                      <span className="text-slate-700 dark:text-slate-300 font-medium">{entry.faultBusName}</span>
+                      <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
+                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                         {entry.sourceLabel} · {entry.trigger === 'snapshot' ? 'Snapshot' : 'Auto'}
                       </span>
                     </div>
-                    <div className="font-mono tabular-nums text-[11px] text-slate-500">
+                    <div className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                       {entry.freqHz} Hz · {entry.contactCycles}c parting · R_f={entry.rfPu.toFixed(3)} pu · Z₀={entry.z0Open ? 'Open' : cFmtRect(entry.z0, 3)}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4 shrink-0 font-mono tabular-nums text-xs">
                     <div className="text-right">
-                      <div className="font-bold text-emerald-900">
+                      <div className="font-bold text-emerald-900 dark:text-emerald-200">
                         I_sym {entry.symRmsKa.toFixed(2)} kA
                       </div>
-                      <div className="text-[11px] text-red-700">
+                      <div className="text-[11px] text-red-700 dark:text-red-300">
                         I_asym {entry.asymRmsKa.toFixed(2)} kA · Peak {entry.peakMomentaryKa.toFixed(2)} kA
                       </div>
                     </div>
-                    <div className="text-right text-[11px] text-slate-600 hidden sm:block">
+                    <div className="text-right text-[11px] text-slate-600 dark:text-slate-400 hidden sm:block">
                       <div>{entry.faultMva.toFixed(1)} MVA</div>
                       <div>X/R {entry.xrRatio.toFixed(1)}</div>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-emerald-700 dark:text-emerald-300">
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>{isJustRestored ? 'Restored' : 'Restore'}</span>
                     </span>

@@ -210,13 +210,13 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
       className="space-y-5"
     >
       {/* Flashcard Toolbar: Scope & Module Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-950">
+            <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">
               Formula &amp; Application Flashcards
             </h2>
-            <p className="mt-0.5 text-sm text-slate-600">
+            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
               Flip between governing ECE 423 equations and their practical engineering applications, prioritizing topics flagged in Weak Topics.
             </p>
           </div>
@@ -224,15 +224,15 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
             <button
               type="button"
               onClick={handleShuffle}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
-              <Shuffle className="h-3.5 w-3.5 text-sky-600" />
+              <Shuffle className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               <span>Shuffle</span>
             </button>
             <button
               type="button"
               onClick={handleResetOrder}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Prioritize Weak</span>
@@ -240,9 +240,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
           {/* Deck Scope Filter */}
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
             {[
               {
                 id: 'weak' as DeckScope,
@@ -267,8 +267,8 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                 }}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                   deckScope === tab.id
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {tab.label}
@@ -277,7 +277,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
           </div>
 
           {/* Module Filter */}
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
             {[
               { id: 'all', label: 'All' },
               { id: SyllabusModule.PCM, label: 'PCM' },
@@ -294,8 +294,8 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                 }}
                 className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   moduleFilter === tab.id
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {tab.label}
@@ -307,16 +307,16 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
 
       {/* Empty State or Active Flip Card */}
       {!currentCard ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4">
           <div className="mx-auto max-w-md space-y-2">
-            <h3 className="text-base font-bold text-slate-950">
+            <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
               {deckScope === 'weak'
                 ? 'No weak topics flagged for this filter'
                 : deckScope === 'unmastered'
                 ? 'All syllabus topics in this view are mastered!'
                 : 'No flashcards match this module filter'}
             </h3>
-            <p className="text-sm leading-relaxed text-slate-600">
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {deckScope === 'weak'
                 ? 'Run a 20-minute CAT Sprint or check formulas in the Solver—any missed questions or failed checks automatically populate your Weak Topics flashcard deck.'
                 : 'Switch to All Cards to keep formulas sharp before tomorrow’s assessment.'}
@@ -340,9 +340,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
               <button
                 type="button"
                 onClick={onStartCatQuiz}
-                className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
-                <PlayCircle className="h-3.5 w-3.5 text-sky-600" />
+                <PlayCircle className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                 <span>Run 20-Min CAT Diagnostic</span>
               </button>
             )}
@@ -351,19 +351,19 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
       ) : (
         <div className="space-y-4">
           {/* Card Progress Bar & Telemetry */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-600">
-            <div className="flex items-center gap-2 font-mono font-semibold text-slate-900 tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2 font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
               <span>
                 Card {currentIdx + 1} of {activeCards.length}
               </span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span className="font-sans font-medium text-slate-500">
+              <span className="font-sans font-medium text-slate-500 dark:text-slate-400">
                 {sessionReviewedIds.length} flipped this session
               </span>
             </div>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               Click card face to flip between Formula &amp; Application
             </span>
           </div>
@@ -374,23 +374,23 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
               {/* FRONT FACE: GOVERNING FORMULA & VARIABLES */}
               <div
                 aria-hidden={isFlipped}
-                className={`flashcard-face rounded-xl border border-slate-200 bg-white p-6 md:p-7 flex flex-col justify-between gap-6 ${
+                className={`flashcard-face rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-7 flex flex-col justify-between gap-6 ${
                   isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
                 <div className="space-y-5">
                   {/* Top metadata row */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-slate-700">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
                         {MODULE_META[currentCard.module].title}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span
                         className={
                           currentCard.catPriority === 'Critical'
-                            ? 'font-semibold text-amber-700'
-                            : 'font-medium text-sky-700'
+                            ? 'font-semibold text-amber-700 dark:text-amber-300'
+                            : 'font-medium text-sky-700 dark:text-sky-300'
                         }
                       >
                         {currentCard.catPriority} Priority
@@ -398,25 +398,25 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                       {currentWeakReason && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-800">
+                          <span className="inline-flex items-center gap-1 font-semibold text-amber-800 dark:text-amber-300">
                             <AlertTriangle className="h-3.5 w-3.5" />
                             <span>Flagged in Weak Topics</span>
                           </span>
                         </>
                       )}
                     </div>
-                    <span className="font-mono text-xs font-semibold text-sky-700">
+                    <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
                       Front · Governing Formula
                     </span>
                   </div>
 
                   {/* Title & Weak reason */}
                   <div className="space-y-1.5">
-                    <h3 className="text-xl font-bold text-slate-950">
+                    <h3 className="text-xl font-bold text-slate-950 dark:text-slate-50">
                       {currentCard.title}
                     </h3>
                     {currentWeakReason && currentWeakReason.labels.length > 0 && (
-                      <p className="text-xs text-amber-800 font-medium">
+                      <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
                         Sidebar Alert: {currentWeakReason.labels[0]}
                       </p>
                     )}
@@ -433,12 +433,12 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                         setIsFlipped(true);
                       }
                     }}
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50/80 p-5 md:p-6 space-y-4 transition-colors hover:border-sky-300 hover:bg-sky-50/30 focus-visible:outline-2 focus-visible:outline-sky-600"
+                    className="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-5 md:p-6 space-y-4 transition-colors hover:border-sky-300 hover:bg-sky-50/30 dark:hover:bg-sky-950/30 focus-visible:outline-2 focus-visible:outline-sky-600"
                   >
-                    <div className="font-mono text-base md:text-lg font-semibold text-slate-950 leading-relaxed break-words">
+                    <div className="font-mono text-base md:text-lg font-semibold text-slate-950 dark:text-slate-50 leading-relaxed break-words">
                       {currentCard.formulaDisplay}
                     </div>
-                    <div className="border-t border-slate-200 pt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono text-slate-700">
+                    <div className="border-t border-slate-200 dark:border-slate-800 pt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
                       {currentCard.variableLegend.map((item) => (
                         <div key={item} className="leading-relaxed">
                           {item}
@@ -448,27 +448,27 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                   </div>
 
                   {/* Active Recall Prompt */}
-                  <p className="text-sm font-medium text-slate-700">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     Recall Prompt: {currentCard.promptQuestion}
                   </p>
                 </div>
 
                 {/* Front Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
                   <button
                     type="button"
                     tabIndex={isFlipped ? -1 : 0}
                     onClick={() => onToggleTopic(currentCard.syllabusTopicId)}
                     className={`cursor-pointer inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       isCurrentMastered
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-400 hover:text-emerald-700'
+                        ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                        : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'
                     }`}
                   >
                     {isCurrentMastered ? (
-                      <CheckCircle2 className="animate-master-pop h-4 w-4 text-emerald-600" />
+                      <CheckCircle2 className="animate-master-pop h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <Circle className="h-4 w-4 text-slate-400" />
+                      <Circle className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                     )}
                     <span>
                       {isCurrentMastered ? 'Topic Mastered' : 'Mark Topic Mastered'}
@@ -490,19 +490,19 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
               {/* BACK FACE: PRACTICAL APPLICATION, FAILURE MODE & CAT CHECK */}
               <div
                 aria-hidden={!isFlipped}
-                className={`flashcard-face flashcard-face-back rounded-xl border border-slate-200 bg-white p-6 md:p-7 flex flex-col justify-between gap-6 ${
+                className={`flashcard-face flashcard-face-back rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-7 flex flex-col justify-between gap-6 ${
                   !isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
                 <div className="space-y-4">
                   {/* Top metadata row */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-slate-700">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
                         {currentCard.title}
                       </span>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-emerald-700">
+                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       Back · Practical Application
                     </span>
                   </div>
@@ -520,29 +520,29 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                     }}
                     className="cursor-pointer space-y-3 focus-visible:outline-2 focus-visible:outline-sky-600"
                   >
-                    <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-1.5">
-                      <h4 className="text-xs font-semibold text-slate-950">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-4 space-y-1.5">
+                      <h4 className="text-xs font-semibold text-slate-950 dark:text-slate-50">
                         Real-World Engineering Application
                       </h4>
-                      <p className="text-sm leading-relaxed text-slate-700">
+                      <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                         {currentCard.practicalApplication}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                      <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-1">
-                        <h4 className="font-semibold text-slate-900">
+                      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-1">
+                        <h4 className="font-semibold text-slate-900 dark:text-slate-100">
                           What Breaks / Physical Consequence
                         </h4>
-                        <p className="leading-relaxed text-slate-600">
+                        <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                           {currentCard.systemConsequence}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 space-y-1">
-                        <h4 className="font-semibold text-amber-950">
+                      <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 p-3.5 space-y-1">
+                        <h4 className="font-semibold text-amber-950 dark:text-amber-100">
                           CAT Exam Verification Trap
                         </h4>
-                        <p className="leading-relaxed text-amber-900">
+                        <p className="leading-relaxed text-amber-900 dark:text-amber-200">
                           {currentCard.catTrap}
                         </p>
                       </div>
@@ -551,7 +551,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                 </div>
 
                 {/* Back Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -559,14 +559,14 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                       onClick={() => onToggleTopic(currentCard.syllabusTopicId)}
                       className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         isCurrentMastered
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-400 hover:text-emerald-700'
+                          ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'
                       }`}
                     >
                       {isCurrentMastered ? (
-                        <CheckCircle2 className="animate-master-pop h-3.5 w-3.5 text-emerald-600" />
+                        <CheckCircle2 className="animate-master-pop h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       ) : (
-                        <Circle className="h-3.5 w-3.5 text-slate-400" />
+                        <Circle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                       )}
                       <span>
                         {isCurrentMastered ? 'Mastered' : 'Mark Mastered'}
@@ -578,9 +578,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                         type="button"
                         tabIndex={!isFlipped ? -1 : 0}
                         onClick={() => onOpenLab(currentCard.recommendedLab!)}
-                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-300 hover:text-sky-700 whitespace-nowrap shrink-0"
+                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-300 hover:text-sky-700 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
                       >
-                        <Sliders className="h-3.5 w-3.5 text-sky-600" />
+                        <Sliders className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                         <span>Simulate</span>
                       </button>
                     )}
@@ -590,9 +590,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                         type="button"
                         tabIndex={!isFlipped ? -1 : 0}
                         onClick={() => onOpenCalculator(currentCard.recommendedCalc)}
-                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-300 hover:text-sky-700 whitespace-nowrap shrink-0"
+                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-300 hover:text-sky-700 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
                       >
-                        <Calculator className="h-3.5 w-3.5 text-sky-600" />
+                        <Calculator className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                         <span>Solver</span>
                       </button>
                     )}
@@ -602,7 +602,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                     type="button"
                     tabIndex={!isFlipped ? -1 : 0}
                     onClick={() => setIsFlipped(false)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap shrink-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Flip to Formula</span>
@@ -613,13 +613,13 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
           </div>
 
           {/* Deck Navigation & Self-Rating Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrev}
                 disabled={activeCards.length <= 1}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Previous</span>
@@ -628,7 +628,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
                 type="button"
                 onClick={handleNext}
                 disabled={activeCards.length <= 1}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
               >
                 <span>Next</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -639,7 +639,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
               <button
                 type="button"
                 onClick={handleReviewAgain}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50/70 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100/70 whitespace-nowrap shrink-0"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50/70 dark:bg-amber-950/35 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/50 whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Re-Queue Card</span>
@@ -647,7 +647,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 whitespace-nowrap shrink-0"
               >
                 <span>Got It · Next Card</span>
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -25,14 +25,14 @@ import {
 } from '../../utils/pipeliningHazardsModel';
 
 const STAGE_CELL_STYLE: Record<HazardStageCode, string> = {
-  IF: 'border-sky-300 bg-sky-50 text-sky-900',
-  ID: 'border-indigo-300 bg-indigo-50 text-indigo-900',
-  EX: 'border-amber-300 bg-amber-50 text-amber-900',
-  MEM: 'border-violet-300 bg-violet-50 text-violet-900',
-  WB: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  IF: 'border-sky-300 dark:border-sky-700/70 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200',
+  ID: 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200',
+  EX: 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200',
+  MEM: 'border-violet-300 dark:border-violet-700/70 bg-violet-50 dark:bg-violet-950/40 text-violet-900 dark:text-violet-200',
+  WB: 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200',
   STALL: 'border-orange-300 bg-orange-50 text-orange-900',
-  FLUSH: 'border-rose-300 bg-rose-50 text-rose-800 line-through',
-  NOP: 'border-slate-300 bg-slate-100 text-slate-600 border-dashed',
+  FLUSH: 'border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 line-through',
+  NOP: 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-dashed',
 };
 
 const STAGE_LABELS: {
@@ -149,23 +149,23 @@ export const PipeliningHazardsLab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header & Scenario Picker */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-1 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-700">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-300">
               <span>ECE 481</span>
               <span aria-hidden="true">·</span>
               <span>Pipeline Hazard Simulator</span>
               <span aria-hidden="true">·</span>
               <span>{activeScenario.category}</span>
             </div>
-            <h2 className="text-xl font-bold text-slate-950 text-balance">
+            <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50 text-balance">
               Pipelining Hazards Lab: Data Conflicts, Control Flushes &amp; Manual NOP Injection
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Step cycle-by-cycle through a 5-stage pipeline, observe RAW data corruption and
               taken-branch control flushes, and manually inject{' '}
-              <span className="font-mono font-semibold text-slate-900">NOP</span> bubbles or enable
+              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">NOP</span> bubbles or enable
               forwarding to resolve conflicts.
             </p>
           </div>
@@ -175,7 +175,7 @@ export const PipeliningHazardsLab: React.FC = () => {
               type="button"
               onClick={handleClearAllNops}
               disabled={injectedNopCount === 0}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Clear NOPs ({injectedNopCount})</span>
@@ -183,7 +183,7 @@ export const PipeliningHazardsLab: React.FC = () => {
             <button
               type="button"
               onClick={handleResetScenario}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Scenario</span>
@@ -208,36 +208,36 @@ export const PipeliningHazardsLab: React.FC = () => {
                 onClick={() => handleSelectScenario(sc.id)}
                 className={`cursor-pointer rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-amber-600 bg-amber-50/70 text-slate-950'
-                    : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-50'
+                    ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/35 text-slate-950 dark:text-slate-50'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
-                <div className="text-xs font-bold text-slate-950 truncate">{sc.title}</div>
-                <div className="text-[11px] text-slate-600 mt-0.5">{sc.category}</div>
+                <div className="text-xs font-bold text-slate-950 dark:text-slate-50 truncate">{sc.title}</div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{sc.category}</div>
               </button>
             );
           })}
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-700 space-y-1">
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-4 py-3 text-xs text-slate-700 dark:text-slate-300 space-y-1">
           <p>{activeScenario.summary}</p>
-          <p className="font-semibold text-slate-900">Lab Goal: {activeScenario.goalHint}</p>
+          <p className="font-semibold text-slate-900 dark:text-slate-100">Lab Goal: {activeScenario.goalHint}</p>
         </div>
       </section>
 
       {/* Hardware Configuration & Cycle Stepper Controls */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           {/* Hardware Mode Controls */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="space-y-1">
-              <div className="text-[11px] font-semibold text-slate-500">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Hazard Mitigation Hardware
               </div>
               <div
                 role="group"
                 aria-label="Mitigation mode"
-                className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1"
+                className="inline-flex flex-wrap rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1"
               >
                 {(
                   [
@@ -257,8 +257,8 @@ export const PipeliningHazardsLab: React.FC = () => {
                       }}
                       className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         active
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-700 hover:bg-white hover:text-slate-950'
+                          ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -269,13 +269,13 @@ export const PipeliningHazardsLab: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <div className="text-[11px] font-semibold text-slate-500">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Branch Resolution Stage
               </div>
               <div
                 role="group"
                 aria-label="Branch resolution stage"
-                className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1"
+                className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1"
               >
                 {(
                   [
@@ -295,7 +295,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                       className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         active
                           ? 'bg-amber-700 text-white'
-                          : 'text-slate-700 hover:bg-white hover:text-slate-950'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -315,7 +315,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                 setActiveCycle(1);
               }}
               aria-label="Jump to Cycle 1"
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               <SkipBack className="h-3.5 w-3.5" />
               <span>C1</span>
@@ -327,7 +327,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                 setActiveCycle((c) => Math.max(1, c - 1));
               }}
               disabled={clampedCycle <= 1}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
             >
               <StepBack className="h-3.5 w-3.5" />
               <span>Step Back</span>
@@ -340,7 +340,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                 }
                 setIsPlaying((p) => !p);
               }}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 whitespace-nowrap shrink-0"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -352,7 +352,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                 setActiveCycle((c) => Math.min(sim.totalCycles, c + 1));
               }}
               disabled={clampedCycle >= sim.totalCycles}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
             >
               <span>Step Forward</span>
               <StepForward className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                 setActiveCycle(sim.totalCycles);
               }}
               aria-label="Jump to final cycle"
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               <span>End</span>
               <SkipForward className="h-3.5 w-3.5" />
@@ -374,47 +374,47 @@ export const PipeliningHazardsLab: React.FC = () => {
 
         {/* Summary Metrics Row */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Current Cycle</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Current Cycle</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               C{clampedCycle} / C{sim.totalCycles}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Committed Instr</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Committed Instr</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {sim.committedCount}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Injected NOPs</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Injected NOPs</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {sim.nopCount}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">HW Stalls / Flushes</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">HW Stalls / Flushes</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {sim.stallCount} / {sim.flushCount}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Effective CPI</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Effective CPI</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {sim.cpi.toFixed(2)}
             </div>
           </div>
           <div
             className={`rounded-lg border p-3 ${
               sim.unresolvedHazards > 0 || hasCorruption
-                ? 'border-rose-300 bg-rose-50/80'
-                : 'border-emerald-300 bg-emerald-50/80'
+                ? 'border-rose-300 dark:border-rose-700/70 bg-rose-50/80 dark:bg-rose-950/40'
+                : 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/80 dark:bg-emerald-950/40'
             }`}
           >
-            <div className="text-[11px] font-medium text-slate-600">Pipeline Integrity</div>
+            <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400">Pipeline Integrity</div>
             <div
               className={`mt-0.5 text-sm font-bold flex items-center gap-1.5 ${
-                sim.unresolvedHazards > 0 || hasCorruption ? 'text-rose-800' : 'text-emerald-800'
+                sim.unresolvedHazards > 0 || hasCorruption ? 'text-rose-800 dark:text-rose-300' : 'text-emerald-800 dark:text-emerald-300'
               }`}
             >
               {sim.unresolvedHazards > 0 || hasCorruption ? (
@@ -435,14 +435,14 @@ export const PipeliningHazardsLab: React.FC = () => {
         {/* Live 5-Stage Datapath Snapshot for Current Cycle */}
         <div className="space-y-2.5 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-              <Cpu className="h-4 w-4 text-amber-700" />
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+              <Cpu className="h-4 w-4 text-amber-700 dark:text-amber-300" />
               <span className="tabular-nums">
                 5-Stage Pipeline Register State at Cycle C{clampedCycle}
               </span>
             </div>
             {currentSnapshot && currentSnapshot.forwardingPaths.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-800">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-800 dark:text-indigo-300">
                 {currentSnapshot.forwardingPaths.map((fp, idx) => (
                   <span key={`${fp.reg}-${idx}`} className="inline-flex items-center gap-1">
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -465,28 +465,28 @@ export const PipeliningHazardsLab: React.FC = () => {
                   key={st.key}
                   className={`rounded-lg border p-3 transition-colors ${
                     isHazardAlert
-                      ? 'border-rose-400 bg-rose-50'
+                      ? 'border-rose-400 dark:border-rose-600 bg-rose-50 dark:bg-rose-950/40'
                       : isFwdAlert
-                      ? 'border-indigo-400 bg-indigo-50/70'
+                      ? 'border-indigo-400 dark:border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/35'
                       : occ
-                      ? 'border-slate-300 bg-white'
-                      : 'border-slate-200 bg-slate-50/60'
+                      ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900">{st.title}</span>
-                    <span className="text-[10px] font-medium text-slate-500">{st.desc}</span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{st.title}</span>
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">{st.desc}</span>
                   </div>
                   <div className="mt-2 min-h-[42px] flex flex-col justify-center">
                     {occ ? (
                       <>
-                        <div className="font-mono text-xs font-bold text-slate-950 truncate">
+                        <div className="font-mono text-xs font-bold text-slate-950 dark:text-slate-50 truncate">
                           {occ.asm}
                         </div>
                         {occ.note && (
                           <div
                             className={`mt-1 text-[11px] font-semibold ${
-                              isHazardAlert ? 'text-rose-700' : 'text-indigo-700'
+                              isHazardAlert ? 'text-rose-700 dark:text-rose-300' : 'text-indigo-700 dark:text-indigo-300'
                             }`}
                           >
                             {occ.note}
@@ -494,7 +494,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                         )}
                       </>
                     ) : (
-                      <div className="text-xs text-slate-400 font-mono">Idle</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500 font-mono">Idle</div>
                     )}
                   </div>
                 </div>
@@ -503,10 +503,10 @@ export const PipeliningHazardsLab: React.FC = () => {
           </div>
 
           {currentSnapshot && currentSnapshot.activeAlerts.length > 0 && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 space-y-1">
+            <div className="rounded-lg border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-900 dark:text-rose-200 space-y-1">
               {currentSnapshot.activeAlerts.map((alert, idx) => (
                 <div key={idx} className="flex items-center gap-2 font-medium">
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-700 shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-rose-700 dark:text-rose-300 shrink-0" />
                   <span>{alert}</span>
                 </div>
               ))}
@@ -516,19 +516,19 @@ export const PipeliningHazardsLab: React.FC = () => {
       </section>
 
       {/* Main Interactive Space-Time Matrix + Inline Manual NOP Injection */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-950">
+            <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Cycle-by-Cycle Space-Time Diagram &amp; Manual NOP Injector
             </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Click <span className="font-semibold text-slate-900">+ NOP</span> beside any
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Click <span className="font-semibold text-slate-900 dark:text-slate-100">+ NOP</span> beside any
               instruction to insert a 1-cycle bubble immediately after it, or click any cycle header
               (C1–C{sim.totalCycles}) to inspect that clock edge.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
             <span>! = Unresolved Hazard</span>
             <span aria-hidden="true">·</span>
             <span>FWD = Register Bypass</span>
@@ -539,11 +539,11 @@ export const PipeliningHazardsLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
           <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
-                <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2.5 text-left font-bold min-w-[270px] border-r border-slate-200">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
+                <th className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 text-left font-bold min-w-[270px] border-r border-slate-200 dark:border-slate-800">
                   Instruction Stream &amp; NOP Controls
                 </th>
                 {Array.from({ length: sim.totalCycles }, (_, idx) => {
@@ -553,7 +553,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                     <th
                       key={cNum}
                       className={`px-1.5 py-2 text-center font-mono tabular-nums min-w-[54px] ${
-                        isCurrent ? 'bg-amber-100 text-amber-950 font-bold' : ''
+                        isCurrent ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 font-bold' : ''
                       }`}
                     >
                       <button
@@ -562,7 +562,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                           setIsPlaying(false);
                           setActiveCycle(cNum);
                         }}
-                        className="cursor-pointer w-full rounded px-1 py-0.5 hover:bg-amber-200/60"
+                        className="cursor-pointer w-full rounded px-1 py-0.5 hover:bg-amber-200/60 dark:hover:bg-amber-900/40"
                       >
                         C{cNum}
                       </button>
@@ -571,26 +571,26 @@ export const PipeliningHazardsLab: React.FC = () => {
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {program.map((inst, rowIdx) => {
                 const rowCells = sim.cells[rowIdx] ?? [];
                 return (
                   <tr
                     key={inst.uid}
-                    className={inst.isNop ? 'bg-slate-50/80' : 'bg-white hover:bg-slate-50/40'}
+                    className={inst.isNop ? 'bg-slate-50/80 dark:bg-slate-800/50' : 'bg-white dark:bg-slate-900 hover:bg-slate-50/40'}
                   >
-                    <td className="sticky left-0 z-10 bg-inherit px-3 py-2 border-r border-slate-200">
+                    <td className="sticky left-0 z-10 bg-inherit px-3 py-2 border-r border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                            <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
                               {String(rowIdx + 1).padStart(2, '0')}
                             </span>
                             <span
                               className={`font-mono text-xs truncate ${
                                 inst.isNop
-                                  ? 'text-slate-500 italic'
-                                  : 'font-semibold text-slate-950'
+                                  ? 'text-slate-500 dark:text-slate-400 italic'
+                                  : 'font-semibold text-slate-950 dark:text-slate-50'
                               }`}
                             >
                               {inst.asm}
@@ -603,7 +603,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                             type="button"
                             onClick={() => handleInjectNopAfter(rowIdx)}
                             title={`Inject NOP after ${inst.asm}`}
-                            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-900 whitespace-nowrap shrink-0"
+                            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-amber-500 hover:text-amber-900 dark:hover:text-amber-200 whitespace-nowrap shrink-0"
                           >
                             <Plus className="h-3 w-3" />
                             <span>NOP</span>
@@ -613,7 +613,7 @@ export const PipeliningHazardsLab: React.FC = () => {
                               type="button"
                               onClick={() => handleRemoveNop(inst.uid)}
                               aria-label={`Remove NOP at line ${rowIdx + 1}`}
-                              className="cursor-pointer inline-flex items-center justify-center rounded border border-rose-200 bg-rose-50 p-1 text-rose-700 hover:bg-rose-100 shrink-0"
+                              className="cursor-pointer inline-flex items-center justify-center rounded border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 p-1 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 shrink-0"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -629,14 +629,14 @@ export const PipeliningHazardsLab: React.FC = () => {
                         <td
                           key={colIdx}
                           className={`p-1 text-center align-middle ${
-                            isCurrentCol ? 'bg-amber-50/70' : ''
+                            isCurrentCol ? 'bg-amber-50/70 dark:bg-amber-950/35' : ''
                           }`}
                         >
                           {cell ? (
                             <div
                               className={`relative rounded border px-1.5 py-1 font-mono text-[11px] font-bold leading-tight ${
                                 cell.hasHazard && cell.stage !== 'FLUSH'
-                                  ? 'border-rose-500 bg-rose-100 text-rose-900'
+                                  ? 'border-rose-500 bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-200'
                                   : STAGE_CELL_STYLE[cell.stage]
                               }`}
                               title={
@@ -649,10 +649,10 @@ export const PipeliningHazardsLab: React.FC = () => {
                             >
                               <span>{cell.stage}</span>
                               {cell.hasHazard && (
-                                <span className="ml-0.5 text-rose-700 font-extrabold">!</span>
+                                <span className="ml-0.5 text-rose-700 dark:text-rose-300 font-extrabold">!</span>
                               )}
                               {cell.forwardedFrom && (
-                                <span className="block text-[9px] font-semibold text-indigo-800">
+                                <span className="block text-[9px] font-semibold text-indigo-800 dark:text-indigo-300">
                                   FWD
                                 </span>
                               )}
@@ -674,19 +674,19 @@ export const PipeliningHazardsLab: React.FC = () => {
       {/* Bottom 2-Column Split: Conflict Diagnostics + Register Corruption Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Hazard Diagnostics */}
-        <section className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-950">
+            <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Hazard Analysis &amp; Resolution Diagnostics
             </h3>
-            <span className="text-xs font-mono tabular-nums text-slate-500">
+            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
               {sim.conflicts.length} event(s) detected
             </span>
           </div>
 
           {sim.conflicts.length === 0 ? (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5" />
               <div>
                 <div className="font-bold">Zero Pipeline Hazards</div>
                 <p className="mt-0.5">
@@ -702,10 +702,10 @@ export const PipeliningHazardsLab: React.FC = () => {
                 const isResolved =
                   conf.severity === 'resolved_nop' || conf.severity === 'resolved_fwd';
                 const boxStyle = isError
-                  ? 'border-rose-200 bg-rose-50/80 text-rose-950'
+                  ? 'border-rose-200 dark:border-rose-800/70 bg-rose-50/80 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100'
                   : isResolved
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                  : 'border-amber-200 bg-amber-50/70 text-amber-950';
+                  ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100'
+                  : 'border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100';
                 const statusLabel = isError
                   ? 'UNRESOLVED CONFLICT'
                   : conf.severity === 'resolved_nop'
@@ -719,9 +719,9 @@ export const PipeliningHazardsLab: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="font-bold flex items-center gap-1.5">
                         {isError ? (
-                          <AlertTriangle className="h-3.5 w-3.5 text-rose-700 shrink-0" />
+                          <AlertTriangle className="h-3.5 w-3.5 text-rose-700 dark:text-rose-300 shrink-0" />
                         ) : (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                         )}
                         <span>
                           {conf.kind} · {conf.registerOrTarget}
@@ -740,24 +740,24 @@ export const PipeliningHazardsLab: React.FC = () => {
         </section>
 
         {/* Right: Register File Comparison (Pipeline vs Architectural Truth) */}
-        <section className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <section className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-950">
+            <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Architectural vs. Pipeline Register Check
             </h3>
-            <span className="text-xs font-mono tabular-nums text-slate-500">
+            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
               At C{clampedCycle}
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Compares live pipeline register writes against ideal sequential execution. Unresolved
             RAW hazards in Manual NOP mode produce stale register results.
           </p>
 
-          <div className="overflow-hidden rounded-lg border border-slate-200">
+          <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400">
                   <th className="px-3 py-2 text-left font-semibold">Reg</th>
                   <th className="px-3 py-2 text-right font-semibold">Live (C{clampedCycle})</th>
                   <th className="px-3 py-2 text-right font-semibold">Final Pipe</th>
@@ -765,31 +765,31 @@ export const PipeliningHazardsLab: React.FC = () => {
                   <th className="px-3 py-2 text-right font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono tabular-nums">
                 {displayedRegKeys.map((reg) => {
                   const liveVal = currentSnapshot?.pipelineRegs[reg] ?? 0;
                   const finalPipe = sim.finalPipelineRegs[reg] ?? 0;
                   const expected = sim.finalArchitecturalRegs[reg] ?? 0;
                   const mismatch = finalPipe !== expected;
                   return (
-                    <tr key={reg} className={mismatch ? 'bg-rose-50/70' : 'bg-white'}>
-                      <td className="px-3 py-2 font-bold text-slate-900">{reg}</td>
-                      <td className="px-3 py-2 text-right text-slate-700">{liveVal}</td>
+                    <tr key={reg} className={mismatch ? 'bg-rose-50/70 dark:bg-rose-950/35' : 'bg-white dark:bg-slate-900'}>
+                      <td className="px-3 py-2 font-bold text-slate-900 dark:text-slate-100">{reg}</td>
+                      <td className="px-3 py-2 text-right text-slate-700 dark:text-slate-300">{liveVal}</td>
                       <td
                         className={`px-3 py-2 text-right font-semibold ${
-                          mismatch ? 'text-rose-700' : 'text-slate-900'
+                          mismatch ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {finalPipe}
                       </td>
-                      <td className="px-3 py-2 text-right text-emerald-800 font-semibold">
+                      <td className="px-3 py-2 text-right text-emerald-800 dark:text-emerald-300 font-semibold">
                         {expected}
                       </td>
                       <td className="px-3 py-2 text-right font-sans text-[11px] font-semibold">
                         {mismatch ? (
-                          <span className="text-rose-700">STALE</span>
+                          <span className="text-rose-700 dark:text-rose-300">STALE</span>
                         ) : (
-                          <span className="text-emerald-700">OK</span>
+                          <span className="text-emerald-700 dark:text-emerald-300">OK</span>
                         )}
                       </td>
                     </tr>

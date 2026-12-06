@@ -162,22 +162,22 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
   if (phase === 'lobby') {
     return (
       <div className="space-y-8">
-        <div className="border-b border-slate-200 pb-4">
-          <h1 className="text-2xl font-bold text-slate-950 text-balance">
+        <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 text-balance">
             ECE 341 Timed Electromagnetic Waves Quiz &amp; CAT Simulator
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Test speed and derivation accuracy across Maxwell’s equations, skin depth, ionized
             plasma cutoff, ferrite tensors, Snell/Fresnel equations, and Brewster angle.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
             <div>
-              <div className="text-xs font-semibold text-teal-700">10 min · 8 High-Yield Questions</div>
-              <h2 className="text-lg font-bold text-slate-950 mt-1">CAT Sprint</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">10 min · 8 High-Yield Questions</div>
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50 mt-1">CAT Sprint</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Timed sprint focused on core exam derivations and numerical wave parameters.
               </p>
             </div>
@@ -190,56 +190,56 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
             <div>
-              <div className="text-xs font-semibold text-slate-600">12 min · Modules 1–3</div>
-              <h2 className="text-lg font-bold text-slate-950 mt-1">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">12 min · Modules 1–3</div>
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50 mt-1">
                 Maxwell, Dielectrics &amp; Skin Depth Drill
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Focuses on Lorenz gauge, retarded potentials, plane waves, and good conductors.
               </p>
             </div>
             <button
               type="button"
               onClick={() => startQuiz('maxwell_media_drill')}
-              className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 self-start"
+              className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 self-start"
             >
               Start Maxwell &amp; Conductors Drill
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
             <div>
-              <div className="text-xs font-semibold text-slate-600">12 min · Modules 4–5</div>
-              <h2 className="text-lg font-bold text-slate-950 mt-1">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">12 min · Modules 4–5</div>
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50 mt-1">
                 Plasma, Ferrites &amp; Fresnel Optics Drill
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Targets ω_p cutoff, Polder permeability tensor [μ], Brewster angle, and polarization.
               </p>
             </div>
             <button
               type="button"
               onClick={() => startQuiz('plasma_optics_drill')}
-              className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 self-start"
+              className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 self-start"
             >
               Start Plasma &amp; Optics Drill
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
             <div>
-              <div className="text-xs font-semibold text-slate-600">20 min · All {EM_QUIZ_BANK.length} Questions</div>
-              <h2 className="text-lg font-bold text-slate-950 mt-1">Full ECE 341 Mock Exam</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">20 min · All {EM_QUIZ_BANK.length} Questions</div>
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50 mt-1">Full ECE 341 Mock Exam</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Comprehensive assessment spanning every section of the ECE 341 syllabus.
               </p>
             </div>
             <button
               type="button"
               onClick={() => startQuiz('full_exam')}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 self-start"
+              className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 self-start"
             >
               Start Full Exam
             </button>
@@ -247,15 +247,15 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
         </div>
 
         {attempts.length > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <h2 className="text-base font-bold text-slate-950">Recent Quiz Attempts</h2>
-            <div className="divide-y divide-slate-100 text-xs">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">Recent Quiz Attempts</h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {attempts.slice(0, 6).map((att) => (
                 <div key={att.id} className="py-2.5 flex items-center justify-between gap-4">
-                  <span className="font-semibold text-slate-900 capitalize">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 capitalize">
                     {att.mode.replace(/_/g, ' ')}
                   </span>
-                  <span className="font-mono tabular-nums text-slate-700">
+                  <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
                     {att.score}/{att.total} ({Math.round((att.score / Math.max(1, att.total)) * 100)}%) ·{' '}
                     {formatClock(att.durationSeconds)}
                   </span>
@@ -272,13 +272,13 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
     const q = questions[currentIndex];
     return (
       <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs font-semibold text-slate-700">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
             Question {currentIndex + 1} of {questions.length} · {EM_MODULE_META[q.module].shortLabel}
           </div>
           <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
-              <Clock className="h-4 w-4 text-teal-700" />
+            <div className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              <Clock className="h-4 w-4 text-teal-700 dark:text-teal-300" />
               <span>{formatClock(secondsLeft)}</span>
             </div>
             <button
@@ -291,16 +291,16 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-base font-bold text-slate-950 leading-relaxed">{q.question}</h2>
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50 leading-relaxed">{q.question}</h2>
             <button
               type="button"
               onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
               className={`cursor-pointer inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-semibold shrink-0 ${
                 flagged[q.id]
-                  ? 'border-amber-300 bg-amber-50 text-amber-800'
-                  : 'border-slate-200 bg-white text-slate-600'
+                  ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
               }`}
             >
               <Flag className="h-3.5 w-3.5" />
@@ -318,11 +318,11 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
                   className={`cursor-pointer w-full rounded-lg border p-3.5 text-left text-sm transition-colors ${
                     selected
-                      ? 'border-teal-700 bg-teal-50/70 font-semibold text-slate-950'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-teal-700 bg-teal-50/70 dark:bg-teal-950/35 font-semibold text-slate-950 dark:text-slate-50'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                   }`}
                 >
-                  <span className="font-mono text-xs mr-2.5 text-slate-500">
+                  <span className="font-mono text-xs mr-2.5 text-slate-500 dark:text-slate-400">
                     {String.fromCharCode(65 + idx)}.
                   </span>
                   {opt}
@@ -331,12 +331,12 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 disabled:opacity-40"
             >
               Previous
             </button>
@@ -344,7 +344,7 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
               type="button"
               disabled={currentIndex >= questions.length - 1}
               onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-              className="cursor-pointer rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
             >
               Next Question
             </button>
@@ -356,10 +356,10 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-teal-700">ECE 341 Quiz Complete</div>
-          <h2 className="text-2xl font-bold text-slate-950 tabular-nums mt-0.5">
+          <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">ECE 341 Quiz Complete</div>
+          <h2 className="text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums mt-0.5">
             Score: {lastAttempt?.score ?? 0} / {lastAttempt?.total ?? 0} (
             {lastAttempt && lastAttempt.total > 0
               ? Math.round((lastAttempt.score / lastAttempt.total) * 100)
@@ -370,7 +370,7 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
         <button
           type="button"
           onClick={() => setPhase('lobby')}
-          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 self-start"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 self-start"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Back to Quiz Lobby</span>
@@ -382,11 +382,11 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
           {MODULE_ORDER.map((m) => {
             const b = lastAttempt.moduleBreakdown[m];
             return (
-              <div key={m} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
-                <div className="font-semibold text-slate-700 truncate">
+              <div key={m} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs">
+                <div className="font-semibold text-slate-700 dark:text-slate-300 truncate">
                   {EM_MODULE_META[m].shortLabel}
                 </div>
-                <div className="font-mono font-bold text-slate-950 tabular-nums mt-1">
+                <div className="font-mono font-bold text-slate-950 dark:text-slate-50 tabular-nums mt-1">
                   {b.correct} / {b.total}
                 </div>
               </div>
@@ -403,17 +403,17 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
             <div
               key={q.id}
               className={`rounded-xl border p-4 space-y-2 text-xs ${
-                ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'
+                ok ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30' : 'border-rose-200 dark:border-rose-800/70 bg-rose-50/40 dark:bg-rose-950/30'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="font-bold text-slate-950">
+                <div className="font-bold text-slate-950 dark:text-slate-50">
                   {idx + 1}. {q.question}
                 </div>
                 {ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-rose-700 shrink-0" />
+                  <XCircle className="h-4 w-4 text-rose-700 dark:text-rose-300 shrink-0" />
                 )}
               </div>
               <div>
@@ -421,10 +421,10 @@ export const EmQuizView: React.FC<EmQuizViewProps> = ({
                 <span className="font-semibold">
                   {picked !== undefined ? q.options[picked] : 'No answer'}
                 </span>{' '}
-                · Correct: <span className="font-semibold text-emerald-900">{q.options[q.correctIndex]}</span>
+                · Correct: <span className="font-semibold text-emerald-900 dark:text-emerald-200">{q.options[q.correctIndex]}</span>
               </div>
-              <div className="font-mono text-slate-600">Formula Hint: {q.formulaHint}</div>
-              <p className="text-slate-700">{q.explanation}</p>
+              <div className="font-mono text-slate-600 dark:text-slate-400">Formula Hint: {q.formulaHint}</div>
+              <p className="text-slate-700 dark:text-slate-300">{q.explanation}</p>
             </div>
           );
         })}

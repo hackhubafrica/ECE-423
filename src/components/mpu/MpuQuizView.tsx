@@ -44,7 +44,7 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
   const accentBtn = is382
     ? 'bg-indigo-700 hover:bg-indigo-800 text-white'
     : 'bg-amber-700 hover:bg-amber-800 text-white';
-  const accentText = is382 ? 'text-indigo-700' : 'text-amber-700';
+  const accentText = is382 ? 'text-indigo-700 dark:text-indigo-300' : 'text-amber-700 dark:text-amber-300';
 
   const courseBank = MPU_QUIZ_BANK.filter((q) => q.course === course);
   const courseModules = MPU_MODULES_BY_COURSE[course];
@@ -194,12 +194,12 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             {is382
               ? 'ECE 382 Timed Quiz & Assembly Drills'
               : 'ECE 481 Timed Quiz & CAT II / Exam Drills'}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Practice exam calculations and hardware logic under real time pressure. Missed items sync directly into your Weak Topics sidebar.
           </p>
         </div>
@@ -208,11 +208,11 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
           {cards.map((card) => (
             <div
               key={card.id}
-              className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4"
             >
               <div className="space-y-1.5">
-                <h2 className="text-base font-bold text-slate-950">{card.title}</h2>
-                <p className="text-xs leading-relaxed text-slate-600">{card.desc}</p>
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">{card.title}</h2>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{card.desc}</p>
               </div>
               <button
                 type="button"
@@ -226,15 +226,15 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
         </div>
 
         {attempts.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-            <h2 className="text-sm font-bold text-slate-950">Recent Quiz Attempts</h2>
-            <div className="divide-y divide-slate-200 text-xs">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Recent Quiz Attempts</h2>
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
               {attempts.slice(0, 5).map((a) => (
                 <div key={a.id} className="py-2.5 flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
                     {a.mode.replace(/_/g, ' ').toUpperCase()}
                   </span>
-                  <span className="font-mono text-slate-600 tabular-nums">
+                  <span className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
                     {a.score}/{a.total} ({Math.round((a.score / a.total) * 100)}%) ·{' '}
                     {formatClock(a.durationSeconds)}
                   </span>
@@ -253,8 +253,8 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
 
     return (
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-xs">
-          <div className="font-mono font-semibold text-slate-900">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5 text-xs">
+          <div className="font-mono font-semibold text-slate-900 dark:text-slate-100">
             Question {currentIdx + 1} / {questions.length} · {MPU_MODULE_META[q.module].shortTitle}
           </div>
           <div className="flex items-center gap-3">
@@ -266,7 +266,7 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
               type="button"
               onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
               className={`cursor-pointer rounded p-1 ${
-                flagged[q.id] ? 'text-amber-600' : 'text-slate-400 hover:text-slate-700'
+                flagged[q.id] ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
               }`}
             >
               <Flag className="h-4 w-4" />
@@ -274,10 +274,10 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
           <div className="space-y-1">
             <div className={`text-xs font-semibold ${accentText}`}>{q.topic}</div>
-            <h2 className="text-base font-bold text-slate-950">{q.question}</h2>
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">{q.question}</h2>
           </div>
 
           <div className="space-y-2.5">
@@ -289,9 +289,9 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
                 className={`cursor-pointer w-full rounded-lg border px-4 py-3 text-left text-xs font-medium transition-colors ${
                   selected === idx
                     ? is382
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold'
-                      : 'border-amber-600 bg-amber-50 text-amber-950 font-semibold'
-                    : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100 font-semibold'
+                      : 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-semibold'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
                 <span className="font-mono font-bold mr-2">{String.fromCharCode(65 + idx)}.</span>
@@ -300,16 +300,16 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
             ))}
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-[11px] text-slate-600">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3.5 py-2 text-[11px] text-slate-600 dark:text-slate-400">
             <strong>Hint:</strong> {q.formulaHint}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 disabled:opacity-40"
             >
               Previous
             </button>
@@ -326,7 +326,7 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
               <button
                 type="button"
                 onClick={finishQuiz}
-                className="cursor-pointer rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
               >
                 Submit &amp; Grade Quiz
               </button>
@@ -344,13 +344,13 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className={`text-xs font-semibold ${accentText}`}>Assessment Complete</div>
-          <h1 className="text-2xl font-bold text-slate-950 font-mono tabular-nums">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 font-mono tabular-nums">
             {score} / {questions.length} ({pct}%)
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Duration: {formatClock(elapsedSeconds)} · Missed items automatically synced to Weak Topics.
           </p>
         </div>
@@ -370,11 +370,11 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
           {courseModules.map((m: MpuModule) => {
             const b = latest.moduleBreakdown[m];
             return (
-              <div key={m} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
-                <div className="text-[11px] text-slate-500 truncate">
+              <div key={m} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {MPU_MODULE_META[m].shortTitle}
                 </div>
-                <div className="font-mono font-bold text-slate-950 mt-0.5 tabular-nums">
+                <div className="font-mono font-bold text-slate-950 dark:text-slate-50 mt-0.5 tabular-nums">
                   {b && b.total > 0 ? `${b.correct}/${b.total}` : '—'}
                 </div>
               </div>
@@ -388,27 +388,27 @@ export const MpuQuizView: React.FC<MpuQuizViewProps> = ({
           const userAns = answers[q.id];
           const ok = userAns === q.correctIndex;
           return (
-            <div key={q.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-2 text-xs">
+            <div key={q.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 text-xs">
               <div className="flex items-start justify-between gap-3">
-                <div className="font-bold text-slate-950">
+                <div className="font-bold text-slate-950 dark:text-slate-50">
                   {idx + 1}. {q.question}
                 </div>
                 {ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <XCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
                 )}
               </div>
-              <div className="text-slate-700">
+              <div className="text-slate-700 dark:text-slate-300">
                 <strong>Correct Answer:</strong> {q.options[q.correctIndex]}
               </div>
               {!ok && (
-                <div className="text-amber-800">
+                <div className="text-amber-800 dark:text-amber-300">
                   <strong>Your Answer:</strong>{' '}
                   {userAns !== undefined ? q.options[userAns] : 'Unanswered'}
                 </div>
               )}
-              <div className="rounded bg-slate-50 p-2.5 text-slate-600">{q.explanation}</div>
+              <div className="rounded bg-slate-50 dark:bg-slate-800/60 p-2.5 text-slate-600 dark:text-slate-400">{q.explanation}</div>
             </div>
           );
         })}

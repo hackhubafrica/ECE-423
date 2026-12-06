@@ -33,7 +33,7 @@ export interface CourseRelationMeta {
   code: string;
   title: string;
   shortName: string;
-  track: Exclude<EngineeringTrack, 'Math & Physics Core'>;
+  track: EngineeringTrack;
   accentHex: string;
   accentBadgeClass: string;
   accentButtonClass: string;
@@ -61,5 +61,11 @@ export interface KnowledgeTopicNode {
 export interface TopicJumpTarget {
   course: CourseId;
   topicId: string;
+  nonce: number;
+}
+
+export interface SearchHighlightTarget {
+  course: CourseId;
+  targetId: string;
   nonce: number;
 }

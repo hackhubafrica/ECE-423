@@ -17,6 +17,7 @@ import {
   YAxis,
 } from 'recharts';
 import { PowerLabType } from '../../types/ece471';
+import { SearchHighlightTarget } from '../../types/knowledgeGraph';
 import {
   computeLineParameters,
   computePeekCorona,
@@ -29,6 +30,7 @@ interface PowerLabsViewProps {
   activeLab: PowerLabType;
   onSelectLab: (lab: PowerLabType) => void;
   onOpenTheory: (subTab?: 'principles' | 'timeline' | 'essays') => void;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 type LabSubView = 'line_params' | 'peek_corona' | 'dispatch_agc';
@@ -63,10 +65,12 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
   activeLab,
   onSelectLab,
   onOpenTheory,
+  highlightTarget,
 }) => {
   const [subLab, setSubLab] = useState<LabSubView>(() =>
     activeLab === PowerLabType.DISPATCH_AGC ? 'dispatch_agc' : 'line_params'
   );
+  const [highlightedLabId, setHighlightedLabId] = useState<string | null>(null);
 
   useEffect(() => {
     if (activeLab === PowerLabType.DISPATCH_AGC) {
@@ -75,6 +79,31 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
       setSubLab('line_params');
     }
   }, [activeLab, subLab]);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === 'ece471') {
+      const tid = highlightTarget.targetId;
+      if (tid === PowerLabType.DISPATCH_AGC) {
+        setSubLab('dispatch_agc');
+      } else if (tid === PowerLabType.LINE_CORONA) {
+        setSubLab('line_params');
+      }
+      setHighlightedLabId(tid);
+      const scrollTimer = window.setTimeout(() => {
+        const cardKey = tid === PowerLabType.DISPATCH_AGC ? 'dispatch_agc' : 'line_params';
+        document
+          .getElementById(`ece471-lab-card-${cardKey}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedLabId((cur) => (cur === tid ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget]);
 
   const handleSelectSubLab = (id: LabSubView) => {
     setSubLab(id);
@@ -211,10 +240,10 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             ECE 471 Power Systems Interactive Labs
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Interactive engineering simulators for Transmission Line Parameters, Peek Corona Critical Voltage &amp; Power Loss, and Economic Dispatch with AGC Frequency Control.
           </p>
         </div>
@@ -222,9 +251,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenTheory('principles')}
-          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-emerald-400 hover:text-emerald-700 shrink-0 whitespace-nowrap"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 shrink-0 whitespace-nowrap"
         >
-          <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
+          <BookOpen className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
           <span>Review Power Principles</span>
         </button>
       </div>
@@ -234,41 +263,60 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
         {LAB_CARDS.map((card) => {
           const Icon = card.icon;
           const active = subLab === card.id;
+          const isHighlighted =
+            (highlightedLabId === PowerLabType.DISPATCH_AGC && card.id === 'dispatch_agc') ||
+            (highlightedLabId === PowerLabType.LINE_CORONA &&
+              (card.id === 'line_params' || card.id === 'peek_corona'));
           return (
             <button
               key={card.id}
+              id={`ece471-lab-card-${card.id}`}
               type="button"
               onClick={() => handleSelectSubLab(card.id)}
-              className={`cursor-pointer rounded-xl border p-4 text-left transition-colors flex items-start gap-3 ${
+              className={`cursor-pointer rounded-xl border p-4 text-left transition-all flex items-start gap-3 ${
                 active
-                  ? 'border-emerald-600 bg-emerald-50/70 text-slate-950'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/35 text-slate-950 dark:text-slate-50'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+              } ${
+                isHighlighted
+                  ? 'ring-2 ring-emerald-500 dark:ring-emerald-400 ring-offset-1 dark:ring-offset-slate-950'
+                  : ''
               }`}
             >
               <div
                 className={`rounded-lg p-2 shrink-0 ${
-                  active ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'
+                  active ? 'bg-emerald-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-950">{card.label}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{card.subtitle}</div>
+                <div className="text-xs font-bold text-slate-950 dark:text-slate-50">{card.label}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{card.subtitle}</div>
               </div>
             </button>
           );
         })}
       </div>
 
+      <div
+        className={`rounded-2xl transition-all ${
+          (highlightedLabId === PowerLabType.DISPATCH_AGC && subLab === 'dispatch_agc') ||
+          (highlightedLabId === PowerLabType.LINE_CORONA &&
+            (subLab === 'line_params' || subLab === 'peek_corona'))
+            ? 'ring-2 ring-emerald-500/80 dark:ring-emerald-400/80 ring-offset-2 dark:ring-offset-slate-950 p-1 -m-1'
+            : ''
+        }`}
+      >
+
       {/* ================================================================== */}
       {/* LAB 1: TRANSMISSION LINE PARAMETERS                                */}
       {/* ================================================================== */}
       {subLab === 'line_params' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-950">Line Conductor &amp; Tower Geometry</h2>
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Line Conductor &amp; Tower Geometry</h2>
               <div className="flex flex-wrap gap-1.5 text-[11px]">
                 <button
                   type="button"
@@ -278,7 +326,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     setRadiusCm(1.0);
                     setDabM(2.0);
                   }}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-emerald-700 hover:border-emerald-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400"
                 >
                   CAT 1 Q4 (1ϕ)
                 </button>
@@ -292,7 +340,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     setLineVoltageKv(132);
                     setFreqHz(50);
                   }}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-emerald-700 hover:border-emerald-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400"
                 >
                   CAT 1 Q5 (3ϕ Cap)
                 </button>
@@ -305,7 +353,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     setBundleSpacingCm(40);
                     setDabM(8.0);
                   }}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-emerald-700 hover:border-emerald-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400"
                 >
                   CAT 1 Q6 (Bundle)
                 </button>
@@ -314,11 +362,11 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Line Configuration</label>
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Line Configuration</label>
                 <select
                   value={lineTopo}
                   onChange={(e) => setLineTopo(e.target.value as typeof lineTopo)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                 >
                   <option value="single_phase_2wire">Single-Phase 2-Wire Loop</option>
                   <option value="three_phase_equilateral">Three-Phase Equilateral Spacing</option>
@@ -327,17 +375,17 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Bundled Sub-Conductors per Phase ({bundleCount}×)
                 </label>
-                <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                   {([1, 2, 3, 4] as const).map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => setBundleCount(n)}
                       className={`cursor-pointer rounded py-1 text-xs font-semibold ${
-                        bundleCount === n ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                        bundleCount === n ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {n}×
@@ -347,9 +395,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Sub-Conductor Radius r</span>
-                  <span className="font-mono text-emerald-800">{radiusCm.toFixed(2)} cm</span>
+                  <span className="font-mono text-emerald-800 dark:text-emerald-300">{radiusCm.toFixed(2)} cm</span>
                 </div>
                 <input
                   type="range"
@@ -364,9 +412,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
               {bundleCount > 1 && (
                 <div>
-                  <div className="flex justify-between font-medium text-slate-700">
+                  <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                     <span>Bundle Sub-Spacing d</span>
-                    <span className="font-mono text-emerald-800">{bundleSpacingCm} cm</span>
+                    <span className="font-mono text-emerald-800 dark:text-emerald-300">{bundleSpacingCm} cm</span>
                   </div>
                   <input
                     type="range"
@@ -381,9 +429,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               )}
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Phase Spacing D_ab</span>
-                  <span className="font-mono text-emerald-800">{dabM.toFixed(1)} m</span>
+                  <span className="font-mono text-emerald-800 dark:text-emerald-300">{dabM.toFixed(1)} m</span>
                 </div>
                 <input
                   type="range"
@@ -399,23 +447,23 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               {lineTopo === 'three_phase_unsymmetrical' && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] text-slate-500">D_bc (m)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">D_bc (m)</label>
                     <input
                       type="number"
                       step={0.5}
                       value={dbcM}
                       onChange={(e) => setDbcM(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">D_ca (m)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">D_ca (m)</label>
                     <input
                       type="number"
                       step={0.5}
                       value={dcaM}
                       onChange={(e) => setDcaM(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                 </div>
@@ -423,54 +471,54 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div>
-                  <label className="text-[11px] text-slate-500">Line Voltage (kV)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Line Voltage (kV)</label>
                   <input
                     type="number"
                     step={5}
                     value={lineVoltageKv}
                     onChange={(e) => setLineVoltageKv(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Frequency (Hz)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Frequency (Hz)</label>
                   <input
                     type="number"
                     step={5}
                     value={freqHz}
                     onChange={(e) => setFreqHz(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Area (mm²)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Area (mm²)</label>
                   <input
                     type="number"
                     step={10}
                     value={areaMm2}
                     onChange={(e) => setAreaMm2(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Length (km)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Length (km)</label>
                   <input
                     type="number"
                     step={10}
                     value={lengthKm}
                     onChange={(e) => setLengthKm(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-[11px] text-slate-500">AC Skin-Effect Multiplier</label>
+                <label className="text-[11px] text-slate-500 dark:text-slate-400">AC Skin-Effect Multiplier</label>
                 <input
                   type="number"
                   step={0.01}
                   value={acFactor}
                   onChange={(e) => setAcFactor(Number(e.target.value))}
-                  className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                 />
               </div>
             </div>
@@ -478,21 +526,21 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
           <div className="lg:col-span-7 space-y-5">
             {/* Cross-Section Geometry SVG */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Phase Cross-Section &amp; Equivalent Radii
                 </h3>
-                <span className="font-mono text-xs text-emerald-800 font-semibold">
+                <span className="font-mono text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
                   GMD = {lineRes.gmdM.toFixed(3)} m · GMR_L = {(lineRes.bundleGmrL_M * 100).toFixed(3)} cm
                 </span>
               </div>
               <svg
                 viewBox="0 0 560 120"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/70"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                 aria-label="Transmission Line Conductor Geometry"
               >
-                <text x="16" y="20" fontSize="10" fontWeight="700" fill="#475569">
+                <text x="16" y="20" fontSize="10" fontWeight="700" fill="var(--theme-muted)">
                   {lineTopo === 'single_phase_2wire'
                     ? 'Single-Phase 2-Wire Go & Return'
                     : `3-Phase (${bundleCount} sub-conductor${bundleCount > 1 ? 's' : ''} / phase)`}
@@ -522,7 +570,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                         {offsets.map(([dx, dy], idx) => (
                           <circle key={idx} cx={cx + dx} cy={cy + dy} r="5.5" fill="#047857" />
                         ))}
-                        <text x={cx} y={108} textAnchor="middle" fontSize="10" fontWeight="600" fill="#0f172a">
+                        <text x={cx} y={108} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-text)">
                           {lbl}
                         </text>
                       </g>
@@ -551,9 +599,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                 { label: 'Charging Q_c', val: `${lineRes.chargingMvarPerKm.toFixed(4)} Mvar/km` },
                 { label: 'Surge Impedance Z_c', val: `${lineRes.surgeImpedanceOhm.toFixed(1)} Ω` },
               ].map((m) => (
-                <div key={m.label} className="rounded-xl border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] text-slate-500">{m.label}</div>
-                  <div className="font-mono text-sm font-bold text-slate-950 mt-0.5 tabular-nums">
+                <div key={m.label} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}</div>
+                  <div className="font-mono text-sm font-bold text-slate-950 dark:text-slate-50 mt-0.5 tabular-nums">
                     {m.val}
                   </div>
                 </div>
@@ -568,9 +616,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
       {/* ================================================================== */}
       {subLab === 'peek_corona' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-950">Peek Corona Parameters</h2>
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Peek Corona Parameters</h2>
               <div className="flex gap-1.5 text-[11px]">
                 <button
                   type="button"
@@ -582,7 +630,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     setPkM0(0.85);
                     setPkOverrideVd('');
                   }}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-emerald-700 hover:border-emerald-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400"
                 >
                   CAT 1 Q7(a)
                 </button>
@@ -596,7 +644,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     setPkDelta(1.0);
                     setPkOverrideVd('133.1');
                   }}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-emerald-700 hover:border-emerald-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400"
                 >
                   CAT 1 Q7(b)
                 </button>
@@ -605,9 +653,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
             <div className="space-y-3 text-xs">
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Operating Line Voltage V_L</span>
-                  <span className="font-mono text-emerald-800">{pkVLineKv} kV</span>
+                  <span className="font-mono text-emerald-800 dark:text-emerald-300">{pkVLineKv} kV</span>
                 </div>
                 <input
                   type="range"
@@ -621,9 +669,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Conductor Radius r</span>
-                  <span className="font-mono text-emerald-800">{pkRadiusCm.toFixed(2)} cm</span>
+                  <span className="font-mono text-emerald-800 dark:text-emerald-300">{pkRadiusCm.toFixed(2)} cm</span>
                 </div>
                 <input
                   type="range"
@@ -637,9 +685,9 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Conductor Spacing D</span>
-                  <span className="font-mono text-emerald-800">{pkSpacingCm} cm</span>
+                  <span className="font-mono text-emerald-800 dark:text-emerald-300">{pkSpacingCm} cm</span>
                 </div>
                 <input
                   type="range"
@@ -654,7 +702,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-500">Air Density δ</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Air Density δ</label>
                   <input
                     type="number"
                     step={0.05}
@@ -662,11 +710,11 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     max={1.2}
                     value={pkDelta}
                     onChange={(e) => setPkDelta(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Irregularity m₀</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Irregularity m₀</label>
                   <input
                     type="number"
                     step={0.01}
@@ -674,27 +722,27 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     max={1.0}
                     value={pkM0}
                     onChange={(e) => setPkM0(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Frequency (Hz)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Frequency (Hz)</label>
                   <input
                     type="number"
                     step={5}
                     value={pkFreqHz}
                     onChange={(e) => setPkFreqHz(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Override V_d (kV/ph)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Override V_d (kV/ph)</label>
                   <input
                     type="text"
                     placeholder="auto"
                     value={pkOverrideVd}
                     onChange={(e) => setPkOverrideVd(e.target.value)}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
               </div>
@@ -722,23 +770,23 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                 },
                 { label: 'Breakdown g₀ (RMS)', val: '21.21 kV/cm' },
               ].map((m) => (
-                <div key={m.label} className="rounded-xl border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] text-slate-500">{m.label}</div>
-                  <div className="font-mono text-sm font-bold text-slate-950 mt-0.5 tabular-nums">
+                <div key={m.label} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.label}</div>
+                  <div className="font-mono text-sm font-bold text-slate-950 dark:text-slate-50 mt-0.5 tabular-nums">
                     {m.val}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Peek Corona Power Loss Curve P_c vs Line Voltage
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Quadratic growth above disruptive critical voltage V_d(L-L) ={' '}
-                  <span className="font-mono font-semibold text-slate-900">
+                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                     {coronaRes.vdLineKv.toFixed(1)} kV
                   </span>
                 </p>
@@ -749,10 +797,10 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                     data={coronaRes.sweepCurve}
                     margin={{ top: 10, right: 20, left: 0, bottom: 10 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                     <XAxis
                       dataKey="vLineKv"
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       label={{
                         value: 'Operating Line Voltage (kV)',
                         position: 'insideBottom',
@@ -761,10 +809,10 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                       }}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       label={{ value: 'kW / km', angle: -90, position: 'insideLeft', fontSize: 11 }}
                     />
-                    <Tooltip />
+                    <Tooltip contentStyle={{ backgroundColor: 'var(--theme-chart-tooltip-bg)', borderColor: 'var(--theme-chart-tooltip-border)', color: 'var(--theme-text)', fontSize: 12, borderRadius: 8 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <ReferenceLine
                       x={Number(coronaRes.vdLineKv.toFixed(1))}
@@ -801,16 +849,16 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
       {/* ================================================================== */}
       {subLab === 'dispatch_agc' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <h2 className="text-sm font-bold text-slate-950 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
               3-Generator Economic Dispatch (λ-Iteration)
             </h2>
 
             <div className="space-y-3 text-xs">
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>System Total Demand P_D</span>
-                  <span className="font-mono font-bold text-emerald-800">{loadMw} MW</span>
+                  <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300">{loadMw} MW</span>
                 </div>
                 <input
                   type="range"
@@ -823,7 +871,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={enforceLimits}
@@ -839,14 +887,14 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                   { label: 'U2 b/c', b: u2b, setB: setU2b, c: u2c, setC: setU2c },
                   { label: 'U3 b/c', b: u3b, setB: setU3b, c: u3c, setC: setU3c },
                 ].map((u) => (
-                  <div key={u.label} className="rounded border border-slate-200 p-2 space-y-1">
-                    <div className="font-semibold text-[11px] text-slate-700">{u.label}</div>
+                  <div key={u.label} className="rounded border border-slate-200 dark:border-slate-800 p-2 space-y-1">
+                    <div className="font-semibold text-[11px] text-slate-700 dark:text-slate-300">{u.label}</div>
                     <input
                       type="number"
                       step={0.1}
                       value={u.b}
                       onChange={(e) => u.setB(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono text-[11px]"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 font-mono text-[11px]"
                     />
                     <input
                       type="number"
@@ -854,39 +902,39 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                       min={0.001}
                       value={u.c}
                       onChange={(e) => u.setC(Math.max(0.001, Number(e.target.value)))}
-                      className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono text-[11px]"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 font-mono text-[11px]"
                     />
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-[11px] text-slate-500">System λ</div>
-                  <div className="font-mono text-base font-bold text-emerald-800 tabular-nums">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">System λ</div>
+                  <div className="font-mono text-base font-bold text-emerald-800 dark:text-emerald-300 tabular-nums">
                     ${dispatchRes.lambda.toFixed(3)} /MWh
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-500">Total Fuel Cost</div>
-                  <div className="font-mono text-base font-bold text-slate-950 tabular-nums">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Total Fuel Cost</div>
+                  <div className="font-mono text-base font-bold text-slate-950 dark:text-slate-50 tabular-nums">
                     ${dispatchRes.totalCostPerHr.toFixed(1)} /hr
                   </div>
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
                 {dispatchRes.units.map((u) => (
-                  <div key={u.id} className="p-3 bg-white flex items-center justify-between gap-2">
+                  <div key={u.id} className="p-3 bg-white dark:bg-slate-900 flex items-center justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-slate-900">{u.name}</div>
-                      <div className="font-mono text-[11px] text-slate-500">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">{u.name}</div>
+                      <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                         IC = ${u.incrementalCost.toFixed(2)}/MWh · {u.status}
                       </div>
                     </div>
                     <div className="text-right font-mono">
-                      <div className="font-bold text-slate-950">{u.pMw.toFixed(1)} MW</div>
-                      <div className="text-[11px] text-slate-500">${u.hourlyCost.toFixed(0)}/hr</div>
+                      <div className="font-bold text-slate-950 dark:text-slate-50">{u.pMw.toFixed(1)} MW</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">${u.hourlyCost.toFixed(0)}/hr</div>
                     </div>
                   </div>
                 ))}
@@ -894,19 +942,19 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-950">
+          <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 AGC Frequency Response (Primary Droop vs Secondary Integral)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 50 Hz single-area model under step load disturbance ΔP_L = {loadStepPu.toFixed(2)} pu.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Droop R</span>
                   <span className="font-mono">{(droopR * 100).toFixed(1)}%</span>
                 </div>
@@ -921,7 +969,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                 />
               </div>
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>AGC Gain K_i</span>
                   <span className="font-mono">{kiAgc.toFixed(2)}</span>
                 </div>
@@ -936,7 +984,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
                 />
               </div>
               <div>
-                <div className="flex justify-between font-medium text-slate-700">
+                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300">
                   <span>Inertia H</span>
                   <span className="font-mono">{inertiaH.toFixed(1)} s</span>
                 </div>
@@ -953,7 +1001,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-medium text-slate-700">
+              <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                 <span>Step Load Disturbance ΔP_L</span>
                 <span className="font-mono">{loadStepPu.toFixed(2)} pu</span>
               </div>
@@ -971,10 +1019,10 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
             <div className="h-[290px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={agcSeries} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="t" tick={{ fontSize: 11, fill: '#64748b' }} unit="s" />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} unit=" Hz" />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
+                  <XAxis dataKey="t" tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} unit="s" />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} unit=" Hz" />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--theme-chart-tooltip-bg)', borderColor: 'var(--theme-chart-tooltip-border)', color: 'var(--theme-text)', fontSize: 12, borderRadius: 8 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" />
                   <Line
@@ -1000,6 +1048,7 @@ export const PowerLabsView: React.FC<PowerLabsViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

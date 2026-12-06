@@ -801,15 +801,15 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
       {/* Header & Sub-tab Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Practical Hardware &amp; Software Bench
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Stream live ESP32 sensor telemetry over Web Serial, inspect real-time waveforms beside Python/MATLAB DSP code, and explore interactive wiring diagrams mapped to ECE 423 theory.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 shrink-0">
           {[
             { id: 'capture', label: 'Live Serial Monitor' },
             { id: 'hardware', label: `Interactive Wiring & KiCad (${HARDWARE_BENCH_LABS.length})` },
@@ -821,8 +821,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               onClick={() => setSubTab(tab.id as BenchSubTab)}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === tab.id
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {tab.label}
@@ -901,13 +901,13 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
           {/* Top Row: Oscilloscope & Channel Controls */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Stage: Oscilloscope & Web Serial Controls */}
-            <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-950">
+                  <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                     Real-Time Sensor Oscilloscope &amp; Web Serial Capture
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Solid blue: incoming ESP32 sensor waveform · Stepped emerald/red:{' '}
                     {dspMode === 'pcm'
                       ? `${quantBits}-bit Uniform PCM`
@@ -919,17 +919,17 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
 
                 <div className="flex items-center gap-2 text-xs font-semibold">
                   {streamSource === 'serial' ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700 font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-mono tabular-nums">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>{comPortLabel} Active · {baudRate} baud</span>
                     </span>
                   ) : streamSource === 'simulating' ? (
-                    <span className="inline-flex items-center gap-1.5 text-sky-700">
+                    <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
                       <Cpu className="h-3.5 w-3.5" />
                       <span>Simulated ESP32 Feed</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-slate-600">
+                    <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                       <Pause className="h-3.5 w-3.5" />
                       <span>Stream Paused</span>
                     </span>
@@ -938,7 +938,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               </div>
 
               {serialError && (
-                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-900 dark:text-amber-200">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{serialError}</span>
                 </div>
@@ -947,7 +947,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               {/* Oscilloscope SVG */}
               <svg
                 viewBox="0 0 720 290"
-                className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70 cursor-crosshair"
+                className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 cursor-crosshair"
                 role="img"
                 aria-label="Live sensor capture and digital quantization oscilloscope"
               >
@@ -958,7 +958,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     y1={18}
                     x2={52 + frac * 640}
                     y2={258}
-                    stroke="#e2e8f0"
+                    stroke="var(--theme-chart-grid)"
                     strokeWidth="1"
                   />
                 ))}
@@ -967,12 +967,12 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   const val = frac * dspAnalysis.maxRange;
                   return (
                     <g key={`gh-${frac}`}>
-                      <line x1={52} y1={y} x2={692} y2={y} stroke="#e2e8f0" strokeWidth="1" />
+                      <line x1={52} y1={y} x2={692} y2={y} stroke="var(--theme-chart-grid)" strokeWidth="1" />
                       <text
                         x={45}
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-slate-500 font-mono text-[10px]"
+                        className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]"
                       >
                         {activeChannel === 'ultrasonic' ? `${val.toFixed(0)}cm` : `${val.toFixed(1)}V`}
                       </text>
@@ -1015,22 +1015,22 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     );
                   })}
 
-                <text x={372} y={280} textAnchor="middle" className="fill-slate-600 font-mono text-[11px]">
+                <text x={372} y={280} textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 font-mono text-[11px]">
                   Rolling Capture Window ({samples.length} Samples · {rxFrameCount} Frames Received)
                 </text>
               </svg>
 
               {/* TDM Frame Byte Decoder Strip */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="space-y-0.5">
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
                     4-Sensor TDM Frame (Sync + V + I + Gas + Dist)
                   </span>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Sync word <span className="font-mono">0xAA 0x55</span> followed by 8-bit quantized slots from all four sensors
                   </p>
                 </div>
-                <span className="font-mono text-xs font-semibold tracking-wider text-sky-800 bg-white border border-slate-200 rounded px-2.5 py-1 tabular-nums">
+                <span className="font-mono text-xs font-semibold tracking-wider text-sky-800 dark:text-sky-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1 tabular-nums">
                   {dspAnalysis.tdmHex}
                 </span>
               </div>
@@ -1038,7 +1038,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               {/* Web Serial Connection Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-700">
+                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
                     <span className="font-medium">Baud:</span>
                     <select
                       value={
@@ -1055,7 +1055,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                           if (streamSource === 'serial') setSettingsDirtyWhileConnected(true);
                         }
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-2 py-2 font-mono text-xs text-slate-900 tabular-nums"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 font-mono text-xs text-slate-900 dark:text-slate-100 tabular-nums"
                     >
                       {PRESET_BAUD_RATES.map((rate) => (
                         <option key={rate} value={rate}>
@@ -1083,7 +1083,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     <button
                       type="button"
                       onClick={handleDisconnectSerial}
-                      className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap shrink-0"
+                      className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 whitespace-nowrap shrink-0"
                     >
                       <Unplug className="h-3.5 w-3.5" />
                       <span>Disconnect</span>
@@ -1100,7 +1100,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                         setStreamSource((prev) => (prev === 'simulating' ? 'paused' : 'simulating'));
                       }
                     }}
-                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
                   >
                     {streamSource === 'simulating' ? (
                       <>
@@ -1109,7 +1109,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <Play className="h-3.5 w-3.5 text-sky-600" />
+                        <Play className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                         <span>Run Sim</span>
                       </>
                     )}
@@ -1118,7 +1118,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSamples(createInitialSimSamples(activeChannel))}
-                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset</span>
@@ -1128,21 +1128,21 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 <button
                   type="button"
                   onClick={handleExportCaptureCsv}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 hover:border-sky-400 hover:text-sky-700 whitespace-nowrap shrink-0"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
                 >
-                  <Download className="h-3.5 w-3.5 text-sky-600" />
+                  <Download className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                   <span>Export CSV</span>
                 </button>
               </div>
             </div>
 
             {/* Right Control Deck */}
-            <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-              <div className="border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-semibold text-slate-950">
+            <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+              <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Channel &amp; DSP Controls
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {webSerialSupported
                     ? 'Web Serial ready (Chrome / Edge desktop)'
                     : 'Use Chrome/Edge for USB Web Serial, or built-in sim'}
@@ -1150,7 +1150,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-slate-700">
+                <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Active Hardware Sensor Channel
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1166,8 +1166,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       onClick={() => setActiveChannel(ch.id as ActiveChannel)}
                       className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors ${
                         activeChannel === ch.id
-                          ? 'border-sky-600 bg-sky-50 text-sky-900'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                       }`}
                     >
                       {ch.label}
@@ -1177,10 +1177,10 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-slate-700">
+                <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   ECE 423 Coding Stage
                 </span>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                   {[
                     { id: 'pcm', label: 'PCM' },
                     { id: 'mulaw', label: 'μ-Law' },
@@ -1191,7 +1191,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       type="button"
                       onClick={() => setDspMode(m.id as DspMode)}
                       className={`cursor-pointer rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                        dspMode === m.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                        dspMode === m.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {m.label}
@@ -1202,9 +1202,9 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
 
               {dspMode === 'dm' ? (
                 <label className="block space-y-1.5">
-                  <div className="flex justify-between text-xs font-medium text-slate-700">
+                  <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>DM Step Size (Δ)</span>
-                    <span className="font-mono tabular-nums text-slate-950">
+                    <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">
                       {dmStepV.toFixed(2)} V
                     </span>
                   </div>
@@ -1220,9 +1220,9 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 </label>
               ) : (
                 <label className="block space-y-1.5">
-                  <div className="flex justify-between text-xs font-medium text-slate-700">
+                  <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Quantizer Resolution (n)</span>
-                    <span className="font-mono tabular-nums text-slate-950">
+                    <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">
                       {quantBits} bits ({Math.pow(2, quantBits)} levels)
                     </span>
                   </div>
@@ -1238,35 +1238,35 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 </label>
               )}
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Latest Reading</span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-950">
+                  <span className="text-slate-600 dark:text-slate-400">Latest Reading</span>
+                  <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                     {activeChannel === 'ultrasonic'
                       ? `${dspAnalysis.latestVal.toFixed(1)} cm`
                       : `${dspAnalysis.latestVal.toFixed(3)} V`}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Effective Step (Δ)</span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-950">
+                  <span className="text-slate-600 dark:text-slate-400">Effective Step (Δ)</span>
+                  <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                     {activeChannel === 'ultrasonic'
                       ? `${dspAnalysis.stepSize.toFixed(2)} cm`
                       : `${dspAnalysis.stepSize.toFixed(4)} V`}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Measured Signal-to-Noise</span>
-                  <span className="font-mono font-semibold tabular-nums text-sky-700">
+                  <span className="text-slate-600 dark:text-slate-400">Measured Signal-to-Noise</span>
+                  <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                     {dspAnalysis.sqnrDb.toFixed(2)} dB
                   </span>
                 </div>
                 {dspMode === 'dm' && (
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Slope Overload Samples</span>
+                    <span className="text-slate-600 dark:text-slate-400">Slope Overload Samples</span>
                     <span
                       className={`font-mono font-semibold tabular-nums ${
-                        dspAnalysis.overloadCount > 0 ? 'text-red-700' : 'text-emerald-700'
+                        dspAnalysis.overloadCount > 0 ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
                       {dspAnalysis.overloadCount} (
@@ -1283,9 +1283,9 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     setSelectedHardware(activeChannel);
                     setSubTab('hardware');
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:text-sky-700 whitespace-nowrap shrink-0"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
                 >
-                  <Sliders className="h-3.5 w-3.5 text-sky-600" />
+                  <Sliders className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                   <span>Inspect {activeChannel} Wiring</span>
                 </button>
               </div>
@@ -1295,17 +1295,17 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
           {/* Bottom Split: Live Serial Monitor Console + Companion Python/MATLAB Code Snippets */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Live Serial Monitor Terminal */}
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <Terminal className="h-4 w-4 text-sky-600" />
-                      <h3 className="text-sm font-semibold text-slate-950">
+                      <Terminal className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                      <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                         Live Serial Monitor (UART Console)
                       </h3>
                     </div>
-                    <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                       {comPortLabel} · {baudRate} baud · {dataBits}
                       {parity === 'none' ? 'N' : parity === 'even' ? 'E' : 'O'}
                       {stopBits}
@@ -1317,7 +1317,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setMonitorPaused((p) => !p)}
-                      className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                      className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
                     >
                       {monitorPaused ? 'Resume Log' : 'Pause Log'}
                     </button>
@@ -1326,8 +1326,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       onClick={() => setAutoScrollMonitor((a) => !a)}
                       className={`cursor-pointer rounded border px-2 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                         autoScrollMonitor
-                          ? 'border-sky-200 bg-sky-50 text-sky-800'
-                          : 'border-slate-200 bg-white text-slate-600'
+                          ? 'border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       Autoscroll
@@ -1336,7 +1336,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       type="button"
                       onClick={() => setSerialLogs([])}
                       aria-label="Clear serial console"
-                      className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50"
+                      className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1346,16 +1346,16 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 {/* Scrolling Console Viewport */}
                 <div
                   ref={monitorScrollRef}
-                  className="h-64 overflow-y-auto rounded-lg border border-slate-200 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-200 space-y-1"
+                  className="h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-200 space-y-1"
                 >
                   {serialLogs.length === 0 ? (
-                    <div className="text-slate-500">
+                    <div className="text-slate-500 dark:text-slate-400">
                       Console cleared. Waiting for incoming ESP32 frames...
                     </div>
                   ) : (
                     serialLogs.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-2 tabular-nums">
-                        <span className="text-slate-500 shrink-0">{entry.ts}</span>
+                        <span className="text-slate-500 dark:text-slate-400 shrink-0">{entry.ts}</span>
                         <span
                           className={`shrink-0 font-semibold ${
                             entry.direction === 'TX'
@@ -1388,24 +1388,24 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     value={txInput}
                     onChange={(e) => setTxInput(e.target.value)}
                     placeholder="Send UART command to ESP32 (e.g. RATE=200)"
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-slate-900 dark:bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 whitespace-nowrap shrink-0"
                   >
                     <Send className="h-3 w-3" />
                     <span>Send</span>
                   </button>
                 </form>
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                   <span>Quick TX:</span>
                   {['PING', 'RATE=1000', 'RATE=70', 'STATUS'].map((cmd) => (
                     <button
                       key={cmd}
                       type="button"
                       onClick={() => void handleSendSerialCommand(cmd)}
-                      className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-700 hover:border-sky-400 hover:text-sky-700"
+                      className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
                     >
                       {cmd}
                     </button>
@@ -1415,12 +1415,12 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
             </div>
 
             {/* Companion Python / MATLAB Code Inspector Alongside Waveform */}
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-2">
-                    <Code2 className="h-4 w-4 text-sky-600" />
-                    <h3 className="text-sm font-semibold text-slate-950">
+                    <Code2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                       Side-by-Side Python / MATLAB / ESP32 Code Inspector
                     </h3>
                   </div>
@@ -1431,11 +1431,11 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       onClick={() =>
                         handleCopyScript(activeCompanionScript.id, activeCompanionScript.code)
                       }
-                      className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                      className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
                     >
                       {copiedId === activeCompanionScript.id ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-600" />
+                          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -1462,7 +1462,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 </div>
 
                 {/* Snippet Switcher Tabs */}
-                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                   {companionScripts.map((sc) => (
                     <button
                       key={sc.id}
@@ -1470,8 +1470,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       onClick={() => setCompanionSnippetId(sc.id)}
                       className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         activeCompanionScript.id === sc.id
-                          ? 'bg-white text-slate-950 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
                       {sc.filename.replace('ece423_', '')}
@@ -1479,7 +1479,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                   <span>{activeCompanionScript.environment}</span>
                   <button
                     type="button"
@@ -1487,14 +1487,14 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       setSelectedScriptId(activeCompanionScript.id);
                       setSubTab('scripts');
                     }}
-                    className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                    className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                   >
                     <span>Open Full View</span>
                     <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
 
-                <pre className="h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+                <pre className="h-56 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
                   <code>{activeCompanionScript.code}</code>
                 </pre>
               </div>
@@ -1510,7 +1510,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
         <div className="space-y-6">
           {/* Sensor / KiCad Tab Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {HARDWARE_BENCH_LABS.map((lab) => (
                 <button
                   key={lab.id}
@@ -1518,8 +1518,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   onClick={() => setSelectedHardware(lab.id)}
                   className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     selectedHardware === lab.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {lab.shortLabel}
@@ -1530,28 +1530,28 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
             <button
               type="button"
               onClick={handleExportBomCsv}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 hover:border-sky-400 hover:text-sky-700 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
             >
-              <Download className="h-3.5 w-3.5 text-sky-600" />
+              <Download className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               <span>Download Full KiCad BOM (.csv)</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Zone: Interactive Sensor Schematic + Conditioning + Procedure */}
-            <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-6">
-              <div className="space-y-1.5 border-b border-slate-100 pb-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6">
+              <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>{MODULE_META[activeHardwareLab.module].title}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono text-sky-700 font-medium">
+                  <span className="font-mono text-sky-700 dark:text-sky-300 font-medium">
                     {activeHardwareLab.hardwareTarget}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950">
+                <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">
                   {activeHardwareLab.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-slate-600">
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   {activeHardwareLab.objective}
                 </p>
               </div>
@@ -1567,21 +1567,21 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 onOpenTheory={onOpenTheory}
               />
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5 text-xs">
-                <h3 className="font-semibold text-slate-950">Analog Conditioning Rule</h3>
-                <p className="leading-relaxed text-slate-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1.5 text-xs">
+                <h3 className="font-semibold text-slate-950 dark:text-slate-50">Analog Conditioning Rule</h3>
+                <p className="leading-relaxed text-slate-700 dark:text-slate-300">
                   {activeHardwareLab.signalConditioning}
                 </p>
               </div>
 
               <div className="space-y-2.5">
-                <h3 className="text-sm font-semibold text-slate-950">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Step-by-Step Bench Procedure
                 </h3>
-                <ol className="space-y-2 text-sm text-slate-700">
+                <ol className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                   {activeHardwareLab.benchProcedure.map((step, idx) => (
                     <li key={step} className="flex items-start gap-2.5">
-                      <span className="font-mono text-xs font-semibold text-sky-700 mt-0.5 shrink-0 tabular-nums">
+                      <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-300 mt-0.5 shrink-0 tabular-nums">
                         {idx + 1}.
                       </span>
                       <span>{step}</span>
@@ -1590,8 +1590,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 </ol>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
-                <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 p-3.5 text-xs text-amber-950 dark:text-amber-100">
+                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
                 <div>
                   <strong>Hardware Safety Check:</strong> {activeHardwareLab.safetyWarning}
                 </div>
@@ -1600,21 +1600,21 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
 
             {/* Right Zone: KiCad RC Filter Sizer + BOM Table */}
             <div className="lg:col-span-4 space-y-6">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-semibold text-slate-950">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                     KiCad Anti-Aliasing RC Filter Sizer
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Design fc = 1 / (2π·R·C) below Nyquist frequency fs / 2
                   </p>
                 </div>
 
                 <div className="space-y-3.5">
                   <label className="block space-y-1">
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
+                    <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>Filter Resistor (R)</span>
-                      <span className="font-mono tabular-nums text-slate-950">
+                      <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">
                         {rcResKOhm.toFixed(1)} kΩ
                       </span>
                     </div>
@@ -1630,9 +1630,9 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   </label>
 
                   <label className="block space-y-1">
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
+                    <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>Filter Capacitor (C)</span>
-                      <span className="font-mono tabular-nums text-slate-950">{rcCapNf} nF</span>
+                      <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{rcCapNf} nF</span>
                     </div>
                     <input
                       type="range"
@@ -1646,9 +1646,9 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   </label>
 
                   <label className="block space-y-1">
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
+                    <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                       <span>ESP32 Sampling Rate (fs)</span>
-                      <span className="font-mono tabular-nums text-slate-950">
+                      <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">
                         {targetFsHz} Hz
                       </span>
                     </div>
@@ -1664,32 +1664,32 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   </label>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">−3 dB Cutoff (fc)</span>
-                    <span className="font-mono font-semibold tabular-nums text-sky-700">
+                    <span className="text-slate-600 dark:text-slate-400">−3 dB Cutoff (fc)</span>
+                    <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                       {rcFilterMath.fcHz.toFixed(1)} Hz
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Nyquist Boundary (fs / 2)</span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-950">
+                    <span className="text-slate-600 dark:text-slate-400">Nyquist Boundary (fs / 2)</span>
+                    <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                       {rcFilterMath.fNyquist.toFixed(0)} Hz
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Attenuation at fs / 2</span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-950">
+                    <span className="text-slate-600 dark:text-slate-400">Attenuation at fs / 2</span>
+                    <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                       {rcFilterMath.attenDb.toFixed(2)} dB
                     </span>
                   </div>
-                  <div className="pt-1 border-t border-slate-200 font-medium">
+                  <div className="pt-1 border-t border-slate-200 dark:border-slate-800 font-medium">
                     {rcFilterMath.isSafe ? (
-                      <span className="text-emerald-700">
+                      <span className="text-emerald-700 dark:text-emerald-300">
                         Nominal Guard Band: fc cleanly below fs/2
                       </span>
                     ) : (
-                      <span className="text-amber-800">
+                      <span className="text-amber-800 dark:text-amber-300">
                         Warning: Lower fc or raise fs so fc ≤ 0.65·(fs/2)
                       </span>
                     )}
@@ -1697,18 +1697,18 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-slate-950">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Recommended KiCad Parts ({activeHardwareLab.shortLabel})
                 </h3>
-                <div className="divide-y divide-slate-100 text-xs">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                   {activeHardwareLab.kicadComponents.map((part) => (
                     <div key={part.ref} className="py-2.5 space-y-0.5">
-                      <div className="flex items-center justify-between font-mono font-semibold text-slate-900">
+                      <div className="flex items-center justify-between font-mono font-semibold text-slate-900 dark:text-slate-100">
                         <span>{part.ref}</span>
-                        <span className="text-sky-700">{part.value}</span>
+                        <span className="text-sky-700 dark:text-sky-300">{part.value}</span>
                       </div>
-                      <p className="text-slate-600">{part.purpose}</p>
+                      <p className="text-slate-600 dark:text-slate-400">{part.purpose}</p>
                     </div>
                   ))}
                 </div>
@@ -1717,7 +1717,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenLab(activeHardwareLab.recommendedLab!)}
-                    className="cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:text-sky-700"
+                    className="cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
                   >
                     <span>Verify Theory in Signal Lab</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1735,7 +1735,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
       {subTab === 'scripts' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'all', label: `All (${BENCH_SCRIPT_PACK.length})` },
                 { id: 'esp32', label: 'ESP32' },
@@ -1748,8 +1748,8 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                   onClick={() => setScriptFilter(f.id as 'all' | ScriptLanguage)}
                   className={`cursor-pointer flex-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     scriptFilter === f.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {f.label}
@@ -1757,7 +1757,7 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               ))}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800">
               {filteredScripts.map((sc) => {
                 const isSelected = activeScript.id === sc.id;
                 return (
@@ -1766,11 +1766,11 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                     type="button"
                     onClick={() => setSelectedScriptId(sc.id)}
                     className={`cursor-pointer w-full p-4 text-left space-y-1 transition-colors ${
-                      isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50/70'
+                      isSelected ? 'bg-sky-50/70 dark:bg-sky-950/35' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/60'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
-                      <span className="font-semibold text-sky-700 uppercase">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-sky-700 dark:text-sky-300 uppercase">
                         {sc.language === 'esp32'
                           ? 'ESP32 .INO'
                           : sc.language === 'python'
@@ -1779,37 +1779,37 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
                       </span>
                       <span className="truncate">{sc.filename}</span>
                     </div>
-                    <div className="text-sm font-semibold text-slate-950">{sc.title}</div>
-                    <div className="text-xs text-slate-600 line-clamp-2">{sc.summary}</div>
+                    <div className="text-sm font-semibold text-slate-950 dark:text-slate-50">{sc.title}</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{sc.summary}</div>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-mono font-semibold text-sky-700">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-mono font-semibold text-sky-700 dark:text-sky-300">
                     {activeScript.filename}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{activeScript.environment}</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950">{activeScript.title}</h2>
-                <p className="text-sm text-slate-600">{activeScript.summary}</p>
+                <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">{activeScript.title}</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{activeScript.summary}</p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleCopyScript(activeScript.id, activeScript.code)}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
                 >
                   {copiedId === activeScript.id ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -1830,12 +1830,12 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">Quick Setup &amp; Execution</div>
-              <ul className="space-y-1 text-slate-700">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">Quick Setup &amp; Execution</div>
+              <ul className="space-y-1 text-slate-700 dark:text-slate-300">
                 {activeScript.howToRun.map((line, i) => (
                   <li key={line} className="flex items-start gap-2">
-                    <span className="font-mono font-semibold text-sky-700 shrink-0 tabular-nums">
+                    <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 shrink-0 tabular-nums">
                       {i + 1}.
                     </span>
                     <span>{line}</span>
@@ -1844,18 +1844,18 @@ export const PracticalBenchView: React.FC<PracticalBenchViewProps> = ({
               </ul>
             </div>
 
-            <pre className="max-h-[520px] overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+            <pre className="max-h-[520px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
               <code>{activeScript.code}</code>
             </pre>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-              <span className="text-slate-500">
+              <span className="text-slate-500 dark:text-slate-400">
                 Tip: Export CSV from Live Serial Monitor to feed real ESP32 traces straight into Spyder or MATLAB.
               </span>
               <button
                 type="button"
                 onClick={() => onOpenCalculator('pcm_snr')}
-                className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
               >
                 <span>Compare Against Exact Formula Solver</span>
                 <ArrowRight className="h-3.5 w-3.5" />

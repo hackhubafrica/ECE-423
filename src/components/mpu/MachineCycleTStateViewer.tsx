@@ -20,34 +20,34 @@ const SIGNAL_STYLES: Record<
   { stroke: string; activeFill: string; labelColor: string; activeText: string }
 > = {
   CLK: {
-    stroke: '#475569',
+    stroke: 'var(--theme-muted)',
     activeFill: 'transparent',
-    labelColor: '#334155',
-    activeText: 'text-slate-700',
+    labelColor: 'var(--theme-wire)',
+    activeText: 'text-slate-700 dark:text-slate-300',
   },
   'M1̅': {
     stroke: '#4338ca',
     activeFill: '#e0e7ff',
     labelColor: '#312e81',
-    activeText: 'text-indigo-800',
+    activeText: 'text-indigo-800 dark:text-indigo-300',
   },
   'RD̅': {
     stroke: '#0369a1',
     activeFill: '#e0f2fe',
     labelColor: '#0c4a6e',
-    activeText: 'text-sky-800',
+    activeText: 'text-sky-800 dark:text-sky-300',
   },
   'WR̅': {
     stroke: '#b45309',
-    activeFill: '#fef3c7',
+    activeFill: 'var(--theme-amber-tint)',
     labelColor: '#78350f',
-    activeText: 'text-amber-800',
+    activeText: 'text-amber-800 dark:text-amber-300',
   },
   'IORQ̅': {
     stroke: '#047857',
     activeFill: '#d1fae5',
     labelColor: '#064e3b',
-    activeText: 'text-emerald-800',
+    activeText: 'text-emerald-800 dark:text-emerald-300',
   },
 };
 
@@ -56,34 +56,34 @@ const CYCLE_KIND_STYLES: Record<
   { border: string; bg: string; text: string }
 > = {
   m1_fetch: {
-    border: 'border-indigo-200',
-    bg: 'bg-indigo-50/70',
-    text: 'text-indigo-950',
+    border: 'border-indigo-200 dark:border-indigo-800/70',
+    bg: 'bg-indigo-50/70 dark:bg-indigo-950/35',
+    text: 'text-indigo-950 dark:text-indigo-100',
   },
   mem_read: {
-    border: 'border-sky-200',
-    bg: 'bg-sky-50/70',
-    text: 'text-sky-950',
+    border: 'border-sky-200 dark:border-sky-800/70',
+    bg: 'bg-sky-50/70 dark:bg-sky-950/35',
+    text: 'text-sky-950 dark:text-sky-100',
   },
   mem_write: {
-    border: 'border-amber-200',
-    bg: 'bg-amber-50/70',
-    text: 'text-amber-950',
+    border: 'border-amber-200 dark:border-amber-800/70',
+    bg: 'bg-amber-50/70 dark:bg-amber-950/35',
+    text: 'text-amber-950 dark:text-amber-100',
   },
   io_read: {
-    border: 'border-emerald-200',
-    bg: 'bg-emerald-50/70',
-    text: 'text-emerald-950',
+    border: 'border-emerald-200 dark:border-emerald-800/70',
+    bg: 'bg-emerald-50/70 dark:bg-emerald-950/35',
+    text: 'text-emerald-950 dark:text-emerald-100',
   },
   io_write: {
-    border: 'border-emerald-300',
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-950',
+    border: 'border-emerald-300 dark:border-emerald-700/70',
+    bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+    text: 'text-emerald-950 dark:text-emerald-100',
   },
   internal: {
-    border: 'border-slate-200',
-    bg: 'bg-slate-50',
-    text: 'text-slate-800',
+    border: 'border-slate-200 dark:border-slate-800',
+    bg: 'bg-slate-50 dark:bg-slate-800/60',
+    text: 'text-slate-800 dark:text-slate-200',
   },
 };
 
@@ -130,13 +130,13 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
     return (
       <section
         aria-label="Machine Cycle T-State"
-        className="rounded-xl border border-slate-200 bg-white p-4"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-950">Machine Cycle T-State</h3>
-          <span className="text-xs text-slate-500">No instruction selected</span>
+          <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">Machine Cycle T-State</h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">No instruction selected</span>
         </div>
-        <p className="text-xs text-slate-600 mt-1">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Assemble a valid Z80 program or click an instruction row above to inspect its M1, RD, WR, and IORQ pulse waveform.
         </p>
       </section>
@@ -167,23 +167,23 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
   return (
     <section
       aria-label="Machine Cycle T-State"
-      className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
     >
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h3 className="text-sm font-bold text-slate-950">
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Machine Cycle T-State
             </h3>
-            <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-950">
+            <span className="rounded border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 font-mono text-xs font-bold text-indigo-950 dark:text-indigo-100">
               [{diagram.addressHex}] {diagram.raw}
             </span>
-            <span className="font-mono tabular-nums text-xs font-semibold text-slate-700">
+            <span className="font-mono tabular-nums text-xs font-semibold text-slate-700 dark:text-slate-300">
               {diagram.totalTStates}T · {durationUs.toFixed(2)} µs
             </span>
           </div>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Real-time active-LOW control strobe pulse chart (M1̅, RD̅, WR̅, IORQ̅) synced to{' '}
             {isFollowingPc
               ? halted
@@ -199,7 +199,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
             <button
               type="button"
               onClick={onFollowPc}
-              className="cursor-pointer rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-900 hover:bg-indigo-100 whitespace-nowrap"
+              className="cursor-pointer rounded-lg border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1.5 font-semibold text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap"
             >
               Sync to Live PC
             </button>
@@ -211,7 +211,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
             className={`inline-flex items-center gap-1 cursor-pointer rounded-lg border px-2.5 py-1.5 font-semibold whitespace-nowrap ${
               isSweeping
                 ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             {isSweeping ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -224,7 +224,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
               setIsSweeping(false);
               setActiveT((prev) => (prev + 1) % diagram.totalTStates);
             }}
-            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <StepForward className="w-3.5 h-3.5" />
             <span>Step T</span>
@@ -237,7 +237,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
               setActiveT(0);
             }}
             aria-label="Reset T-state cursor to T1"
-            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>T1</span>
@@ -247,7 +247,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
 
       {/* Pulse Chart Canvas */}
       <div className="p-4 space-y-3">
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             className="min-w-[680px] w-full select-none"
@@ -266,7 +266,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     y={4}
                     width={w}
                     height={svgH - 8}
-                    fill={isOdd ? '#f8fafc' : '#ffffff'}
+                    fill={isOdd ? 'var(--theme-surface-muted)' : 'var(--theme-surface)'}
                   />
                   <rect
                     x={x + 1}
@@ -274,8 +274,8 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     width={Math.max(0, w - 2)}
                     height={20}
                     rx={3}
-                    fill="#f1f5f9"
-                    stroke="#cbd5e1"
+                    fill="var(--theme-surface-muted)"
+                    stroke="var(--theme-border)"
                     strokeWidth={0.75}
                   />
                   <text
@@ -285,7 +285,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     fontSize="10"
                     fontWeight="700"
                     fontFamily="ui-sans-serif, system-ui, sans-serif"
-                    fill="#0f172a"
+                    fill="var(--theme-text)"
                   >
                     {cyc.shortLabel} ({cyc.tCount}T)
                   </text>
@@ -332,7 +332,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     y1={topHeaderH}
                     x2={x + halfW}
                     y2={svgH - 8}
-                    stroke="#f1f5f9"
+                    stroke="var(--theme-chart-grid)"
                     strokeDasharray="2 2"
                   />
                   {/* T boundary line */}
@@ -341,7 +341,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     y1={28}
                     x2={x}
                     y2={svgH - 8}
-                    stroke={isActive ? '#6366f1' : '#e2e8f0'}
+                    stroke={isActive ? '#6366f1' : 'var(--theme-chart-grid)'}
                     strokeDasharray={isActive ? undefined : '3 3'}
                     strokeWidth={isActive ? 1.2 : 1}
                   />
@@ -352,7 +352,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     fontSize="10"
                     fontWeight="700"
                     fontFamily="ui-monospace, monospace"
-                    fill={isActive ? '#312e81' : '#475569'}
+                    fill={isActive ? '#312e81' : 'var(--theme-muted)'}
                   >
                     {hdr}
                   </text>
@@ -366,7 +366,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
               y1={28}
               x2={leftPad + diagram.totalTStates * colW}
               y2={svgH - 8}
-              stroke="#cbd5e1"
+              stroke="var(--theme-border)"
             />
 
             {/* Waveform Signal Rows */}
@@ -425,7 +425,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     y1={yTop + rowH}
                     x2={leftPad + diagram.totalTStates * colW}
                     y2={yTop + rowH}
-                    stroke="#f1f5f9"
+                    stroke="var(--theme-chart-grid)"
                   />
 
                   {/* Highlight active-LOW assertion blocks */}
@@ -470,7 +470,7 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     fontSize="10"
                     fontWeight="700"
                     fontFamily="ui-monospace, monospace"
-                    fill={isStrobeAsserted ? style.stroke : '#64748b'}
+                    fill={isStrobeAsserted ? style.stroke : 'var(--theme-muted)'}
                   >
                     {sig.name === 'CLK'
                       ? 'EDGE'
@@ -485,16 +485,16 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
         </div>
 
         {/* Live Cursor Readout Bar */}
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/50 dark:bg-indigo-950/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="font-mono tabular-nums font-bold text-indigo-950 shrink-0">
+            <span className="font-mono tabular-nums font-bold text-indigo-950 dark:text-indigo-100 shrink-0">
               T{clampedT + 1} / {diagram.totalTStates}T
             </span>
-            <span className="text-slate-400">·</span>
-            <span className="font-semibold text-slate-900 shrink-0">
+            <span className="text-slate-400 dark:text-slate-500">·</span>
+            <span className="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
               {activeCycle.label}
             </span>
-            <span className="text-slate-700">{diagram.perTStateNotes[clampedT]}</span>
+            <span className="text-slate-700 dark:text-slate-300">{diagram.perTStateNotes[clampedT]}</span>
           </div>
 
           <div className="flex items-center gap-2 font-mono tabular-nums text-[11px] shrink-0">
@@ -508,8 +508,8 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
                     key={sig.name}
                     className={`rounded border px-1.5 py-0.5 font-bold ${
                       isLow
-                        ? 'border-slate-300 bg-white ' + style.activeText
-                        : 'border-slate-200 bg-slate-50 text-slate-400'
+                        ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 ' + style.activeText
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500'
                     }`}
                   >
                     {sig.name}:{isLow ? '0' : '1'}
@@ -541,11 +541,11 @@ export const MachineCycleTStateViewer: React.FC<MachineCycleTStateViewerProps> =
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className={`font-bold ${st.text}`}>{cyc.label}</span>
-                  <span className="font-mono tabular-nums text-[11px] font-bold text-slate-700">
+                  <span className="font-mono tabular-nums text-[11px] font-bold text-slate-700 dark:text-slate-300">
                     {cyc.tCount}T
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-600 mt-1 leading-snug">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-snug">
                   {cyc.note}
                 </div>
               </button>

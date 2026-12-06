@@ -282,14 +282,14 @@ export const InterruptControllerLab: React.FC = () => {
   const cleanI = iRegHex.replace(/[^0-9A-Fa-f]/g, '').slice(0, 2).padStart(2, '0').toUpperCase();
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
       {/* Header & CPU Action Controls */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
             Z80 Interrupt Controller &amp; Daisy-Chain Priority Lab (IM 0 / 1 / 2)
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Wire IM 0/1/2 vectors, reorder Z80 PIO and 8255A PPI slots along the IEI→IEO chain, and step through INTA̅ acknowledgments, nested preemption, and RETI unwinding.
           </p>
         </div>
@@ -300,8 +300,8 @@ export const InterruptControllerLab: React.FC = () => {
             onClick={() => setIff1Enabled((v) => !v)}
             className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono font-bold whitespace-nowrap ${
               iff1Enabled
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                : 'border-rose-300 bg-rose-50 text-rose-900'
+                ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                : 'border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
             }`}
           >
             {iff1Enabled ? 'CPU: EI (IFF1=1)' : 'CPU: DI (IFF1=0)'}
@@ -329,7 +329,7 @@ export const InterruptControllerLab: React.FC = () => {
           <button
             type="button"
             onClick={handleResetAll}
-            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
@@ -339,7 +339,7 @@ export const InterruptControllerLab: React.FC = () => {
 
       {/* Mode Switch + Quick Scenarios */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 text-xs">
           {(
             [
               { id: 'im0', label: 'IM 0: 74LS244 RST Jam' },
@@ -353,8 +353,8 @@ export const InterruptControllerLab: React.FC = () => {
               onClick={() => setMode(tab.id)}
               className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors whitespace-nowrap ${
                 mode === tab.id
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {tab.label}
@@ -366,28 +366,28 @@ export const InterruptControllerLab: React.FC = () => {
           <button
             type="button"
             onClick={() => applyScenario('im2_contention')}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             Preset: Dual IRQ Priority
           </button>
           <button
             type="button"
             onClick={() => applyScenario('im2_preempt')}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             Preset: Nested Preemption
           </button>
           <button
             type="button"
             onClick={() => applyScenario('im0_rst30')}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             Preset: IM 0 RST 30H (F7H)
           </button>
           <button
             type="button"
             onClick={() => applyScenario('im1_shared')}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             Preset: IM 1 Fixed 0038H
           </button>
@@ -397,7 +397,7 @@ export const InterruptControllerLab: React.FC = () => {
       {/* ================================================================= */}
       {/* INTERACTIVE DAISY-CHAIN & VECTOR BUS SVG SCHEMATIC                */}
       {/* ================================================================= */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/40 p-3">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35 p-3">
         <svg
           viewBox="0 0 920 230"
           className="min-w-[760px] w-full select-none"
@@ -411,11 +411,11 @@ export const InterruptControllerLab: React.FC = () => {
             width="176"
             height="178"
             rx="8"
-            fill="#ffffff"
-            stroke="#0f172a"
+            fill="var(--theme-surface)"
+            stroke="var(--theme-wire)"
             strokeWidth="1.6"
           />
-          <text x="104" y="46" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">
+          <text x="104" y="46" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--theme-text)">
             Z80 CPU ({mode.toUpperCase()})
           </text>
           <text
@@ -428,7 +428,7 @@ export const InterruptControllerLab: React.FC = () => {
           >
             PC = {currentPcHex}
           </text>
-          <text x="28" y="85" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="#334155">
+          <text x="28" y="85" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="var(--theme-wire)">
             I = {cleanI}H · IFF1 = {iff1Enabled ? '1 (EI)' : '0 (DI)'}
           </text>
           <text
@@ -437,11 +437,11 @@ export const InterruptControllerLab: React.FC = () => {
             fontSize="9.5"
             fontFamily="ui-monospace, monospace"
             fontWeight="700"
-            fill={evalResult.intPinLow ? '#dc2626' : '#64748b'}
+            fill={evalResult.intPinLow ? '#dc2626' : 'var(--theme-muted)'}
           >
             INT̅ = {evalResult.intPinLow ? '0 (ACTIVE)' : '1 (IDLE)'}
           </text>
-          <text x="28" y="121" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="#334155">
+          <text x="28" y="121" fontSize="9.5" fontFamily="ui-monospace, monospace" fill="var(--theme-wire)">
             Stack Depth: {isrStack.length} ISR{isrStack.length === 1 ? '' : 's'}
           </text>
           <rect
@@ -450,10 +450,10 @@ export const InterruptControllerLab: React.FC = () => {
             width="156"
             height="54"
             rx="5"
-            fill={evalResult.winnerSlotIndex !== null && iff1Enabled ? '#eef2ff' : '#f8fafc'}
-            stroke="#cbd5e1"
+            fill={evalResult.winnerSlotIndex !== null && iff1Enabled ? 'var(--theme-indigo-bg)' : 'var(--theme-surface-muted)'}
+            stroke="var(--theme-border)"
           />
-          <text x="34" y="153" fontSize="9" fontWeight="700" fill="#475569">
+          <text x="34" y="153" fontSize="9" fontWeight="700" fill="var(--theme-muted)">
             Next INTA̅ Target:
           </text>
           <text
@@ -468,7 +468,7 @@ export const InterruptControllerLab: React.FC = () => {
               ? `${evalResult.activeTargetPcHex} (${evalResult.activeAckVectorByteHex})`
               : 'No Active IRQ'}
           </text>
-          <text x="34" y="183" fontSize="8.5" fontFamily="ui-monospace, monospace" fill="#64748b">
+          <text x="34" y="183" fontSize="8.5" fontFamily="ui-monospace, monospace" fill="var(--theme-muted)">
             {mode === 'im2' && evalResult.im2TableAddrHex
               ? `Table[${evalResult.im2TableAddrHex}]`
               : mode === 'im0'
@@ -477,7 +477,7 @@ export const InterruptControllerLab: React.FC = () => {
           </text>
 
           {/* +5V Tie to Slot 1 IEI */}
-          <rect x="216" y="34" width="38" height="24" rx="4" fill="#ecfdf5" stroke="#059669" />
+          <rect x="216" y="34" width="38" height="24" rx="4" fill="var(--theme-emerald-bg)" stroke="#059669" />
           <text
             x="235"
             y="50"
@@ -517,7 +517,7 @@ export const InterruptControllerLab: React.FC = () => {
             fontSize="9"
             fontFamily="ui-monospace, monospace"
             fontWeight="700"
-            fill={evalResult.intPinLow ? '#b91c1c' : '#64748b'}
+            fill={evalResult.intPinLow ? '#b91c1c' : 'var(--theme-muted)'}
           >
             INT̅ Bus ({evalResult.intPinLow ? '0' : '1'})
           </text>
@@ -538,19 +538,19 @@ export const InterruptControllerLab: React.FC = () => {
           {evalResult.slots.map((slot, i) => {
             const x = 286 + i * 214;
             const boxFill = slot.underService
-              ? '#fef3c7'
+              ? 'var(--theme-amber-tint)'
               : slot.isWinner
-              ? '#ecfdf5'
+              ? 'var(--theme-emerald-bg)'
               : slot.pending && slot.iei === 0
               ? '#fff1f2'
-              : '#ffffff';
+              : 'var(--theme-surface)';
             const boxStroke = slot.underService
               ? '#b45309'
               : slot.isWinner
               ? '#047857'
               : slot.pending && slot.iei === 0
               ? '#e11d48'
-              : '#475569';
+              : 'var(--theme-muted)';
 
             const nextSlotX = x + 172;
             const nextWireEnd = x + 214;
@@ -573,7 +573,7 @@ export const InterruptControllerLab: React.FC = () => {
                   textAnchor="middle"
                   fontSize="9.5"
                   fontWeight="700"
-                  fill="#475569"
+                  fill="var(--theme-muted)"
                 >
                   SLOT {i + 1} · {slot.chipType}
                 </text>
@@ -583,7 +583,7 @@ export const InterruptControllerLab: React.FC = () => {
                   textAnchor="middle"
                   fontSize="10.5"
                   fontWeight="700"
-                  fill="#0f172a"
+                  fill="var(--theme-text)"
                 >
                   {slot.name}
                 </text>
@@ -593,7 +593,7 @@ export const InterruptControllerLab: React.FC = () => {
                   fontSize="9.5"
                   fontFamily="ui-monospace, monospace"
                   fontWeight="700"
-                  fill="#0f172a"
+                  fill="var(--theme-text)"
                 >
                   IEI={slot.iei}  IEO={slot.ieo}
                 </text>
@@ -602,7 +602,7 @@ export const InterruptControllerLab: React.FC = () => {
                   y="91"
                   fontSize="9.5"
                   fontFamily="ui-monospace, monospace"
-                  fill="#334155"
+                  fill="var(--theme-wire)"
                 >
                   IP={slot.pending ? '1' : '0'} · IUS={slot.underService ? '1' : '0'} · IE={slot.enabled ? '1' : '0'}
                 </text>
@@ -620,7 +620,7 @@ export const InterruptControllerLab: React.FC = () => {
                       ? '#065f46'
                       : slot.iei === 0 && slot.pending
                       ? '#9f1239'
-                      : '#475569'
+                      : 'var(--theme-muted)'
                   }
                 >
                   {slot.statusLabel}
@@ -632,7 +632,7 @@ export const InterruptControllerLab: React.FC = () => {
                   y1="132"
                   x2={x + 56}
                   y2="154"
-                  stroke={slot.canDriveInt ? '#dc2626' : '#cbd5e1'}
+                  stroke={slot.canDriveInt ? '#dc2626' : 'var(--theme-border)'}
                   strokeWidth={slot.canDriveInt ? 2 : 1.2}
                 />
                 <line
@@ -640,7 +640,7 @@ export const InterruptControllerLab: React.FC = () => {
                   y1="132"
                   x2={x + 118}
                   y2="184"
-                  stroke={slot.isWinner ? '#0284c7' : '#cbd5e1'}
+                  stroke={slot.isWinner ? '#0284c7' : 'var(--theme-border)'}
                   strokeWidth={slot.isWinner ? 2 : 1.2}
                 />
 
@@ -683,18 +683,18 @@ export const InterruptControllerLab: React.FC = () => {
             key={slot.id}
             className={`rounded-xl border p-4 space-y-3 text-xs ${
               slot.isWinner
-                ? 'border-emerald-300 bg-emerald-50/40'
+                ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/40 dark:bg-emerald-950/30'
                 : slot.underService
-                ? 'border-amber-300 bg-amber-50/40'
-                : 'border-slate-200 bg-white'
+                ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/30'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold text-slate-600">
+                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                   Priority Slot {idx + 1} · {slot.chipType} · Ports {slot.portRange}
                 </div>
-                <div className="text-sm font-bold text-slate-950 mt-0.5">{slot.name}</div>
+                <div className="text-sm font-bold text-slate-950 dark:text-slate-50 mt-0.5">{slot.name}</div>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
@@ -703,7 +703,7 @@ export const InterruptControllerLab: React.FC = () => {
                   onClick={() => swapModuleSlot(idx, -1)}
                   disabled={idx === 0}
                   title="Move earlier in IEI→IEO chain (higher priority)"
-                  className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-700 hover:bg-slate-50 disabled:opacity-35"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-35"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
@@ -712,7 +712,7 @@ export const InterruptControllerLab: React.FC = () => {
                   onClick={() => swapModuleSlot(idx, 1)}
                   disabled={idx === evalResult.slots.length - 1}
                   title="Move later in IEI→IEO chain (lower priority)"
-                  className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-700 hover:bg-slate-50 disabled:opacity-35"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-35"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -723,8 +723,8 @@ export const InterruptControllerLab: React.FC = () => {
               <span
                 className={`rounded border px-2 py-0.5 font-bold ${
                   slot.iei === 1
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                    : 'border-rose-300 bg-rose-50 text-rose-900'
+                    ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                    : 'border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
                 }`}
               >
                 IEI={slot.iei}
@@ -732,16 +732,16 @@ export const InterruptControllerLab: React.FC = () => {
               <span
                 className={`rounded border px-2 py-0.5 font-bold ${
                   slot.ieo === 1
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                    : 'border-amber-300 bg-amber-50 text-amber-900'
+                    ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                    : 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200'
                 }`}
               >
                 IEO={slot.ieo}
               </span>
-              <span className="font-sans font-bold text-slate-800">{slot.statusLabel}</span>
+              <span className="font-sans font-bold text-slate-800 dark:text-slate-200">{slot.statusLabel}</span>
             </div>
 
-            <p className="text-[11px] text-slate-600 leading-snug">{slot.reason}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">{slot.reason}</p>
 
             {/* Module Actions: Enable & Assert IRQ */}
             <div className="grid grid-cols-2 gap-2">
@@ -750,8 +750,8 @@ export const InterruptControllerLab: React.FC = () => {
                 onClick={() => updateModule(slot.id, { enabled: !slot.enabled })}
                 className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-semibold ${
                   slot.enabled
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                    ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {slot.enabled ? 'INTE / IE = 1' : 'INTE / IE = 0'}
@@ -762,8 +762,8 @@ export const InterruptControllerLab: React.FC = () => {
                 onClick={() => updateModule(slot.id, { pending: !slot.pending })}
                 className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-semibold ${
                   slot.pending
-                    ? 'border-rose-400 bg-rose-50 text-rose-900'
-                    : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'
+                    ? 'border-rose-400 dark:border-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
+                    : 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50'
                 }`}
               >
                 {slot.pending ? 'Clear IRQ (IP=1)' : 'Assert IRQ (IP=0)'}
@@ -772,9 +772,9 @@ export const InterruptControllerLab: React.FC = () => {
 
             {/* Vector Wiring Fields */}
             {mode === 'im2' && (
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
                 <label className="block">
-                  <span className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+                  <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                     IM 2 Vector Byte (Hex)
                   </span>
                   <input
@@ -783,11 +783,11 @@ export const InterruptControllerLab: React.FC = () => {
                     onChange={(e) =>
                       updateModule(slot.id, { im2VectorHex: e.target.value.toUpperCase() })
                     }
-                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+                  <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                     ISR Address (Hex)
                   </span>
                   <input
@@ -796,7 +796,7 @@ export const InterruptControllerLab: React.FC = () => {
                     onChange={(e) =>
                       updateModule(slot.id, { isrAddressHex: e.target.value.toUpperCase() })
                     }
-                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
                   />
                 </label>
               </div>
@@ -810,19 +810,19 @@ export const InterruptControllerLab: React.FC = () => {
       {/* ================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Mode Vector Wiring Bench */}
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
+        <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3 text-xs">
           {mode === 'im0' && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="font-bold text-slate-950 text-sm">
+                  <div className="font-bold text-slate-950 dark:text-slate-50 text-sm">
                     IM 0 Hardware Buffer Wiring (74LS244 · D7–D0)
                   </div>
-                  <p className="text-[11px] text-slate-600">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
                     Click bits below to wire inputs to +5V (1) or GND (0) during M1̅+IORQ̅=0.
                   </p>
                 </div>
-                <div className="font-mono tabular-nums font-bold text-indigo-900">
+                <div className="font-mono tabular-nums font-bold text-indigo-900 dark:text-indigo-200">
                   {im0Decoded.hex} → {im0Decoded.mnemonic} ({im0Decoded.targetHex})
                 </div>
               </div>
@@ -837,13 +837,13 @@ export const InterruptControllerLab: React.FC = () => {
                       onClick={() => toggleIm0Bit(bit)}
                       className={`cursor-pointer rounded-lg border py-2 px-1 transition-colors ${
                         val === 1
-                          ? 'border-indigo-300 bg-white text-slate-900'
-                          : 'border-amber-400 bg-amber-50 text-amber-950 font-bold'
+                          ? 'border-indigo-300 dark:border-indigo-700/70 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
+                          : 'border-amber-400 dark:border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-bold'
                       }`}
                     >
-                      <div className="text-[10px] text-slate-500">D{bit}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">D{bit}</div>
                       <div className="text-sm font-bold">{val}</div>
-                      <div className="font-sans text-[9px] text-slate-500">
+                      <div className="font-sans text-[9px] text-slate-500 dark:text-slate-400">
                         {val === 1 ? '+5V' : 'GND'}
                       </div>
                     </button>
@@ -859,8 +859,8 @@ export const InterruptControllerLab: React.FC = () => {
                     onClick={() => setIm0BufferByte(r.opcode)}
                     className={`cursor-pointer rounded border px-2 py-1 font-mono text-[11px] font-semibold ${
                       im0BufferByte === r.opcode
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     {r.mnemonic} ({r.hex})
@@ -872,16 +872,16 @@ export const InterruptControllerLab: React.FC = () => {
 
           {mode === 'im1' && (
             <div className="space-y-2">
-              <div className="font-bold text-slate-950 text-sm">
+              <div className="font-bold text-slate-950 dark:text-slate-50 text-sm">
                 IM 1 Fixed Restart Architecture (0038H)
               </div>
-              <p className="text-slate-700 leading-relaxed">
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                 When <span className="font-mono font-bold">IM 1</span> is active, the Z80 ignores all bytes on{' '}
                 <span className="font-mono">D0–D7</span> during <span className="font-mono">INTA̅</span>, pushes{' '}
                 <span className="font-mono">PC</span> onto the stack, and unconditionally jumps to{' '}
                 <span className="font-mono font-bold">0038H</span>.
               </p>
-              <p className="text-slate-600">
+              <p className="text-slate-600 dark:text-slate-400">
                 Hardware priority along IEI→IEO still resolves bus contention if external logic uses it, or firmware at{' '}
                 <span className="font-mono">0038H</span> polls the 8255/PIO status registers in software order.
               </p>
@@ -892,35 +892,35 @@ export const InterruptControllerLab: React.FC = () => {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="font-bold text-slate-950 text-sm">
+                  <div className="font-bold text-slate-950 dark:text-slate-50 text-sm">
                     IM 2 Interrupt Vector Table ([I : Vector])
                   </div>
-                  <p className="text-[11px] text-slate-600">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
                     Z80 combines 8-bit I register with winning peripheral vector byte (D0=0).
                   </p>
                 </div>
 
-                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1">
-                  <span className="font-semibold text-slate-700">I Reg:</span>
+                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">I Reg:</span>
                   <input
                     type="text"
                     value={iRegHex}
                     onChange={(e) => setIRegHex(e.target.value.toUpperCase())}
-                    className="w-12 font-mono font-bold text-indigo-900 focus:outline-none"
+                    className="w-12 font-mono font-bold text-indigo-900 dark:text-indigo-200 focus:outline-none"
                   />
                 </label>
               </div>
 
-              <table className="w-full font-mono tabular-nums text-[11px] bg-white rounded-lg border border-slate-200 overflow-hidden">
+              <table className="w-full font-mono tabular-nums text-[11px] bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-sans">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 font-sans">
                     <th className="py-1.5 px-2.5 text-left">Slot / Module</th>
                     <th className="py-1.5 px-2.5 text-left">Vector</th>
                     <th className="py-1.5 px-2.5 text-left">Table Addr</th>
                     <th className="py-1.5 px-2.5 text-right">ISR Target</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {evalResult.slots.map((s) => {
                     const cleanVec = s.im2VectorHex
                       .replace(/[^0-9A-Fa-f]/g, '')
@@ -935,7 +935,7 @@ export const InterruptControllerLab: React.FC = () => {
                     return (
                       <tr
                         key={s.id}
-                        className={s.isWinner ? 'bg-emerald-50 font-bold text-emerald-950' : ''}
+                        className={s.isWinner ? 'bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-950 dark:text-emerald-100' : ''}
                       >
                         <td className="py-1.5 px-2.5 font-sans">{s.name}</td>
                         <td className="py-1.5 px-2.5">{cleanVec}H</td>
@@ -955,15 +955,15 @@ export const InterruptControllerLab: React.FC = () => {
 
         {/* Right: Active ISR Call Stack & Bus Sequence Log */}
         <div className="lg:col-span-6 space-y-3 text-xs">
-          <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-950">CPU Interrupt Stack &amp; Nested ISRs</span>
-              <span className="font-mono tabular-nums text-[11px] text-slate-600">
+              <span className="font-bold text-slate-950 dark:text-slate-50">CPU Interrupt Stack &amp; Nested ISRs</span>
+              <span className="font-mono tabular-nums text-[11px] text-slate-600 dark:text-slate-400">
                 Active PC: <strong>{currentPcHex}</strong>
               </span>
             </div>
             {isrStack.length === 0 ? (
-              <p className="text-slate-500">
+              <p className="text-slate-500 dark:text-slate-400">
                 CPU is executing Main Program ({currentPcHex}). Trigger Step INTA̅ to push PC and enter an ISR.
               </p>
             ) : (
@@ -973,8 +973,8 @@ export const InterruptControllerLab: React.FC = () => {
                     key={`${frame.targetPcHex}-${i}`}
                     className={`rounded border px-2.5 py-1.5 flex items-center justify-between ${
                       i === 0
-                        ? 'border-amber-300 bg-amber-50 text-amber-950 font-bold'
-                        : 'border-slate-200 bg-slate-50 text-slate-700'
+                        ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-bold'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <span className="font-sans">
@@ -988,13 +988,13 @@ export const InterruptControllerLab: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-            <div className="font-bold text-slate-950">Daisy-Chain &amp; Bus Event Trace</div>
-            <div className="max-h-[160px] overflow-y-auto divide-y divide-slate-200/70 rounded-lg border border-slate-200 bg-white text-[11px]">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-2">
+            <div className="font-bold text-slate-950 dark:text-slate-50">Daisy-Chain &amp; Bus Event Trace</div>
+            <div className="max-h-[160px] overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px]">
               {busLog.map((ev) => (
                 <div key={ev.id} className="px-3 py-1.5">
-                  <div className="font-bold text-slate-900">{ev.title}</div>
-                  <div className="text-slate-600">{ev.detail}</div>
+                  <div className="font-bold text-slate-900 dark:text-slate-100">{ev.title}</div>
+                  <div className="text-slate-600 dark:text-slate-400">{ev.detail}</div>
                 </div>
               ))}
             </div>

@@ -25,6 +25,7 @@ import {
   LabType,
   SyllabusModule,
 } from '../types/ece423';
+import { SearchHighlightTarget } from '../types/knowledgeGraph';
 
 interface SolverFormulasViewProps {
   initialCalcId?: string;
@@ -35,6 +36,7 @@ interface SolverFormulasViewProps {
     failure: Omit<FailedSolverAttempt, 'failCount' | 'lastFailedAt'>
   ) => void;
   onResolveSolverAttempt: (id: string) => void;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 type CalcId = 'pcm_snr' | 'tdm_frame' | 'companding' | 'shannon' | 'delta_mod' | 'modulation';
@@ -102,6 +104,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
   onToggleMastered,
   onRecordSolverFailure,
   onResolveSolverAttempt,
+  highlightTarget,
 }) => {
   const [sectionMode, setSectionMode] = useState<'calculators' | 'examples'>(
     initialCalcId === 'examples' ? 'examples' : 'calculators'
@@ -109,6 +112,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
   const [activeCalc, setActiveCalc] = useState<CalcId>(
     initialCalcId && initialCalcId !== 'examples' ? (initialCalcId as CalcId) : 'pcm_snr'
   );
+  const [highlightedCalcId, setHighlightedCalcId] = useState<string | null>(null);
   const [hideSteps, setHideSteps] = useState(false);
   const [userGuess, setUserGuess] = useState('');
   const [checkFeedback, setCheckFeedback] = useState<{
@@ -124,6 +128,26 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
       setActiveCalc(initialCalcId as CalcId);
     }
   }, [initialCalcId]);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === 'ece423') {
+      setSectionMode('calculators');
+      setActiveCalc(highlightTarget.targetId as CalcId);
+      setHighlightedCalcId(highlightTarget.targetId);
+      const scrollTimer = window.setTimeout(() => {
+        document
+          .getElementById(`ece423-calc-btn-${highlightTarget.targetId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedCalcId((cur) => (cur === highlightTarget.targetId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget]);
 
   useEffect(() => {
     setUserGuess('');
@@ -296,22 +320,22 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Step-by-Step Formula Calculators &amp; Worked Exam Problems
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Verify your hand calculations line-by-line or drill 12 high-yield CAT &amp; final exam problems.
           </p>
         </div>
 
-        <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1 shrink-0">
+        <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 shrink-0">
           <button
             type="button"
             onClick={() => setSectionMode('calculators')}
             className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               sectionMode === 'calculators'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Formula Calculators (6)
@@ -321,8 +345,8 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             onClick={() => setSectionMode('examples')}
             className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               sectionMode === 'examples'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Worked Exam Bank (12)
@@ -336,38 +360,52 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
       {sectionMode === 'calculators' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Calculator selector sidebar */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-3 space-y-1">
-            {CALCULATORS.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setActiveCalc(c.id)}
-                className={`cursor-pointer w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                  activeCalc === c.id
-                    ? 'bg-sky-50 text-sky-900 font-semibold border border-sky-200'
-                    : 'text-slate-700 hover:bg-slate-50 border border-transparent'
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-1">
+            {CALCULATORS.map((c) => {
+              const isHighlighted = highlightedCalcId === c.id;
+              return (
+                <button
+                  key={c.id}
+                  id={`ece423-calc-btn-${c.id}`}
+                  type="button"
+                  onClick={() => setActiveCalc(c.id)}
+                  className={`cursor-pointer w-full rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
+                    activeCalc === c.id
+                      ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 font-semibold border border-sky-200 dark:border-sky-800/70'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 border border-transparent'
+                  } ${
+                    isHighlighted
+                      ? 'ring-2 ring-sky-500 dark:ring-sky-400'
+                      : ''
+                  }`}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Active calculator inputs + algebraic substitution steps */}
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+          <div
+            className={`lg:col-span-8 rounded-xl border bg-white dark:bg-slate-900 p-6 space-y-6 transition-all ${
+              highlightedCalcId === activeCalc
+                ? 'border-sky-500 ring-2 ring-sky-500/80 dark:ring-sky-400/80'
+                : 'border-slate-200 dark:border-slate-800'
+            }`}
+          >
             {activeCalc === 'pcm_snr' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     PCM Bit Rate, Quantization SQNR &amp; Threshold Effect
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Computes Nyquist sampling, bit rate, quantization SNR, and overall channel-degraded SNR.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Signal Bandwidth fm (kHz)</span>
                     <input
                       type="number"
@@ -375,10 +413,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       step={0.5}
                       value={c1Fm}
                       onChange={(e) => setC1Fm(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Oversampling Above Nyquist (%)</span>
                     <input
                       type="number"
@@ -386,10 +424,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       step={5}
                       value={c1OverPct}
                       onChange={(e) => setC1OverPct(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Bits per Sample (n)</span>
                     <input
                       type="number"
@@ -399,10 +437,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       onChange={(e) =>
                         setC1Bits(Math.min(16, Math.max(1, parseInt(e.target.value, 10) || 1)))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Bit Error Probability Pe = 10^(exp)</span>
                     <input
                       type="number"
@@ -413,31 +451,31 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       onChange={(e) =>
                         setC1PeExp(Math.min(-1, Math.max(-9, Number(e.target.value) || -5)))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Step 1 · Nyquist &amp; Sampling Rate: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 1 · Nyquist &amp; Sampling Rate: </span>
                       f_Nyq = 2 × {c1Fm} = {calc1Result.fNyq.toFixed(2)} kHz → fs = {calc1Result.fs.toFixed(2)} kHz
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 2 · PCM Bit Rate: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 2 · PCM Bit Rate: </span>
                       Rb = n × fs = {c1Bits} × {calc1Result.fs.toFixed(2)} ={' '}
-                      <strong className="text-sky-700">{calc1Result.rb.toFixed(2)} kbps</strong>
+                      <strong className="text-sky-700 dark:text-sky-300">{calc1Result.rb.toFixed(2)} kbps</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 3 · Quantization SQNR: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 3 · Quantization SQNR: </span>
                       6.02({c1Bits}) + 1.76 ={' '}
-                      <strong className="text-slate-950">{calc1Result.sqnrDb.toFixed(2)} dB</strong>
+                      <strong className="text-slate-950 dark:text-slate-50">{calc1Result.sqnrDb.toFixed(2)} dB</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 4 · Overall SNR (with Pe = 10^{c1PeExp}): </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 4 · Overall SNR (with Pe = 10^{c1PeExp}): </span>
                       1.5 / (2^(-{2 * c1Bits}) + 4 × {calc1Result.pe.toExponential(1)}) ={' '}
-                      <strong className={calc1Result.inThresholdRegion ? 'text-red-700' : 'text-emerald-700'}>
+                      <strong className={calc1Result.inThresholdRegion ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>
                         {calc1Result.totalSnrDb.toFixed(2)} dB
                       </strong>{' '}
                       ({calc1Result.inThresholdRegion ? 'PAST THRESHOLD — bit errors dominate' : 'ABOVE THRESHOLD — nominal'})
@@ -450,26 +488,26 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             {activeCalc === 'tdm_frame' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     TDM Frame Multiplexer &amp; Bit Timing
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Calculates bits per frame, frame period Tf, aggregate line rate Rb, and bit duration Tb.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Number of Channels (N_ch)</span>
                     <input
                       type="number"
                       min={1}
                       value={c2Channels}
                       onChange={(e) => setC2Channels(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Channel Sampling Rate fs (kHz)</span>
                     <input
                       type="number"
@@ -477,10 +515,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       step={0.5}
                       value={c2Fs}
                       onChange={(e) => setC2Fs(Math.max(0.5, Number(e.target.value) || 1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Bits per Channel Sample (n)</span>
                     <input
                       type="number"
@@ -488,39 +526,39 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       max={16}
                       value={c2Bits}
                       onChange={(e) => setC2Bits(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Sync / Framing Bits per Frame</span>
                     <input
                       type="number"
                       min={0}
                       value={c2SyncBits}
                       onChange={(e) => setC2SyncBits(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Step 1 · Bits / Frame: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 1 · Bits / Frame: </span>
                       ({c2Channels} × {c2Bits}) + {c2SyncBits} ={' '}
                       <strong>{calc2Result.bitsPerFrame} bits/frame</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 2 · Frame Duration Tf: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 2 · Frame Duration Tf: </span>
                       1 / {c2Fs} kHz = <strong>{calc2Result.tfUs.toFixed(2)} μs</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 3 · Aggregate Line Rate Rb: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 3 · Aggregate Line Rate Rb: </span>
                       {calc2Result.bitsPerFrame} × {c2Fs} kHz ={' '}
-                      <strong className="text-sky-700">{calc2Result.rbMbps.toFixed(4)} Mbps</strong>
+                      <strong className="text-sky-700 dark:text-sky-300">{calc2Result.rbMbps.toFixed(4)} Mbps</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 4 · Bit Duration Tb: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 4 · Bit Duration Tb: </span>
                       1 / Rb = <strong>{calc2Result.tbNs.toFixed(2)} ns</strong>
                     </div>
                   </div>
@@ -531,16 +569,16 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             {activeCalc === 'companding' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     μ-Law &amp; A-Law Companding Output Solver
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Evaluates normalized compressor output y and low-level amplitude boost.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Law Standard</span>
                     <select
                       value={c3Type}
@@ -549,13 +587,13 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                         setC3Type(val);
                         setC3Param(val === 'mu' ? 255 : 87.6);
                       }}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-900"
                     >
                       <option value="mu">μ-Law (North America)</option>
                       <option value="a">A-Law (ITU-T Europe)</option>
                     </select>
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>{c3Type === 'mu' ? 'μ Parameter' : 'A Parameter'}</span>
                     <input
                       type="number"
@@ -563,10 +601,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={1}
                       value={c3Param}
                       onChange={(e) => setC3Param(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Normalized Input x ∈ [-1, 1]</span>
                     <input
                       type="number"
@@ -577,15 +615,15 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       onChange={(e) =>
                         setC3X(Math.min(1, Math.max(-1, Number(e.target.value) || 0)))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Governing Formula: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Governing Formula: </span>
                       {c3Type === 'mu'
                         ? 'y = sgn(x) · ln(1 + μ|x|) / ln(1 + μ)'
                         : Math.abs(c3X) < 1 / c3Param
@@ -593,11 +631,11 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                         : 'Segment 2 (|x| ≥ 1/A): y = sgn(x) · (1 + ln(A|x|)) / (1 + ln A)'}
                     </div>
                     <div>
-                      <span className="text-slate-500">Compressed Output y: </span>
-                      <strong className="text-sky-700">{calc3Result.y.toFixed(5)}</strong>
+                      <span className="text-slate-500 dark:text-slate-400">Compressed Output y: </span>
+                      <strong className="text-sky-700 dark:text-sky-300">{calc3Result.y.toFixed(5)}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Weak-Signal Step Boost |y/x|: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Weak-Signal Step Boost |y/x|: </span>
                       <strong>
                         {calc3Result.gain.toFixed(2)}× (+{calc3Result.gainDb.toFixed(2)} dB)
                       </strong>
@@ -610,16 +648,16 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             {activeCalc === 'shannon' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     Shannon-Hartley Channel Capacity Calculator
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Converts SNR from dB to linear ratio and computes theoretical upper capacity C.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Channel Bandwidth B (kHz)</span>
                     <input
                       type="number"
@@ -627,34 +665,34 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       step={0.2}
                       value={c4BwKhz}
                       onChange={(e) => setC4BwKhz(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Channel SNR (dB)</span>
                     <input
                       type="number"
                       step={1}
                       value={c4SnrDb}
                       onChange={(e) => setC4SnrDb(Number(e.target.value) || 0)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Step 1 · Linear S/N: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 1 · Linear S/N: </span>
                       10^({c4SnrDb}/10) = <strong>{calc4Result.snrLin.toFixed(3)}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 2 · Channel Capacity C: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 2 · Channel Capacity C: </span>
                       {c4BwKhz} kHz × log2(1 + {calc4Result.snrLin.toFixed(3)}) ={' '}
-                      <strong className="text-sky-700">{calc4Result.capKbps.toFixed(3)} kbps</strong>
+                      <strong className="text-sky-700 dark:text-sky-300">{calc4Result.capKbps.toFixed(3)} kbps</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 3 · Max Spectral Efficiency C/B: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 3 · Max Spectral Efficiency C/B: </span>
                       <strong>{calc4Result.eta.toFixed(3)} bps/Hz</strong>
                     </div>
                   </div>
@@ -665,16 +703,16 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             {activeCalc === 'delta_mod' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     Delta Modulation Slope-Overload &amp; Noise Calculator
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Checks Δ · fs ≥ 2π · fm · Am and computes filtered granular noise power &amp; SNR.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Amplitude Am (V)</span>
                     <input
                       type="number"
@@ -682,10 +720,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={0.1}
                       value={c5Am}
                       onChange={(e) => setC5Am(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Message Freq fm (kHz)</span>
                     <input
                       type="number"
@@ -693,10 +731,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={0.1}
                       value={c5FmKhz}
                       onChange={(e) => setC5FmKhz(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>DM Sampling fs (kHz)</span>
                     <input
                       type="number"
@@ -704,10 +742,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={1}
                       value={c5FsKhz}
                       onChange={(e) => setC5FsKhz(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Step Size Δ (V)</span>
                     <input
                       type="number"
@@ -715,10 +753,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={0.01}
                       value={c5Delta}
                       onChange={(e) => setC5Delta(Math.max(0.01, Number(e.target.value) || 0.01))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>LPF Bandwidth W (kHz)</span>
                     <input
                       type="number"
@@ -726,30 +764,30 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={0.5}
                       value={c5WKhz}
                       onChange={(e) => setC5WKhz(Math.max(0.5, Number(e.target.value) || 0.5))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Step 1 · Max Input Slope: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 1 · Max Input Slope: </span>
                       2π × {c5FmKhz * 1000} × {c5Am} ={' '}
                       <strong>{calc5Result.maxSlope.toFixed(1)} V/s</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 2 · Min Step Size Δ_min: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 2 · Min Step Size Δ_min: </span>
                       {calc5Result.maxSlope.toFixed(1)} / {c5FsKhz * 1000} ={' '}
-                      <strong className="text-sky-700">{calc5Result.minDelta.toFixed(4)} V</strong>{' '}
+                      <strong className="text-sky-700 dark:text-sky-300">{calc5Result.minDelta.toFixed(4)} V</strong>{' '}
                       ({calc5Result.overloaded ? 'SLOPE OVERLOAD — increase Δ or fs' : 'NO SLOPE OVERLOAD'})
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 3 · Granular Noise Power Nq: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 3 · Granular Noise Power Nq: </span>
                       (Δ²·W)/(3·fs) = <strong>{calc5Result.nq.toFixed(5)} V²</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 4 · Baseband DM SNR: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 4 · Baseband DM SNR: </span>
                       10·log10((Am²/2) / Nq) = <strong>{calc5Result.snrDb.toFixed(2)} dB</strong>
                     </div>
                   </div>
@@ -760,21 +798,21 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             {activeCalc === 'modulation' && (
               <>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                     Digital Modulation Bandwidth, Spectral Efficiency &amp; BER
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Computes baud rate Rs, null-to-null passband bandwidth, η, and bit error probability Pb.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Modulation Scheme</span>
                     <select
                       value={c6Scheme}
                       onChange={(e) => setC6Scheme(e.target.value as DigitalModScheme)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-900"
                     >
                       {(Object.keys(MODULATION_CATALOG) as DigitalModScheme[]).map((s) => (
                         <option key={s} value={s}>
@@ -783,7 +821,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       ))}
                     </select>
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Bit Rate Rb (Mbps)</span>
                     <input
                       type="number"
@@ -791,10 +829,10 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       min={0.1}
                       value={c6RbMbps}
                       onChange={(e) => setC6RbMbps(Math.max(0.1, Number(e.target.value) || 0.1))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
-                  <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                     <span>Eb / N0 (dB)</span>
                     <input
                       type="number"
@@ -803,29 +841,29 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       max={20}
                       value={c6EbNoDb}
                       onChange={(e) => setC6EbNoDb(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm"
                     />
                   </label>
                 </div>
 
                 {!hideSteps && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 font-mono text-xs text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2.5 font-mono text-xs text-slate-800 dark:text-slate-200">
                     <div>
-                      <span className="text-slate-500">Step 1 · Symbol Rate (Rs = Rb / k): </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 1 · Symbol Rate (Rs = Rb / k): </span>
                       {c6RbMbps} Mbps / {calc6Result.k} ={' '}
                       <strong>{calc6Result.rsMBaud.toFixed(2)} MBaud</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 2 · Null-to-Null Bandwidth: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 2 · Null-to-Null Bandwidth: </span>
                       <strong>{calc6Result.bNullMhz.toFixed(2)} MHz</strong> ({calc6Result.info.bandwidthFormula})
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 3 · Spectral Efficiency (η = Rb / B): </span>
+                      <span className="text-slate-500 dark:text-slate-400">Step 3 · Spectral Efficiency (η = Rb / B): </span>
                       <strong>{calc6Result.eta.toFixed(2)} bps/Hz</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Step 4 · Error Probability ({calc6Result.info.berFormulaLabel}): </span>
-                      <strong className="text-sky-700">{formatSci(calc6Result.ber)}</strong>
+                      <span className="text-slate-500 dark:text-slate-400">Step 4 · Error Probability ({calc6Result.info.berFormulaLabel}): </span>
+                      <strong className="text-sky-700 dark:text-sky-300">{formatSci(calc6Result.ber)}</strong>
                     </div>
                   </div>
                 )}
@@ -833,20 +871,20 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
             )}
 
             {/* Self-Check Hand Calculation Verifier */}
-            <div className="border-t border-slate-200 pt-5 space-y-3">
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-950">
+                  <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                     Test Yourself: Verify Hand Calculation
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Hide steps, compute <strong>{activeCalcMeta.targetPrompt}</strong> on paper, and verify—errors automatically log to Weak Topics.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setHideSteps((prev) => !prev)}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 shrink-0"
                 >
                   {hideSteps ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   <span>{hideSteps ? 'Reveal Steps' : 'Hide Steps'}</span>
@@ -854,9 +892,9 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
               </div>
 
               {hideSteps && (
-                <div className="rounded-lg border border-slate-200 bg-slate-100/70 px-4 py-3 text-xs text-slate-600">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/70 px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
                   Derivation steps hidden for self-testing. Enter your computed{' '}
-                  <span className="font-mono font-semibold text-slate-800">
+                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                     {activeCalcMeta.targetPrompt}
                   </span>{' '}
                   below or click Reveal Steps.
@@ -870,11 +908,11 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                   value={userGuess}
                   onChange={(e) => setUserGuess(e.target.value)}
                   placeholder={`Enter ${activeCalcMeta.targetPrompt}`}
-                  className="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950 focus:border-sky-600 focus:outline-none"
+                  className="flex-1 min-w-[200px] rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50 focus:border-sky-600 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+                  className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 whitespace-nowrap shrink-0"
                 >
                   Verify Answer
                 </button>
@@ -884,8 +922,8 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                 <div
                   className={`flex items-start gap-2 rounded-lg border p-3 text-xs font-medium ${
                     checkFeedback.status === 'pass'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-red-200 bg-red-50 text-red-800'
+                      ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                      : 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-300'
                   }`}
                 >
                   {checkFeedback.status === 'pass' ? (
@@ -907,7 +945,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
       {sectionMode === 'examples' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'all', label: 'All (12)' },
                 { id: SyllabusModule.PCM, label: 'PCM Systems (4)' },
@@ -920,15 +958,15 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                   onClick={() => setExampleModuleFilter(tab.id as 'all' | SyllabusModule)}
                   className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     exampleModuleFilter === tab.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
-            <span className="font-mono text-xs text-slate-600 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               {masteredExamples.length} / {WORKED_EXAMPLES.length} Mastered
             </span>
           </div>
@@ -941,7 +979,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4 p-5">
                     <div className="flex items-start gap-3">
@@ -949,29 +987,29 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                         type="button"
                         onClick={() => onToggleMastered(ex.id)}
                         aria-label={`Mark ${ex.title} mastered`}
-                        className="cursor-pointer mt-0.5 text-slate-400 hover:text-emerald-600 shrink-0"
+                        className="cursor-pointer mt-0.5 text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-300 shrink-0"
                       >
                         {isMastered ? (
-                          <CheckCircle2 className="animate-master-pop h-5 w-5 text-emerald-600" />
+                          <CheckCircle2 className="animate-master-pop h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                         ) : (
                           <Circle className="h-5 w-5" />
                         )}
                       </button>
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                           <span>{MODULE_META[ex.module].title}</span>
                           <span aria-hidden="true">·</span>
                           <span
                             className={
                               ex.catRelevance === 'CAT High-Yield'
-                                ? 'font-semibold text-amber-700'
-                                : 'text-slate-600'
+                                ? 'font-semibold text-amber-700 dark:text-amber-300'
+                                : 'text-slate-600 dark:text-slate-400'
                             }
                           >
                             {ex.catRelevance}
                           </span>
                         </div>
-                        <h3 className="text-base font-semibold text-slate-950 mt-0.5">
+                        <h3 className="text-base font-semibold text-slate-950 dark:text-slate-50 mt-0.5">
                           {ex.title}
                         </h3>
                       </div>
@@ -996,8 +1034,8 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                         }}
                         className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           isFlaggedWeak
-                            ? 'border-red-300 bg-red-50 text-red-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-red-300 dark:border-red-700/70 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         <AlertTriangle className="h-3.5 w-3.5" />
@@ -1007,7 +1045,7 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setExpandedExample(isOpen ? '' : ex.id)}
-                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 shrink-0"
+                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 shrink-0"
                       >
                         <span>{isOpen ? 'Hide Solution' : 'Solve & View Steps'}</span>
                         {isOpen ? (
@@ -1020,31 +1058,31 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                   </div>
 
                   {isOpen && (
-                    <div className="border-t border-slate-200 bg-slate-50/50 p-5 space-y-5">
-                      <p className="text-sm leading-relaxed text-slate-800 font-medium">
+                    <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-5 space-y-5">
+                      <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-medium">
                         {ex.problemStatement}
                       </p>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                        <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-1.5">
-                          <h4 className="font-semibold text-slate-900">Given</h4>
-                          <ul className="space-y-1 font-mono text-slate-700">
+                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-1.5">
+                          <h4 className="font-semibold text-slate-900 dark:text-slate-100">Given</h4>
+                          <ul className="space-y-1 font-mono text-slate-700 dark:text-slate-300">
                             {ex.given.map((g) => (
                               <li key={g}>{g}</li>
                             ))}
                           </ul>
                         </div>
-                        <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-1.5">
-                          <h4 className="font-semibold text-slate-900">Find</h4>
-                          <ul className="space-y-1 font-mono text-slate-700">
+                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-1.5">
+                          <h4 className="font-semibold text-slate-900 dark:text-slate-100">Find</h4>
+                          <ul className="space-y-1 font-mono text-slate-700 dark:text-slate-300">
                             {ex.find.map((f) => (
                               <li key={f}>{f}</li>
                             ))}
                           </ul>
                         </div>
-                        <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-1.5">
-                          <h4 className="font-semibold text-slate-900">Governing Equations</h4>
-                          <ul className="space-y-1 font-mono text-sky-800">
+                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-1.5">
+                          <h4 className="font-semibold text-slate-900 dark:text-slate-100">Governing Equations</h4>
+                          <ul className="space-y-1 font-mono text-sky-800 dark:text-sky-300">
                             {ex.governingEquations.map((eq) => (
                               <li key={eq}>{eq}</li>
                             ))}
@@ -1053,16 +1091,16 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       </div>
 
                       <div className="space-y-2.5">
-                        <h4 className="text-xs font-semibold text-slate-900">
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                           Step-by-Step Solution
                         </h4>
-                        <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
+                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
                           {ex.steps.map((st) => (
                             <div key={st.label} className="p-3.5 space-y-1">
-                              <div className="text-xs font-semibold text-slate-700">{st.label}</div>
-                              <div className="font-mono text-xs text-slate-950">{st.calculation}</div>
+                              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">{st.label}</div>
+                              <div className="font-mono text-xs text-slate-950 dark:text-slate-50">{st.calculation}</div>
                               {st.note && (
-                                <div className="text-xs text-slate-500">{st.note}</div>
+                                <div className="text-xs text-slate-500 dark:text-slate-400">{st.note}</div>
                               )}
                             </div>
                           ))}
@@ -1070,15 +1108,15 @@ export const SolverFormulasView: React.FC<SolverFormulasViewProps> = ({
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5">
-                          <div className="font-semibold text-emerald-900">Final Answer</div>
-                          <div className="mt-1 font-mono font-semibold text-emerald-800">
+                        <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-3.5">
+                          <div className="font-semibold text-emerald-900 dark:text-emerald-200">Final Answer</div>
+                          <div className="mt-1 font-mono font-semibold text-emerald-800 dark:text-emerald-300">
                             {ex.finalAnswer}
                           </div>
                         </div>
-                        <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5">
-                          <div className="font-semibold text-amber-900">Common CAT / Exam Trap</div>
-                          <div className="mt-1 text-amber-900">{ex.examTrap}</div>
+                        <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 p-3.5">
+                          <div className="font-semibold text-amber-900 dark:text-amber-200">Common CAT / Exam Trap</div>
+                          <div className="mt-1 text-amber-900 dark:text-amber-200">{ex.examTrap}</div>
                         </div>
                       </div>
                     </div>

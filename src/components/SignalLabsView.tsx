@@ -24,11 +24,13 @@ import {
   LabType,
   LineCodingScheme,
 } from '../types/ece423';
+import { SearchHighlightTarget } from '../types/knowledgeGraph';
 
 interface SignalLabsViewProps {
   activeLab: LabType;
   onSelectLab: (lab: LabType) => void;
   onOpenTheory?: (subTab?: 'principles' | 'timeline' | 'essays') => void;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 const LAB_TABS: { id: LabType; label: string }[] = [
@@ -43,7 +45,28 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
   activeLab,
   onSelectLab,
   onOpenTheory,
+  highlightTarget,
 }) => {
+  const [highlightedLabId, setHighlightedLabId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === 'ece423') {
+      setHighlightedLabId(highlightTarget.targetId);
+      const scrollTimer = window.setTimeout(() => {
+        document
+          .getElementById(`ece423-lab-tab-${highlightTarget.targetId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedLabId((cur) => (cur === highlightTarget.targetId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget]);
+
   // Lab 1: Sampling & PCM
   const [fm, setFm] = useState(2.0); // kHz
   const [fs, setFs] = useState(6.0); // kHz
@@ -442,28 +465,34 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
       {/* Lab selector header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Interactive Signal &amp; Modulation Labs
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Manipulate physical parameters to observe sampling, aliasing, companding, line sync, slope overload, and I/Q noise scatter live.
           </p>
         </div>
       </div>
 
       {/* Segmented Lab Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1.5">
         {LAB_TABS.map((tab) => {
           const active = activeLab === tab.id;
+          const isHighlighted = highlightedLabId === tab.id;
           return (
             <button
               key={tab.id}
+              id={`ece423-lab-tab-${tab.id}`}
               type="button"
               onClick={() => onSelectLab(tab.id)}
-              className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              } ${
+                isHighlighted
+                  ? 'ring-2 ring-sky-500 dark:ring-sky-400 ring-offset-1 dark:ring-offset-slate-900'
+                  : ''
               }`}
             >
               {tab.label}
@@ -472,27 +501,35 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
         })}
       </div>
 
+      <div
+        className={`rounded-2xl transition-all ${
+          highlightedLabId === activeLab
+            ? 'ring-2 ring-sky-500/80 dark:ring-sky-400/80 ring-offset-2 dark:ring-offset-slate-950 p-1 -m-1'
+            : ''
+        }`}
+      >
+
       {/* ================================================================== */}
       {/* LAB 1: NYQUIST SAMPLING, ALIASING & PCM QUANTIZATION               */}
       {/* ================================================================== */}
       {activeLab === LabType.SAMPLING_PCM && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Zone: Interactive Stage (65%) */}
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Time-Domain Sampling &amp; Quantization Oscilloscope
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Solid blue: analog input m(t) · Dashed amber: reconstructed wave · Stepped emerald: {nBits}-bit quantized PCM
                 </p>
               </div>
               <div
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
                   pcmMath.isAliased
-                    ? 'border-red-200 bg-red-50 text-red-700'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300'
+                    : 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
                 }`}
               >
                 {pcmMath.isAliased ? (
@@ -511,7 +548,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
 
             <svg
               viewBox="0 0 720 320"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Nyquist sampling and PCM quantization waveform plot"
             >
@@ -523,7 +560,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                   y1={20}
                   x2={50 + frac * 640}
                   y2={280}
-                  stroke="#e2e8f0"
+                  stroke="var(--theme-chart-grid)"
                   strokeWidth="1"
                 />
               ))}
@@ -536,14 +573,14 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                       y1={y}
                       x2={690}
                       y2={y}
-                      stroke={v === 0 ? '#94a3b8' : '#e2e8f0'}
+                      stroke={v === 0 ? '#94a3b8' : 'var(--theme-chart-grid)'}
                       strokeWidth={v === 0 ? '1.2' : '1'}
                     />
                     <text
                       x={42}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 font-mono text-[10px]"
+                      className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]"
                     >
                       {v.toFixed(1)}V
                     </text>
@@ -563,7 +600,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                     y1={y}
                     x2={690}
                     y2={y}
-                    stroke="#cbd5e1"
+                    stroke="var(--theme-border)"
                     strokeDasharray="2 4"
                     strokeWidth="0.7"
                   />
@@ -632,11 +669,11 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                       y1={150}
                       x2={x}
                       y2={y}
-                      stroke="#0f172a"
+                      stroke="var(--theme-wire)"
                       strokeOpacity="0.35"
                       strokeWidth="1"
                     />
-                    <circle cx={x} cy={y} r="3.5" fill="#0f172a" />
+                    <circle cx={x} cy={y} r="3.5" fill="var(--theme-text)" />
                   </g>
                 );
               })}
@@ -646,25 +683,25 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 x={370}
                 y={305}
                 textAnchor="middle"
-                className="fill-slate-600 font-mono text-[11px]"
+                className="fill-slate-600 dark:fill-slate-400 font-mono text-[11px]"
               >
                 Time Window: 0.0 ms to 1.0 ms
               </text>
             </svg>
 
             {/* Encoded PCM Bitstream preview */}
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
                 <span>Encoded PCM Output Words (First 8 Samples)</span>
                 <span className="font-mono tabular-nums">
                   {pcmMath.levels} Levels ({nBits} bits/sample)
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2 font-mono text-xs font-semibold text-slate-900">
+              <div className="flex flex-wrap gap-2 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {pcmMath.samples.slice(0, 8).map((s, idx) => (
                   <span
                     key={`code-${idx}`}
-                    className="rounded border border-slate-200 bg-white px-2 py-1 tabular-nums"
+                    className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 tabular-nums"
                   >
                     S{idx}: {s.code}
                   </span>
@@ -674,13 +711,13 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
           </div>
 
           {/* Right Zone: Control & Concept Deck (35%) */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-semibold text-slate-950">Parameter Controls</h3>
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">Parameter Controls</h3>
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{isPlaying ? 'Pause' : 'Sweep'}</span>
@@ -689,9 +726,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
 
             <div className="space-y-4">
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Signal Frequency (fm)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{fm.toFixed(1)} kHz</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{fm.toFixed(1)} kHz</span>
                 </div>
                 <input
                   type="range"
@@ -705,9 +742,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Sampling Rate (fs)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{fs.toFixed(1)} kHz</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{fs.toFixed(1)} kHz</span>
                 </div>
                 <input
                   type="range"
@@ -721,9 +758,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Quantizer Bit Depth (n)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{nBits} bits</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{nBits} bits</span>
                 </div>
                 <input
                   type="range"
@@ -737,9 +774,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Input Amplitude (Am)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{amplitude.toFixed(2)} V</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{amplitude.toFixed(2)} V</span>
                 </div>
                 <input
                   type="range"
@@ -754,49 +791,49 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </div>
 
             {/* Live telemetry readout */}
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-600">Nyquist Rate (2·fm)</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Nyquist Rate (2·fm)</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {pcmMath.nyquistRate.toFixed(1)} kHz
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Step Size (Δ)</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Step Size (Δ)</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {pcmMath.stepSize.toFixed(4)} V
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">PCM Bit Rate (Rb = n·fs)</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">PCM Bit Rate (Rb = n·fs)</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {pcmMath.bitRate.toFixed(1)} kbps
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Theoretical SQNR</span>
-                <span className="font-mono font-semibold tabular-nums text-sky-700">
+                <span className="text-slate-600 dark:text-slate-400">Theoretical SQNR</span>
+                <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                   {pcmMath.sqnrDb.toFixed(2)} dB
                 </span>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-600">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <strong>Exam Insight:</strong> Drop <em>fs</em> below 2·<em>fm</em> to watch the dashed amber alias frequency appear. Increasing <em>n</em> by 1 bit halves Δ and adds +6.02 dB SQNR.
             </p>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Historical Context · 1928–1948
               </div>
-              <p className="leading-relaxed text-slate-600">
+              <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                 <strong>Harry Nyquist</strong> (1928) and <strong>Vladimir Kotelnikov</strong> (1933) proved bandlimited reconstruction, <strong>Alec Reeves</strong> patented PCM in 1937, and <strong>William Bennett</strong> derived the Δ²/12 noise law in 1948.
               </p>
               {onOpenTheory && (
                 <button
                   type="button"
                   onClick={() => onOpenTheory('timeline')}
-                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                 >
                   <span>Read History &amp; Theory</span>
                   <ArrowRight className="h-3 w-3" />
@@ -812,24 +849,24 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === LabType.COMPANDING && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Logarithmic Compressor Characteristic y = F(x)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Blue curve: non-linear companding · Dashed gray: linear uniform quantizer · Vertical ticks: effective step density
                 </p>
               </div>
-              <span className="font-mono text-xs font-semibold text-sky-700">
+              <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
                 {compMode === 'mu' ? `μ = ${muVal} (North America / Japan)` : `A = ${aVal} (ITU-T Europe)`}
               </span>
             </div>
 
             <svg
               viewBox="0 0 640 340"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Companding transfer curve plot"
             >
@@ -844,7 +881,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 width={400}
                 height={260}
                 fill="none"
-                stroke="#cbd5e1"
+                stroke="var(--theme-border)"
                 strokeDasharray="4 4"
               />
 
@@ -913,30 +950,30 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 cy={170 - compMath.compressedY * 130}
                 r="5.5"
                 fill="#d97706"
-                stroke="#ffffff"
+                stroke="var(--theme-surface)"
                 strokeWidth="1.5"
               />
 
-              <text x={530} y={174} className="fill-slate-600 font-mono text-[11px]">
+              <text x={530} y={174} className="fill-slate-600 dark:fill-slate-400 font-mono text-[11px]">
                 +1.0 (x)
               </text>
-              <text x={326} y={35} className="fill-slate-600 font-mono text-[11px]">
+              <text x={326} y={35} className="fill-slate-600 dark:fill-slate-400 font-mono text-[11px]">
                 +1.0 (y)
               </text>
             </svg>
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <h3 className="text-sm font-semibold text-slate-950 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
               Companding Controls
             </h3>
 
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               <button
                 type="button"
                 onClick={() => setCompMode('mu')}
                 className={`cursor-pointer rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                  compMode === 'mu' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                  compMode === 'mu' ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 μ-Law
@@ -945,7 +982,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 type="button"
                 onClick={() => setCompMode('a')}
                 className={`cursor-pointer rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                  compMode === 'a' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                  compMode === 'a' ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 A-Law
@@ -954,9 +991,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
 
             {compMode === 'mu' ? (
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Compression Factor (μ)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{muVal}</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{muVal}</span>
                 </div>
                 <input
                   type="range"
@@ -970,9 +1007,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
             ) : (
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Compression Factor (A)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{aVal.toFixed(1)}</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{aVal.toFixed(1)}</span>
                 </div>
                 <input
                   type="range"
@@ -987,9 +1024,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             )}
 
             <label className="block space-y-1.5">
-              <div className="flex justify-between text-xs font-medium text-slate-700">
+              <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                 <span>Normalized Input Sample (x)</span>
-                <span className="font-mono tabular-nums text-slate-950">
+                <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">
                   {testInputX.toFixed(2)}
                 </span>
               </div>
@@ -1004,43 +1041,43 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               />
             </label>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-600">Compressed Output y</span>
-                <span className="font-mono font-semibold tabular-nums text-sky-700">
+                <span className="text-slate-600 dark:text-slate-400">Compressed Output y</span>
+                <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                   {compMath.compressedY.toFixed(4)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Expanded Recovery x̂</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Expanded Recovery x̂</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {compMath.expandedX.toFixed(4)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Amplitude Gain |y / x|</span>
-                <span className="font-mono font-semibold tabular-nums text-emerald-700">
+                <span className="text-slate-600 dark:text-slate-400">Amplitude Gain |y / x|</span>
+                <span className="font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                   {compMath.gainRatio.toFixed(2)}× ({compMath.gainDb.toFixed(1)} dB)
                 </span>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-600">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <strong>Look at the green ticks on +x:</strong> Logarithmic compression packs quantization steps densely near 0 V so quiet speech samples experience far smaller step errors.
             </p>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Historical Context · 1957–1962
               </div>
-              <p className="leading-relaxed text-slate-600">
+              <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                 <strong>Bernard Smith</strong> (Bell Labs, 1957) formalized μ-Law instantaneous companding while <strong>K. W. Cattermole</strong> shaped European A-Law, letting 8-bit speech match 12–13-bit linear PCM.
               </p>
               {onOpenTheory && (
                 <button
                   type="button"
                   onClick={() => onOpenTheory('timeline')}
-                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                 >
                   <span>Read History &amp; Theory</span>
                   <ArrowRight className="h-3 w-3" />
@@ -1056,21 +1093,21 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === LabType.LINE_CODING && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   {lineMath.info.name} Baseband Waveform
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Bit sequence: <span className="font-mono font-semibold text-slate-800">{cleanBits}</span>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Bit sequence: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{cleanBits}</span>
                 </p>
               </div>
               <div
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
                   lineMath.syncRisk.startsWith('SYNC RISK')
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                    : 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
                 }`}
               >
                 {lineMath.syncRisk.startsWith('SYNC RISK') ? (
@@ -1084,7 +1121,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
 
             <svg
               viewBox="0 0 720 280"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Baseband line coding voltage waveform"
             >
@@ -1098,14 +1135,14 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                       y1={y}
                       x2={695}
                       y2={y}
-                      stroke={v === 0 ? '#64748b' : '#e2e8f0'}
+                      stroke={v === 0 ? 'var(--theme-muted)' : 'var(--theme-chart-grid)'}
                       strokeWidth={v === 0 ? '1.2' : '1'}
                     />
                     <text
                       x={46}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 font-mono text-[11px]"
+                      className="fill-slate-500 dark:fill-slate-400 font-mono text-[11px]"
                     >
                       {v === 1 ? '+V' : v === -1 ? '-V' : '0V'}
                     </text>
@@ -1124,21 +1161,21 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                       y1={40}
                       x2={x}
                       y2={245}
-                      stroke="#cbd5e1"
+                      stroke="var(--theme-border)"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={x + slotW / 2}
                       y={28}
                       textAnchor="middle"
-                      className="fill-slate-900 font-mono text-xs font-semibold"
+                      className="fill-slate-900 dark:fill-slate-100 font-mono text-xs font-semibold"
                     >
                       {b}
                     </text>
                   </g>
                 );
               })}
-              <line x1={695} y1={40} x2={695} y2={245} stroke="#cbd5e1" strokeDasharray="3 3" />
+              <line x1={695} y1={40} x2={695} y2={245} stroke="var(--theme-border)" strokeDasharray="3 3" />
 
               {/* Waveform trace */}
               <path
@@ -1160,18 +1197,18 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               />
             </svg>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 text-xs text-slate-700 dark:text-slate-300">
               {lineMath.info.description}
             </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <h3 className="text-sm font-semibold text-slate-950 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
               Bitstream &amp; Line Code Selector
             </h3>
 
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Binary Input (up to 14 bits)
               </label>
               <input
@@ -1179,7 +1216,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 value={bitString}
                 maxLength={14}
                 onChange={(e) => setBitString(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950 focus:border-sky-600 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50 focus:border-sky-600 focus:outline-none"
                 placeholder="e.g. 1011000110"
               />
               <div className="flex gap-2">
@@ -1191,7 +1228,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                     ).join('');
                     setBitString(rand);
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                 >
                   <Shuffle className="h-3.5 w-3.5" />
                   <span>Randomize</span>
@@ -1199,7 +1236,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setBitString('1000000011')}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Long 0-Run Test</span>
@@ -1208,7 +1245,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-700">Encoding Scheme</span>
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">Encoding Scheme</span>
               <div className="grid grid-cols-1 gap-1.5">
                 {(Object.keys(LINE_CODE_INFO) as LineCodingScheme[]).map((scheme) => (
                   <button
@@ -1217,8 +1254,8 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                     onClick={() => setLineScheme(scheme)}
                     className={`cursor-pointer rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                       lineScheme === scheme
-                        ? 'border-sky-600 bg-sky-50 text-sky-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     {LINE_CODE_INFO[scheme].name}
@@ -1227,45 +1264,45 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-slate-600">Measured DC Avg</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Measured DC Avg</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {lineMath.dcAvg.toFixed(2)} V
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-600">Clock Recovery</span>
-                <span className="font-medium text-right text-slate-900">
+                <span className="text-slate-600 dark:text-slate-400">Clock Recovery</span>
+                <span className="font-medium text-right text-slate-900 dark:text-slate-100">
                   {lineMath.info.clockRecovery}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-600">Error Detection</span>
-                <span className="font-medium text-right text-slate-900">
+                <span className="text-slate-600 dark:text-slate-400">Error Detection</span>
+                <span className="font-medium text-right text-slate-900 dark:text-slate-100">
                   {lineMath.info.errorDetection}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-600">Bandwidth</span>
-                <span className="font-mono font-semibold text-sky-700">
+                <span className="text-slate-600 dark:text-slate-400">Bandwidth</span>
+                <span className="font-mono font-semibold text-sky-700 dark:text-sky-300">
                   {lineMath.info.bandwidthFactor}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Historical Context · 1962 T1 &amp; Ethernet
               </div>
-              <p className="leading-relaxed text-slate-600">
+              <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                 <strong>Bell Labs</strong> deployed Bipolar AMI on the 1962 T1 carrier to eliminate transformer DC wander and catch line errors via bipolar violations; <strong>IEEE 802.3</strong> adopted Manchester for self-clocking Ethernet.
               </p>
               {onOpenTheory && (
                 <button
                   type="button"
                   onClick={() => onOpenTheory('principles')}
-                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                 >
                   <span>Read Sync &amp; Line Theory</span>
                   <ArrowRight className="h-3 w-3" />
@@ -1281,23 +1318,23 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
       {/* ================================================================== */}
       {activeLab === LabType.DELTA_MOD && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Delta Modulator Staircase Tracker
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Blue curve: m(t) · Green/Red stepped trace: DM accumulator m̂(t) (Red highlights slope-overload lag)
                 </p>
               </div>
               <div
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
                   dmMath.isOverloaded
-                    ? 'border-red-200 bg-red-50 text-red-700'
+                    ? 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300'
                     : dmMath.isGranularHeavy
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                    : 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
                 }`}
               >
                 {dmMath.isOverloaded ? (
@@ -1321,7 +1358,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
 
             <svg
               viewBox="0 0 720 310"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Delta modulation tracking staircase waveform"
             >
@@ -1334,13 +1371,13 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                       y1={y}
                       x2={690}
                       y2={y}
-                      stroke={v === 0 ? '#94a3b8' : '#e2e8f0'}
+                      stroke={v === 0 ? '#94a3b8' : 'var(--theme-chart-grid)'}
                     />
                     <text
                       x={42}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 font-mono text-[10px]"
+                      className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]"
                     >
                       {v}V
                     </text>
@@ -1382,24 +1419,24 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               })}
             </svg>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-slate-600">DM 1-Bit Output Stream:</span>
-              <span className="font-mono font-semibold tracking-wider text-slate-950">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-slate-600 dark:text-slate-400">DM 1-Bit Output Stream:</span>
+              <span className="font-mono font-semibold tracking-wider text-slate-950 dark:text-slate-50">
                 {dmMath.dmBits}
               </span>
             </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <h3 className="text-sm font-semibold text-slate-950 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
               Delta Modulator Controls
             </h3>
 
             <div className="space-y-4">
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Step Size (Δ)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{dmDelta.toFixed(2)} V</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{dmDelta.toFixed(2)} V</span>
                 </div>
                 <input
                   type="range"
@@ -1413,9 +1450,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>DM Sampling Rate (fs)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{dmFs} kHz</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{dmFs} kHz</span>
                 </div>
                 <input
                   type="range"
@@ -1429,9 +1466,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Message Frequency (fm)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{dmFm.toFixed(1)} kHz</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{dmFm.toFixed(1)} kHz</span>
                 </div>
                 <input
                   type="range"
@@ -1445,9 +1482,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-medium text-slate-700">
+                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                   <span>Message Amplitude (Am)</span>
-                  <span className="font-mono tabular-nums text-slate-950">{dmAm.toFixed(1)} V</span>
+                  <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{dmAm.toFixed(1)} V</span>
                 </div>
                 <input
                   type="range"
@@ -1461,45 +1498,45 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
               </label>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-600">Max Signal Slope (2π·fm·Am)</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Max Signal Slope (2π·fm·Am)</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {dmMath.maxSlope.toFixed(2)} V/ms
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Tracker Slew (Δ·fs)</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Tracker Slew (Δ·fs)</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {dmMath.trackerSlope.toFixed(2)} V/ms
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Required Min Step (Δ_min)</span>
-                <span className="font-mono font-semibold tabular-nums text-sky-700">
+                <span className="text-slate-600 dark:text-slate-400">Required Min Step (Δ_min)</span>
+                <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                   {dmMath.minDelta.toFixed(3)} V
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Unfiltered Tracker SNR</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-950">
+                <span className="text-slate-600 dark:text-slate-400">Unfiltered Tracker SNR</span>
+                <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                   {dmMath.simSnrDb.toFixed(1)} dB
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Historical Context · 1952 Philips &amp; Bell Labs
               </div>
-              <p className="leading-relaxed text-slate-600">
+              <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                 <strong>Frits de Jager</strong> (Philips Research, 1952) formalized 1-bit Delta Modulation alongside <strong>C. Chapin Cutler&apos;s</strong> DPCM patent, trading high oversampling for minimal quantizer hardware.
               </p>
               {onOpenTheory && (
                 <button
                   type="button"
                   onClick={() => onOpenTheory('timeline')}
-                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                 >
                   <span>Read Predictive Coding History</span>
                   <ArrowRight className="h-3 w-3" />
@@ -1517,26 +1554,26 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-6">
             {/* Stage 1: Passband Waveform */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-950">
+                  <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                     {modMath.info.name} — Modulated Carrier &amp; I/Q Constellation
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Bits transmitted: <span className="font-mono font-semibold text-slate-800">{modMath.bitsUsed}</span>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Bits transmitted: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{modMath.bitsUsed}</span>
                     {' · '}
                     {modMath.info.bitsPerSymbol} bit{modMath.info.bitsPerSymbol > 1 ? 's' : ''}/symbol
                   </p>
                 </div>
-                <span className="font-mono text-xs font-semibold text-sky-700">
+                <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
                   Pb ≈ {formatSci(modMath.ber)}
                 </span>
               </div>
 
               <svg
                 viewBox="0 0 700 185"
-                className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+                className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                 role="img"
                 aria-label="Passband modulated carrier waveform"
               >
@@ -1555,14 +1592,14 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                         y1={20}
                         x2={x}
                         y2={170}
-                        stroke="#cbd5e1"
+                        stroke="var(--theme-border)"
                         strokeDasharray="3 3"
                       />
                       <text
                         x={x + symW / 2}
                         y={16}
                         textAnchor="middle"
-                        className="fill-slate-900 font-mono text-[11px] font-semibold"
+                        className="fill-slate-900 dark:fill-slate-100 font-mono text-[11px] font-semibold"
                       >
                         {label}
                       </text>
@@ -1585,11 +1622,11 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </div>
 
             {/* Stage 2: I/Q Constellation Scatter Plane */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
               <div className="md:col-span-6">
                 <svg
                   viewBox="0 0 300 300"
-                  className="w-full max-w-[300px] mx-auto rounded-lg border border-slate-200 bg-slate-50"
+                  className="w-full max-w-[300px] mx-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60"
                   role="img"
                   aria-label="I/Q Constellation Scatter Diagram"
                 >
@@ -1601,7 +1638,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                     cy={150}
                     r={90}
                     fill="none"
-                    stroke="#e2e8f0"
+                    stroke="var(--theme-chart-grid)"
                     strokeDasharray="4 4"
                   />
 
@@ -1624,64 +1661,64 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                         cx={150 + pt.i * 90}
                         cy={150 - pt.q * 90}
                         r="5.5"
-                        fill="#0f172a"
-                        stroke="#ffffff"
+                        fill="var(--theme-text)"
+                        stroke="var(--theme-surface)"
                         strokeWidth="1.5"
                       />
                       <text
                         x={150 + pt.i * 90 + 9}
                         y={150 - pt.q * 90 - 7}
-                        className="fill-slate-900 font-mono text-[10px] font-semibold"
+                        className="fill-slate-900 dark:fill-slate-100 font-mono text-[10px] font-semibold"
                       >
                         {pt.label}
                       </text>
                     </g>
                   ))}
 
-                  <text x={256} y={144} className="fill-slate-600 font-mono text-[10px]">
+                  <text x={256} y={144} className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">
                     I (φ₁)
                   </text>
-                  <text x={156} y={32} className="fill-slate-600 font-mono text-[10px]">
+                  <text x={156} y={32} className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">
                     Q (φ₂)
                   </text>
                 </svg>
               </div>
 
               <div className="md:col-span-6 space-y-3">
-                <h3 className="text-sm font-semibold text-slate-950">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Constellation &amp; Receiver Diagnostics
                 </h3>
-                <p className="text-xs leading-relaxed text-slate-600">
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   {modMath.info.description}
                 </p>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Theoretical Pb Formula</span>
-                    <span className="font-mono font-semibold text-slate-950">
+                    <span className="text-slate-600 dark:text-slate-400">Theoretical Pb Formula</span>
+                    <span className="font-mono font-semibold text-slate-950 dark:text-slate-50">
                       {modMath.info.berFormulaLabel}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">BER at {ebNoDb} dB</span>
-                    <span className="font-mono font-semibold tabular-nums text-sky-700">
+                    <span className="text-slate-600 dark:text-slate-400">BER at {ebNoDb} dB</span>
+                    <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
                       {formatSci(modMath.ber)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Spectral Efficiency (η)</span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-950">
+                    <span className="text-slate-600 dark:text-slate-400">Spectral Efficiency (η)</span>
+                    <span className="font-mono font-semibold tabular-nums text-slate-950 dark:text-slate-50">
                       {modMath.info.spectralEfficiency.toFixed(2)} bps/Hz
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Bandwidth Formula</span>
-                    <span className="font-mono font-semibold text-slate-950">
+                    <span className="text-slate-600 dark:text-slate-400">Bandwidth Formula</span>
+                    <span className="font-mono font-semibold text-slate-950 dark:text-slate-50">
                       {modMath.info.bandwidthFormula}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Receiver Architecture</span>
-                    <span className="font-medium text-right text-slate-900">
+                    <span className="text-slate-600 dark:text-slate-400">Receiver Architecture</span>
+                    <span className="font-medium text-right text-slate-900 dark:text-slate-100">
                       {modMath.info.detectionType}
                     </span>
                   </div>
@@ -1690,13 +1727,13 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-            <h3 className="text-sm font-semibold text-slate-950 border-b border-slate-100 pb-3">
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
               Modulation &amp; Channel Controls
             </h3>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-700">Modulation Scheme</span>
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">Modulation Scheme</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {(Object.keys(MODULATION_CATALOG) as DigitalModScheme[]).map((s) => (
                   <button
@@ -1705,8 +1742,8 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                     onClick={() => setModScheme(s)}
                     className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors ${
                       modScheme === s
-                        ? 'border-sky-600 bg-sky-50 text-sky-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     {MODULATION_CATALOG[s].shortName}
@@ -1716,9 +1753,9 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </div>
 
             <label className="block space-y-1.5">
-              <div className="flex justify-between text-xs font-medium text-slate-700">
+              <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                 <span>Channel Eb / N0</span>
-                <span className="font-mono tabular-nums text-slate-950">{ebNoDb} dB</span>
+                <span className="font-mono tabular-nums text-slate-950 dark:text-slate-50">{ebNoDb} dB</span>
               </div>
               <input
                 type="range"
@@ -1732,7 +1769,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
             </label>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Input Bit Sequence (8 bits)
               </label>
               <input
@@ -1740,26 +1777,26 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
                 value={modBits}
                 maxLength={8}
                 onChange={(e) => setModBits(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-950 focus:border-sky-600 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-sm text-slate-950 dark:text-slate-50 focus:border-sky-600 focus:outline-none"
               />
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-600">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
               <strong>Watch the scatter:</strong> Lower <em>Eb/N0</em> below 6 dB in 16-QAM and adjacent decision regions overlap heavily, while BPSK/QPSK stay cleanly separated.
             </p>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Historical Context · 1943–1972
               </div>
-              <p className="leading-relaxed text-slate-600">
+              <p className="leading-relaxed text-slate-600 dark:text-slate-400">
                 Coherent receivers pair <strong>Dwight North&apos;s</strong> matched filter (1943) with <strong>John Costas&apos;s</strong> I/Q carrier loop (1956), while <strong>Rudi de Buda</strong> (1972) proved MSK&apos;s constant-envelope BPSK-level error performance.
               </p>
               {onOpenTheory && (
                 <button
                   type="button"
                   onClick={() => onOpenTheory('timeline')}
-                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900"
+                  className="cursor-pointer inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-sky-200"
                 >
                   <span>Read Modulation Pioneers</span>
                   <ArrowRight className="h-3 w-3" />
@@ -1769,6 +1806,7 @@ export const SignalLabsView: React.FC<SignalLabsViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

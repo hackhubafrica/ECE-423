@@ -60,8 +60,8 @@ function describeFlagState(val: string | undefined): {
     return {
       statusLabel: 'Unused',
       badgeText: 'X',
-      cellClass: 'border-slate-200 bg-slate-100/70',
-      textClass: 'text-slate-400',
+      cellClass: 'border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/70',
+      textClass: 'text-slate-400 dark:text-slate-500',
       affected: false,
     };
   }
@@ -69,8 +69,8 @@ function describeFlagState(val: string | undefined): {
     return {
       statusLabel: 'Unchanged',
       badgeText: '–',
-      cellClass: 'border-slate-200 bg-white',
-      textClass: 'text-slate-400',
+      cellClass: 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900',
+      textClass: 'text-slate-400 dark:text-slate-500',
       affected: false,
     };
   }
@@ -78,8 +78,8 @@ function describeFlagState(val: string | undefined): {
     return {
       statusLabel: 'Computed',
       badgeText: '•',
-      cellClass: 'border-indigo-300 bg-indigo-50',
-      textClass: 'text-indigo-950',
+      cellClass: 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40',
+      textClass: 'text-indigo-950 dark:text-indigo-100',
       affected: true,
     };
   }
@@ -87,8 +87,8 @@ function describeFlagState(val: string | undefined): {
     return {
       statusLabel: 'Forced 1',
       badgeText: '1',
-      cellClass: 'border-emerald-300 bg-emerald-50',
-      textClass: 'text-emerald-950',
+      cellClass: 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40',
+      textClass: 'text-emerald-950 dark:text-emerald-100',
       affected: true,
     };
   }
@@ -96,8 +96,8 @@ function describeFlagState(val: string | undefined): {
     return {
       statusLabel: 'Cleared 0',
       badgeText: '0',
-      cellClass: 'border-sky-300 bg-sky-50',
-      textClass: 'text-sky-950',
+      cellClass: 'border-sky-300 dark:border-sky-700/70 bg-sky-50 dark:bg-sky-950/40',
+      textClass: 'text-sky-950 dark:text-sky-100',
       affected: true,
     };
   }
@@ -112,23 +112,23 @@ function describeFlagState(val: string | undefined): {
   return {
     statusLabel: readableMap[val] ?? val,
     badgeText: val,
-    cellClass: 'border-amber-300 bg-amber-50',
-    textClass: 'text-amber-950',
+    cellClass: 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40',
+    textClass: 'text-amber-950 dark:text-amber-100',
     affected: true,
   };
 }
 
 function cycleTone(cycleName: string): { bar: string; tag: string } {
   if (cycleName.startsWith('M1')) {
-    return { bar: 'bg-indigo-600 text-white', tag: 'text-indigo-800 bg-indigo-50 border-indigo-200' };
+    return { bar: 'bg-indigo-600 text-white', tag: 'text-indigo-800 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800/70' };
   }
   if (cycleName.startsWith('MR')) {
-    return { bar: 'bg-sky-600 text-white', tag: 'text-sky-800 bg-sky-50 border-sky-200' };
+    return { bar: 'bg-sky-600 text-white', tag: 'text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/70' };
   }
   if (cycleName.startsWith('MW')) {
-    return { bar: 'bg-amber-600 text-white', tag: 'text-amber-900 bg-amber-50 border-amber-200' };
+    return { bar: 'bg-amber-600 text-white', tag: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70' };
   }
-  return { bar: 'bg-emerald-600 text-white', tag: 'text-emerald-900 bg-emerald-50 border-emerald-200' };
+  return { bar: 'bg-emerald-600 text-white', tag: 'text-emerald-900 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70' };
 }
 
 export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
@@ -214,14 +214,14 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl"
+        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white px-6 py-5">
+        <div className="sticky top-0 z-10 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5">
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-indigo-700">{entry.category}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-indigo-700 dark:text-indigo-300">{entry.category}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">Opcode {entry.opcode}</span>
               <span aria-hidden="true">·</span>
@@ -231,11 +231,11 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
             </div>
             <h2
               id="z80-modal-title"
-              className="font-mono text-xl sm:text-2xl font-bold text-slate-950"
+              className="font-mono text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50"
             >
               {entry.mnemonic}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
               {entry.summary}
             </p>
           </div>
@@ -245,12 +245,12 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               type="button"
               onClick={handleCopyToClipboard}
               title="Copy mnemonic, cycle count, and flags as a Z80 assembly comment line"
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950 hover:bg-indigo-100 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-2 text-xs font-semibold text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap shrink-0"
             >
               {copiedSummary ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <ClipboardCopy className="h-3.5 w-3.5 text-indigo-700" />
+                <ClipboardCopy className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-300" />
               )}
               <span>{copiedSummary ? 'Copied to Clipboard!' : 'Copy to Clipboard'}</span>
             </button>
@@ -259,12 +259,12 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               type="button"
               onClick={handleCopyExample}
               title="Copy assembly example snippet"
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               {copiedExample ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Copy className="h-3.5 w-3.5 text-slate-500" />
+                <Copy className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
               )}
               <span className="font-mono">{copiedExample ? 'Copied' : entry.example}</span>
             </button>
@@ -282,7 +282,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close instruction details modal"
-              className="cursor-pointer rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 shrink-0"
+              className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -294,15 +294,15 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
           <section aria-labelledby="z80-addressing-heading" className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-indigo-700" />
+                <Layers className="h-4 w-4 text-indigo-700 dark:text-indigo-300" />
                 <h3
                   id="z80-addressing-heading"
-                  className="text-sm font-bold text-slate-950"
+                  className="text-sm font-bold text-slate-950 dark:text-slate-50"
                 >
                   Addressing Modes
                 </h3>
               </div>
-              <span className="text-xs text-slate-500 font-mono tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {entry.addressingModes.length} mode{entry.addressingModes.length === 1 ? '' : 's'}
               </span>
             </div>
@@ -311,15 +311,15 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               {entry.addressingModes.map((am) => (
                 <div
                   key={`${am.mode}-${am.operandPattern}`}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5"
+                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-1.5"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-950">{am.mode}</span>
-                    <span className="font-mono text-[11px] font-semibold text-indigo-800">
+                    <span className="text-xs font-bold text-slate-950 dark:text-slate-50">{am.mode}</span>
+                    <span className="font-mono text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">
                       {am.operandPattern}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">{am.description}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{am.description}</p>
                 </div>
               ))}
             </div>
@@ -328,26 +328,26 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
           {/* 2. Expanded T-State & Machine Cycle Timings */}
           <section
             aria-labelledby="z80-timing-heading"
-            className="space-y-4 border-t border-slate-200 pt-6"
+            className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-indigo-700" />
+                  <Clock className="h-4 w-4 text-indigo-700 dark:text-indigo-300" />
                   <h3
                     id="z80-timing-heading"
-                    className="text-sm font-bold text-slate-950"
+                    className="text-sm font-bold text-slate-950 dark:text-slate-50"
                   >
                     Machine Cycles &amp; T-State Timing Breakdown
                   </h3>
                 </div>
-                <p className="text-xs text-slate-500 font-mono tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                   {entry.mCycles} · {entry.tStates} · Base path = {totalBreakdownT}T ({execMicroseconds.toFixed(2)} µs @ {clockMhz} MHz)
                 </p>
               </div>
 
               <div
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1"
                 role="group"
                 aria-label="Select CPU clock frequency"
               >
@@ -358,8 +358,8 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                     onClick={() => setClockMhz(opt.mhz)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       clockMhz === opt.mhz
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-950'
+                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -370,7 +370,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
 
             {/* Proportional T-State Timeline Strip */}
             <div className="space-y-2">
-              <div className="flex w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <div className="flex w-full overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
                 {entry.cycleBreakdown.map((seg, idx) => {
                   const tone = cycleTone(seg.cycle);
                   const startT = runningT;
@@ -405,17 +405,17 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               </div>
 
               {/* Cycle-by-Cycle Bus & Control Signal Table */}
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                       <th className="py-2 px-3 font-semibold">Cycle</th>
                       <th className="py-2 px-3 font-semibold">Duration</th>
                       <th className="py-2 px-3 font-semibold">Control Bus Signals</th>
                       <th className="py-2 px-3 font-semibold">Bus &amp; Internal Activity</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {entry.cycleBreakdown.map((seg, idx) => {
                       const tone = cycleTone(seg.cycle);
                       const segUs = (seg.tStates / clockMhz).toFixed(2);
@@ -428,13 +428,13 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                               {seg.cycle}
                             </span>
                           </td>
-                          <td className="py-2 px-3 font-mono whitespace-nowrap tabular-nums text-slate-900 font-semibold">
+                          <td className="py-2 px-3 font-mono whitespace-nowrap tabular-nums text-slate-900 dark:text-slate-100 font-semibold">
                             {seg.tStates}T ({segUs} µs)
                           </td>
-                          <td className="py-2 px-3 font-mono text-[11px] text-slate-700 whitespace-nowrap">
+                          <td className="py-2 px-3 font-mono text-[11px] text-slate-700 dark:text-slate-300 whitespace-nowrap">
                             {seg.controlSignals}
                           </td>
-                          <td className="py-2 px-3 text-slate-700">{seg.busActivity}</td>
+                          <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{seg.busActivity}</td>
                         </tr>
                       );
                     })}
@@ -443,7 +443,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               </div>
 
               {entry.alternateTimingNote && (
-                <p className="text-xs text-amber-900 bg-amber-50/70 border border-amber-200 rounded-lg px-3.5 py-2.5">
+                <p className="text-xs text-amber-900 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 rounded-lg px-3.5 py-2.5">
                   <strong className="font-semibold">Variant / Branch Timing:</strong>{' '}
                   {entry.alternateTimingNote}
                 </p>
@@ -454,16 +454,16 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
           {/* 3. Visual Representation of 8-Bit Z80 Flag Register (F) */}
           <section
             aria-labelledby="z80-flags-heading"
-            className="space-y-4 border-t border-slate-200 pt-6"
+            className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-indigo-700" />
-                <h3 id="z80-flags-heading" className="text-sm font-bold text-slate-950">
+                <Cpu className="h-4 w-4 text-indigo-700 dark:text-indigo-300" />
+                <h3 id="z80-flags-heading" className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Z80 Status Register (F) — 8-Bit Flag Impact
                 </h3>
               </div>
-              <span className="text-xs text-slate-500 font-mono tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {affectedCount} of 6 architectural flags updated
               </span>
             </div>
@@ -478,7 +478,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                     key={`bit-${fb.bit}`}
                     className={`rounded-lg border p-2.5 text-center transition-colors ${state.cellClass}`}
                   >
-                    <div className="font-mono text-[10px] font-semibold text-slate-500 tabular-nums">
+                    <div className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                       D{fb.bit}
                     </div>
                     <div className={`mt-1 font-mono text-base font-bold ${state.textClass}`}>
@@ -489,7 +489,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                     >
                       {state.badgeText}
                     </div>
-                    <div className="mt-1 text-[10px] font-semibold text-slate-600 leading-tight">
+                    <div className="mt-1 text-[10px] font-semibold text-slate-600 dark:text-slate-400 leading-tight">
                       {state.statusLabel}
                     </div>
                   </div>
@@ -505,7 +505,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                 return (
                   <div
                     key={`detail-${fb.bit}`}
-                    className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5"
+                    className="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 px-3 py-2.5"
                   >
                     <span
                       className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[11px] font-bold ${state.cellClass} ${state.textClass}`}
@@ -513,10 +513,10 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
                       {fb.symbol}: {state.badgeText}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-900">
-                        {fb.name} · <span className="text-slate-600 font-medium">{state.statusLabel}</span>
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        {fb.name} · <span className="text-slate-600 dark:text-slate-400 font-medium">{state.statusLabel}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                         {fb.role}
                       </p>
                     </div>
@@ -528,13 +528,13 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
         </div>
 
         {/* Footer Prev / Next Navigation */}
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-3.5 text-xs">
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-6 py-3.5 text-xs">
           <div className="flex items-center gap-2">
             {onPrev && (
               <button
                 type="button"
                 onClick={onPrev}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+                className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Previous</span>
@@ -544,14 +544,14 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
               <button
                 type="button"
                 onClick={onNext}
-                className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+                className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             )}
             {typeof currentIndex === 'number' && typeof totalCount === 'number' && (
-              <span className="ml-1 font-mono text-slate-500 tabular-nums">
+              <span className="ml-1 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 {currentIndex + 1} / {totalCount}
               </span>
             )}
@@ -560,7 +560,7 @@ export const Z80InstructionModal: React.FC<Z80InstructionModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-1.5 font-semibold text-slate-800 hover:bg-slate-100"
+            className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-1.5 font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Close
           </button>

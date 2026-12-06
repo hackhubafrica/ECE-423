@@ -495,19 +495,19 @@ export const ControlBenchView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Control Bench: Interactive PID, Web Serial &amp; MATLAB/Python
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-3xl">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
             Tune Kp, Ki, and Kd in real time with Recharts transient plots, push gains to an ESP32 over Web Serial, or export MATLAB/Simulink and Python scripts.
           </p>
         </div>
 
         {/* Desktop active breadcrumb metadata (clean unboxed text) */}
-        <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 shrink-0">
           <span>{activeNavItem.category}</span>
           <span aria-hidden="true">·</span>
-          <span className="font-semibold text-slate-900">{activeNavItem.label}</span>
+          <span className="font-semibold text-slate-900 dark:text-slate-100">{activeNavItem.label}</span>
         </div>
 
         {/* Mobile / Tablet compact grouped dropdown */}
@@ -519,7 +519,7 @@ export const ControlBenchView: React.FC = () => {
             id="ctrl-bench-mobile-select"
             value={subTab}
             onChange={(e) => setSubTab(e.target.value as ControlBenchTabId)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-sky-500 focus:outline-none"
           >
             {CONTROL_BENCH_CATEGORIES.map((category) => (
               <optgroup key={category} label={category}>
@@ -560,8 +560,8 @@ export const ControlBenchView: React.FC = () => {
             className="space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <h2 className="font-bold text-slate-900">Simulator Quick-Access Grid</h2>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <h2 className="font-bold text-slate-900 dark:text-slate-100">Simulator Quick-Access Grid</h2>
                 <span aria-hidden="true">·</span>
                 <span>Hover or focus any simulator card for a brief description</span>
               </div>
@@ -570,7 +570,7 @@ export const ControlBenchView: React.FC = () => {
                 onClick={() => setShowSimulatorGrid((v) => !v)}
                 aria-expanded={showSimulatorGrid}
                 title={showSimulatorGrid ? 'Collapse simulator quick-access grid' : 'Expand simulator quick-access grid'}
-                className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
                 <span>{showSimulatorGrid ? 'Hide Grid' : 'Show Grid'}</span>
                 {showSimulatorGrid ? (
@@ -597,8 +597,8 @@ export const ControlBenchView: React.FC = () => {
                         title={`${item.label} (${item.category}) — ${item.description}`}
                         className={`cursor-pointer w-full rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                           isActive
-                            ? 'border-sky-500 bg-sky-50/70 text-slate-950'
-                            : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70'
+                            ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/35 text-slate-950 dark:text-slate-50'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/70 dark:hover:bg-slate-800/60'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -607,13 +607,13 @@ export const ControlBenchView: React.FC = () => {
                           </span>
                           <span
                             className={`font-mono text-[10px] font-semibold shrink-0 tabular-nums ${
-                              isActive ? 'text-sky-700' : 'text-slate-400'
+                              isActive ? 'text-sky-700 dark:text-sky-300' : 'text-slate-400 dark:text-slate-500'
                             }`}
                           >
                             {item.shortCode}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500 truncate">
+                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {item.category}
                         </div>
                       </button>
@@ -673,10 +673,10 @@ export const ControlBenchView: React.FC = () => {
             : null;
 
         return (
-          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-slate-50/70 border-b border-slate-200">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-sm font-bold text-slate-950">
+                <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Iterative Design Constraints Summary
                 </h2>
                 <span className="text-slate-300" aria-hidden="true">
@@ -685,10 +685,10 @@ export const ControlBenchView: React.FC = () => {
                 <span
                   className={`font-mono text-xs font-semibold tabular-nums ${
                     passCount === 6
-                      ? 'text-emerald-700'
+                      ? 'text-emerald-700 dark:text-emerald-300'
                       : passCount >= 4
-                      ? 'text-amber-700'
-                      : 'text-red-700'
+                      ? 'text-amber-700 dark:text-amber-300'
+                      : 'text-red-700 dark:text-red-300'
                   }`}
                 >
                   {passCount}/6 Specs Met
@@ -696,14 +696,14 @@ export const ControlBenchView: React.FC = () => {
                 <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-xs font-mono text-slate-500 hidden sm:inline">
+                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
                   Bode ({bodeSummary.compType.toUpperCase()}) · RL ({rlSummary.compType.toUpperCase()}, K={rlSummary.kCurrent.toFixed(1)})
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="inline-flex items-center gap-1 text-[11px]">
-                  <span className="text-slate-500 mr-1">Target Profiles:</span>
+                  <span className="text-slate-500 dark:text-slate-400 mr-1">Target Profiles:</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -713,7 +713,7 @@ export const ControlBenchView: React.FC = () => {
                       setMinZeta(0.45);
                       setMaxOsPct(20);
                     }}
-                    className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 hover:border-sky-400"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                   >
                     Servo Standard
                   </button>
@@ -726,7 +726,7 @@ export const ControlBenchView: React.FC = () => {
                       setMinZeta(0.59);
                       setMaxOsPct(10);
                     }}
-                    className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 hover:border-sky-400"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                   >
                     Fast Precision
                   </button>
@@ -739,7 +739,7 @@ export const ControlBenchView: React.FC = () => {
                       setMinZeta(0.65);
                       setMaxOsPct(7);
                     }}
-                    className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 hover:border-sky-400"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                   >
                     High Robustness
                   </button>
@@ -748,7 +748,7 @@ export const ControlBenchView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowConstraintsTable((v) => !v)}
-                  className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   <span>{showConstraintsTable ? 'Hide' : 'Show'}</span>
                   {showConstraintsTable ? (
@@ -763,7 +763,7 @@ export const ControlBenchView: React.FC = () => {
             {showConstraintsTable && (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-white text-[11px] uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <tr>
                       <th className="py-2.5 px-4 font-semibold">Design Constraint</th>
                       <th className="py-2.5 px-4 font-semibold">Target Spec</th>
@@ -773,18 +773,18 @@ export const ControlBenchView: React.FC = () => {
                       <th className="py-2.5 px-4 font-semibold text-right">Iterate</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
                     {/* 1. Phase Margin */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Phase Margin (PM)
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Relative phase stability at 0 dB crossover
                         </div>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
                         <label className="inline-flex items-center gap-1">
-                          <span className="text-slate-500">≥</span>
+                          <span className="text-slate-500 dark:text-slate-400">≥</span>
                           <input
                             type="number"
                             min={10}
@@ -796,19 +796,19 @@ export const ControlBenchView: React.FC = () => {
                               const v = parseFloat(e.target.value);
                               if (Number.isFinite(v)) setTargetPmDeg(Math.max(5, Math.min(85, v)));
                             }}
-                            className="w-14 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-900"
+                            className="w-14 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                           />
-                          <span className="text-slate-500">°</span>
+                          <span className="text-slate-500 dark:text-slate-400">°</span>
                         </label>
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          pmPass ? 'text-emerald-700' : 'text-red-700'
+                          pmPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {bodeSummary.pmDeg === null ? '∞ (|G|<0 dB)' : `${bodeSummary.pmDeg.toFixed(1)}°`}
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-600">
+                      <td className="py-2.5 px-4 font-mono text-slate-600 dark:text-slate-400">
                         {rlSummary.isStable
                           ? `≈ ${(rlSummary.zeta * 100).toFixed(1)}° (100ζ)`
                           : 'Unstable'}
@@ -816,7 +816,7 @@ export const ControlBenchView: React.FC = () => {
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            pmPass ? 'text-emerald-700' : 'text-amber-700'
+                            pmPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {pmPass ? (
@@ -836,7 +836,7 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('bode_gen')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Open Bode
                         </button>
@@ -844,16 +844,16 @@ export const ControlBenchView: React.FC = () => {
                     </tr>
 
                     {/* 2. Gain Margin */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Gain Margin (GM)
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Allowable gain boost before −180° / jω crossing
                         </div>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
                         <label className="inline-flex items-center gap-1">
-                          <span className="text-slate-500">≥</span>
+                          <span className="text-slate-500 dark:text-slate-400">≥</span>
                           <input
                             type="number"
                             min={1}
@@ -865,19 +865,19 @@ export const ControlBenchView: React.FC = () => {
                               const v = parseFloat(e.target.value);
                               if (Number.isFinite(v)) setTargetGmDb(Math.max(1, Math.min(30, v)));
                             }}
-                            className="w-14 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-900"
+                            className="w-14 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                           />
-                          <span className="text-slate-500">dB</span>
+                          <span className="text-slate-500 dark:text-slate-400">dB</span>
                         </label>
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          gmPass ? 'text-emerald-700' : 'text-red-700'
+                          gmPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {bodeSummary.gmDb === null ? '∞ (No −180°)' : `${bodeSummary.gmDb.toFixed(1)} dB`}
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-700">
+                      <td className="py-2.5 px-4 font-mono text-slate-700 dark:text-slate-300">
                         {rlGainMarginDb === null
                           ? '∞ (No jω crossing)'
                           : `${rlGainMarginDb.toFixed(1)} dB (K_crit=${rlSummary.kCritical?.toFixed(1)})`}
@@ -885,7 +885,7 @@ export const ControlBenchView: React.FC = () => {
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            gmPass ? 'text-emerald-700' : 'text-amber-700'
+                            gmPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {gmPass ? (
@@ -905,14 +905,14 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('bode_gen')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Bode
                         </button>
                         <button
                           type="button"
                           onClick={() => setSubTab('root_locus')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           RL
                         </button>
@@ -920,16 +920,16 @@ export const ControlBenchView: React.FC = () => {
                     </tr>
 
                     {/* 3. Gain Crossover / Natural Frequency */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Crossover Speed (ω_gc / ω_n)
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Closed-loop bandwidth &amp; response speed
                         </div>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
                         <label className="inline-flex items-center gap-1">
-                          <span className="text-slate-500">≥</span>
+                          <span className="text-slate-500 dark:text-slate-400">≥</span>
                           <input
                             type="number"
                             min={0.2}
@@ -941,25 +941,25 @@ export const ControlBenchView: React.FC = () => {
                               const v = parseFloat(e.target.value);
                               if (Number.isFinite(v)) setMinWgc(Math.max(0.2, Math.min(40, v)));
                             }}
-                            className="w-14 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-900"
+                            className="w-14 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                           />
-                          <span className="text-slate-500">rad/s</span>
+                          <span className="text-slate-500 dark:text-slate-400">rad/s</span>
                         </label>
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          wgcPass ? 'text-emerald-700' : 'text-amber-700'
+                          wgcPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                         }`}
                       >
                         {bodeSummary.wgc === null ? 'None' : `${bodeSummary.wgc.toFixed(2)} rad/s`}
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-700">
+                      <td className="py-2.5 px-4 font-mono text-slate-700 dark:text-slate-300">
                         ω_n = {rlSummary.wn.toFixed(2)} rad/s
                       </td>
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            wgcPass ? 'text-emerald-700' : 'text-amber-700'
+                            wgcPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {wgcPass ? (
@@ -979,7 +979,7 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('bode_gen')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Open Bode
                         </button>
@@ -987,16 +987,16 @@ export const ControlBenchView: React.FC = () => {
                     </tr>
 
                     {/* 4. Dominant Damping Ratio */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Damping Ratio (ζ)
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Dominant pole angle θ = arccos(ζ) in s-plane
                         </div>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
                         <label className="inline-flex items-center gap-1">
-                          <span className="text-slate-500">≥</span>
+                          <span className="text-slate-500 dark:text-slate-400">≥</span>
                           <input
                             type="number"
                             min={0.1}
@@ -1008,16 +1008,16 @@ export const ControlBenchView: React.FC = () => {
                               const v = parseFloat(e.target.value);
                               if (Number.isFinite(v)) setMinZeta(Math.max(0.05, Math.min(1.0, v)));
                             }}
-                            className="w-14 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-900"
+                            className="w-14 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                           />
                         </label>
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-600">
+                      <td className="py-2.5 px-4 font-mono text-slate-600 dark:text-slate-400">
                         {bodeEstZeta !== null ? `≈ ${bodeEstZeta.toFixed(2)} (PM/100)` : '≥ 0.85'}
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          zetaPass ? 'text-emerald-700' : 'text-red-700'
+                          zetaPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {rlSummary.zeta.toFixed(3)}
@@ -1025,7 +1025,7 @@ export const ControlBenchView: React.FC = () => {
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            zetaPass ? 'text-emerald-700' : 'text-amber-700'
+                            zetaPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {zetaPass ? (
@@ -1045,7 +1045,7 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('root_locus')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Open RL
                         </button>
@@ -1053,16 +1053,16 @@ export const ControlBenchView: React.FC = () => {
                     </tr>
 
                     {/* 5. Maximum Overshoot */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Desired Overshoot (%OS)
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Peak step overshoot (PID Sim live: {pidSim.overshootPct.toFixed(1)}%)
                         </div>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
                         <label className="inline-flex items-center gap-1">
-                          <span className="text-slate-500">≤</span>
+                          <span className="text-slate-500 dark:text-slate-400">≤</span>
                           <input
                             type="number"
                             min={0}
@@ -1074,17 +1074,17 @@ export const ControlBenchView: React.FC = () => {
                               const v = parseFloat(e.target.value);
                               if (Number.isFinite(v)) setMaxOsPct(Math.max(0, Math.min(80, v)));
                             }}
-                            className="w-14 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-900"
+                            className="w-14 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-xs text-slate-900 dark:text-slate-100"
                           />
-                          <span className="text-slate-500">%</span>
+                          <span className="text-slate-500 dark:text-slate-400">%</span>
                         </label>
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-600">
+                      <td className="py-2.5 px-4 font-mono text-slate-600 dark:text-slate-400">
                         {bodeEstOs !== null ? `≈ ${bodeEstOs.toFixed(1)}%` : '< 5%'}
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          osPass ? 'text-emerald-700' : 'text-red-700'
+                          osPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {rlSummary.isStable ? `${rlSummary.osPct.toFixed(1)}%` : 'Divergent'}
@@ -1092,7 +1092,7 @@ export const ControlBenchView: React.FC = () => {
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            osPass ? 'text-emerald-700' : 'text-amber-700'
+                            osPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           {osPass ? (
@@ -1112,14 +1112,14 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('root_locus')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           RL
                         </button>
                         <button
                           type="button"
                           onClick={() => setSubTab('step_analyzer')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Step
                         </button>
@@ -1127,26 +1127,26 @@ export const ControlBenchView: React.FC = () => {
                     </tr>
 
                     {/* 6. Closed-Loop Stability */}
-                    <tr className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
+                    <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                         Closed-Loop Stability
-                        <div className="text-[11px] font-normal text-slate-500">
+                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Positive Bode margins &amp; all Root Locus poles in LHP
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-700">
+                      <td className="py-2.5 px-4 font-mono text-slate-700 dark:text-slate-300">
                         Re(s_i) &lt; 0, PM &gt; 0
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          bodeSummary.isStable ? 'text-emerald-700' : 'text-red-700'
+                          bodeSummary.isStable ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {bodeSummary.isStable ? 'Stable' : 'Unstable'}
                       </td>
                       <td
                         className={`py-2.5 px-4 font-mono font-bold ${
-                          rlGainPass ? 'text-emerald-700' : 'text-red-700'
+                          rlGainPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                         }`}
                       >
                         {rlGainPass
@@ -1156,7 +1156,7 @@ export const ControlBenchView: React.FC = () => {
                       <td className="py-2.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            stabilityPass ? 'text-emerald-700' : 'text-red-700'
+                            stabilityPass ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                           }`}
                         >
                           {stabilityPass ? (
@@ -1176,7 +1176,7 @@ export const ControlBenchView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSubTab('root_locus')}
-                          className="cursor-pointer font-semibold text-sky-700 hover:underline"
+                          className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300 hover:underline"
                         >
                           Verify Poles
                         </button>
@@ -1198,17 +1198,17 @@ export const ControlBenchView: React.FC = () => {
           {/* Control Panel */}
           <div
             title="Real-Time PID Gains — Tune Kp, Ki, Kd, saturation limits, and anti-windup mode"
-            className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5"
+            className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-sky-600" />
-                <h2 className="text-sm font-bold text-slate-950">Real-Time PID Gains</h2>
+                <Sliders className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Real-Time PID Gains</h2>
               </div>
               <button
                 type="button"
                 onClick={() => applyPidPreset('pid')}
-                className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900"
+                className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Reset</span>
@@ -1217,7 +1217,7 @@ export const ControlBenchView: React.FC = () => {
 
             {/* Quick Mode Presets */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Controller Mode Presets
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -1232,7 +1232,7 @@ export const ControlBenchView: React.FC = () => {
                     key={p.id}
                     type="button"
                     onClick={() => applyPidPreset(p.id as 'p' | 'pi' | 'pd' | 'pid' | 'zn')}
-                    className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 py-1.5 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:bg-sky-50/60"
+                    className="cursor-pointer rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400 hover:bg-sky-50/60 dark:hover:bg-sky-950/40"
                   >
                     {p.label}
                   </button>
@@ -1243,7 +1243,7 @@ export const ControlBenchView: React.FC = () => {
             {/* Kp Slider + Input */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="bench-kp" className="font-semibold text-slate-900">
+                <label htmlFor="bench-kp" className="font-semibold text-slate-900 dark:text-slate-100">
                   Proportional Gain (Kp)
                 </label>
                 <input
@@ -1256,7 +1256,7 @@ export const ControlBenchView: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setKp(Math.max(0, Math.min(25, v)));
                   }}
-                  className="w-16 rounded border border-slate-300 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-sky-700 tabular-nums"
+                  className="w-16 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-sky-700 dark:text-sky-300 tabular-nums"
                 />
               </div>
               <input
@@ -1269,7 +1269,7 @@ export const ControlBenchView: React.FC = () => {
                 onChange={(e) => setKp(parseFloat(e.target.value))}
                 className="w-full accent-sky-600 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
                 <span>0.0 (Off)</span>
                 <span>Speeds rise time · lowers offset</span>
                 <span>15.0</span>
@@ -1279,7 +1279,7 @@ export const ControlBenchView: React.FC = () => {
             {/* Ki Slider + Input */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="bench-ki" className="font-semibold text-slate-900">
+                <label htmlFor="bench-ki" className="font-semibold text-slate-900 dark:text-slate-100">
                   Integral Gain (Ki)
                 </label>
                 <input
@@ -1292,7 +1292,7 @@ export const ControlBenchView: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setKi(Math.max(0, Math.min(20, v)));
                   }}
-                  className="w-16 rounded border border-slate-300 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-emerald-700 tabular-nums"
+                  className="w-16 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums"
                 />
               </div>
               <input
@@ -1305,7 +1305,7 @@ export const ControlBenchView: React.FC = () => {
                 onChange={(e) => setKi(parseFloat(e.target.value))}
                 className="w-full accent-emerald-600 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
                 <span>0.0</span>
                 <span>Zero steady-state error</span>
                 <span>10.0</span>
@@ -1315,7 +1315,7 @@ export const ControlBenchView: React.FC = () => {
             {/* Kd Slider + Input */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="bench-kd" className="font-semibold text-slate-900">
+                <label htmlFor="bench-kd" className="font-semibold text-slate-900 dark:text-slate-100">
                   Derivative Gain (Kd)
                 </label>
                 <input
@@ -1328,7 +1328,7 @@ export const ControlBenchView: React.FC = () => {
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setKd(Math.max(0, Math.min(10, v)));
                   }}
-                  className="w-16 rounded border border-slate-300 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-amber-700 tabular-nums"
+                  className="w-16 rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-amber-700 dark:text-amber-300 tabular-nums"
                 />
               </div>
               <input
@@ -1341,7 +1341,7 @@ export const ControlBenchView: React.FC = () => {
                 onChange={(e) => setKd(parseFloat(e.target.value))}
                 className="w-full accent-amber-600 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500">
                 <span>0.0</span>
                 <span>Damps overshoot via phase lead</span>
                 <span>5.0</span>
@@ -1349,14 +1349,14 @@ export const ControlBenchView: React.FC = () => {
             </div>
 
             {/* Plant & Anti-Windup Settings */}
-            <div className="border-t border-slate-100 pt-4 space-y-3">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Plant &amp; Actuator Constraints
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-slate-600 font-mono">Plant K</span>
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">Plant K</span>
                   <input
                     type="number"
                     step={0.1}
@@ -1367,11 +1367,11 @@ export const ControlBenchView: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setPlantK(Math.max(0.2, Math.min(5, v)));
                     }}
-                    className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-slate-600 font-mono">τ₁ (s)</span>
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">τ₁ (s)</span>
                   <input
                     type="number"
                     step={0.1}
@@ -1382,11 +1382,11 @@ export const ControlBenchView: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setTau1(Math.max(0.1, Math.min(5, v)));
                     }}
-                    className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-slate-600 font-mono">τ₂ (s)</span>
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">τ₂ (s)</span>
                   <input
                     type="number"
                     step={0.1}
@@ -1397,14 +1397,14 @@ export const ControlBenchView: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setTau2(Math.max(0.1, Math.min(5, v)));
                     }}
-                    className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-slate-600 font-mono">
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                     Actuator ±u_max
                   </span>
                   <input
@@ -1417,17 +1417,17 @@ export const ControlBenchView: React.FC = () => {
                       const v = parseFloat(e.target.value);
                       if (Number.isFinite(v)) setUMax(Math.max(1, Math.min(24, v)));
                     }}
-                    className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-slate-600 font-mono">
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                     Horizon (s)
                   </span>
                   <select
                     value={tEnd}
                     onChange={(e) => setTEnd(parseInt(e.target.value, 10))}
-                    className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                    className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
                   >
                     <option value={6}>6 s</option>
                     <option value={10}>10 s</option>
@@ -1437,10 +1437,10 @@ export const ControlBenchView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="block text-[11px] text-slate-600 font-mono">
+                <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                   Anti-Windup Strategy
                 </span>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                   {[
                     { id: 'none', label: 'None' },
                     { id: 'clamping', label: 'Clamp' },
@@ -1452,8 +1452,8 @@ export const ControlBenchView: React.FC = () => {
                       onClick={() => setAntiWindup(aw.id as typeof antiWindup)}
                       className={`cursor-pointer rounded py-1 text-[11px] font-semibold ${
                         antiWindup === aw.id
-                          ? 'bg-white text-slate-950 shadow-xs'
-                          : 'text-slate-600'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {aw.label}
@@ -1466,7 +1466,7 @@ export const ControlBenchView: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSyncGainsToEsp32()}
-              className="cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="cursor-pointer w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
             >
               <Send className="h-3.5 w-3.5" />
               <span>Push Gains to ESP32 Serial</span>
@@ -1477,43 +1477,43 @@ export const ControlBenchView: React.FC = () => {
           <div className="lg:col-span-8 space-y-5">
             {/* Transient Performance Metrics Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-medium text-slate-500">Overshoot (%OS)</div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Overshoot (%OS)</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold tabular-nums ${
-                    pidSim.overshootPct > 25 ? 'text-red-600' : 'text-slate-950'
+                    pidSim.overshootPct > 25 ? 'text-red-600 dark:text-red-400' : 'text-slate-950 dark:text-slate-50'
                   }`}
                 >
                   {pidSim.overshootPct.toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-medium text-slate-500">Rise Time (tr)</div>
-                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-950">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Rise Time (tr)</div>
+                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {pidSim.riseTime.toFixed(2)} s
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-medium text-slate-500">Settling (±2%)</div>
-                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-950">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Settling (±2%)</div>
+                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">
                   {pidSim.settlingTime.toFixed(2)} s
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-medium text-slate-500">Steady Error (ess)</div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Steady Error (ess)</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold tabular-nums ${
-                    Math.abs(pidSim.steadyStateError) > 0.05 ? 'text-amber-700' : 'text-emerald-700'
+                    Math.abs(pidSim.steadyStateError) > 0.05 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
                   {pidSim.steadyStateError.toFixed(3)}
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="text-[11px] font-medium text-slate-500">Actuator Sat.</div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Actuator Sat.</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold tabular-nums ${
-                    pidSim.saturatedFraction > 0.25 ? 'text-amber-700' : 'text-slate-950'
+                    pidSim.saturatedFraction > 0.25 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-950 dark:text-slate-50'
                   }`}
                 >
                   {(pidSim.saturatedFraction * 100).toFixed(0)}%
@@ -1524,19 +1524,19 @@ export const ControlBenchView: React.FC = () => {
             {/* Primary Step Response Chart (Recharts) */}
             <div
               title="Unit Step Transient Response — Interactive closed-loop output y(t), setpoint r(t), and actuator effort u(t)"
-              className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-950">
+                  <h3 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                     Unit Step Transient Response y(t)
                   </h3>
-                  <p className="font-mono text-xs text-slate-500">
+                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     C(s) = {kp.toFixed(2)} + {ki.toFixed(2)}/s + {kd.toFixed(2)}s · G(s) ={' '}
                     {plantK.toFixed(1)} / (({tau1.toFixed(1)}s+1)({tau2.toFixed(1)}s+1))
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showControlEffort}
@@ -1553,21 +1553,21 @@ export const ControlBenchView: React.FC = () => {
                     data={pidChartData}
                     margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                     <XAxis
                       dataKey="t"
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       tickFormatter={(v) => `${v}s`}
                     />
                     <YAxis
                       domain={[0, 'auto']}
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       width={44}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#ffffff',
-                        borderColor: '#cbd5e1',
+                        backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
+                        borderColor: 'var(--theme-border)',
                         borderRadius: '8px',
                         fontSize: '12px',
                       }}
@@ -1580,12 +1580,12 @@ export const ControlBenchView: React.FC = () => {
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
                     <ReferenceLine
                       y={1.0}
-                      stroke="#64748b"
+                      stroke="var(--theme-chart-axis)"
                       strokeDasharray="5 4"
-                      label={{ value: 'Setpoint r = 1.0', position: 'insideTopRight', fontSize: 10, fill: '#64748b' }}
+                      label={{ value: 'Setpoint r = 1.0', position: 'insideTopRight', fontSize: 10, fill: 'var(--theme-chart-axis)' }}
                     />
-                    <ReferenceLine y={1.02} stroke="#cbd5e1" strokeDasharray="2 3" />
-                    <ReferenceLine y={0.98} stroke="#cbd5e1" strokeDasharray="2 3" />
+                    <ReferenceLine y={1.02} stroke="var(--theme-border)" strokeDasharray="2 3" />
+                    <ReferenceLine y={0.98} stroke="var(--theme-border)" strokeDasharray="2 3" />
                     <Line
                       type="monotone"
                       dataKey="y"
@@ -1602,12 +1602,12 @@ export const ControlBenchView: React.FC = () => {
 
             {/* Secondary Control Effort & Integrator Chart (Recharts) */}
             {showControlEffort && (
-              <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                  <h3 className="text-sm font-semibold text-slate-950">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                  <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                     Control Effort u(t) &amp; Integral Term Ki·∫e(t)dt
                   </h3>
-                  <span className="font-mono text-xs text-slate-500 tabular-nums">
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     Saturation Rails: ±{uMax.toFixed(1)} · Anti-Windup: {antiWindup}
                   </span>
                 </div>
@@ -1618,17 +1618,17 @@ export const ControlBenchView: React.FC = () => {
                       data={pidChartData}
                       margin={{ top: 8, right: 20, left: 0, bottom: 6 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                       <XAxis
                         dataKey="t"
-                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                         tickFormatter={(v) => `${v}s`}
                       />
-                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                      <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#ffffff',
-                          borderColor: '#cbd5e1',
+                          backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
+                          borderColor: 'var(--theme-border)',
                           borderRadius: '8px',
                           fontSize: '12px',
                         }}
@@ -1772,21 +1772,21 @@ export const ControlBenchView: React.FC = () => {
       {/* ===================================================================== */}
       {subTab === 'monitor' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   Real-Time Closed-Loop Plant Response (Setpoint r, Output y, Actuator u)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Dashed slate: Setpoint r(t) · Solid blue: Plant output y(t) · Solid amber: Control u(t)
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
                 {streamMode === 'serial' ? (
                   <>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">ESP32 USB Active · {baudRate} baud</span>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300">ESP32 USB Active · {baudRate} baud</span>
                   </>
                 ) : (
                   <>
@@ -1798,7 +1798,7 @@ export const ControlBenchView: React.FC = () => {
             </div>
 
             {serialError && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-900 dark:text-amber-200">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{serialError}</span>
               </div>
@@ -1806,7 +1806,7 @@ export const ControlBenchView: React.FC = () => {
 
             <svg
               viewBox="0 0 760 240"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
               role="img"
               aria-label="Live control loop step response monitor"
             >
@@ -1814,8 +1814,8 @@ export const ControlBenchView: React.FC = () => {
                 const y = 212 - (v / 3.3) * 185;
                 return (
                   <g key={`cg-${v}`}>
-                    <line x1={52} y1={y} x2={732} y2={y} stroke="#e2e8f0" strokeWidth="1" />
-                    <text x={45} y={y + 4} textAnchor="end" className="fill-slate-500 font-mono text-[10px]">
+                    <line x1={52} y1={y} x2={732} y2={y} stroke="var(--theme-chart-grid)" strokeWidth="1" />
+                    <text x={45} y={y + 4} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]">
                       {v.toFixed(1)}V
                     </text>
                   </g>
@@ -1833,7 +1833,7 @@ export const ControlBenchView: React.FC = () => {
                       })
                       .join(' ')}
                     fill="none"
-                    stroke="#64748b"
+                    stroke="var(--theme-chart-axis)"
                     strokeDasharray="4 4"
                     strokeWidth="1.6"
                   />
@@ -1870,7 +1870,7 @@ export const ControlBenchView: React.FC = () => {
                 value={baudRate}
                 disabled={streamMode === 'serial'}
                 onChange={(e) => setBaudRate(parseInt(e.target.value, 10))}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 font-mono text-xs text-slate-900 dark:text-slate-100"
               >
                 <option value={9600}>9600 baud</option>
                 <option value={115200}>115200 baud</option>
@@ -1893,7 +1893,7 @@ export const ControlBenchView: React.FC = () => {
                     await disconnectSerial();
                     setStreamMode('paused');
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs font-semibold text-red-700 dark:text-red-300"
                 >
                   <Unplug className="h-3.5 w-3.5" />
                   <span>Disconnect</span>
@@ -1903,7 +1903,7 @@ export const ControlBenchView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStreamMode((m) => (m === 'sim' ? 'paused' : 'sim'))}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
                 {streamMode === 'sim' ? (
                   <>
@@ -1912,7 +1912,7 @@ export const ControlBenchView: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 text-sky-600" />
+                    <Play className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                     <span>Run Sim</span>
                   </>
                 )}
@@ -1922,17 +1922,17 @@ export const ControlBenchView: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* UART Terminal */}
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-3">
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-3">
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <Terminal className="h-4 w-4 text-sky-600" />
-                    <h3 className="text-sm font-semibold text-slate-950">UART Serial Console</h3>
+                    <Terminal className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">UART Serial Console</h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setLogs([])}
-                    className="cursor-pointer rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     aria-label="Clear console"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1941,11 +1941,11 @@ export const ControlBenchView: React.FC = () => {
 
                 <div
                   ref={logBoxRef}
-                  className="h-56 overflow-y-auto rounded-lg border border-slate-200 bg-slate-950 p-3 font-mono text-[11px] text-slate-200 space-y-1"
+                  className="h-56 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-3 font-mono text-[11px] text-slate-200 space-y-1"
                 >
                   {logs.map((l) => (
                     <div key={l.id} className="flex items-start gap-2 tabular-nums">
-                      <span className="text-slate-500 shrink-0">{l.ts}</span>
+                      <span className="text-slate-500 dark:text-slate-400 shrink-0">{l.ts}</span>
                       <span
                         className={`font-semibold shrink-0 ${
                           l.dir === 'TX'
@@ -1976,11 +1976,11 @@ export const ControlBenchView: React.FC = () => {
                     value={txInput}
                     onChange={(e) => setTxInput(e.target.value)}
                     placeholder="Send command (e.g. KP=3.5 or AW=1)"
-                    className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs"
+                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs"
                   />
                   <button
                     type="submit"
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-slate-900 dark:bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
                   >
                     <Send className="h-3 w-3" />
                     <span>Send</span>
@@ -1992,7 +1992,7 @@ export const ControlBenchView: React.FC = () => {
                       key={c}
                       type="button"
                       onClick={() => void handleSendTx(c)}
-                      className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-slate-700 hover:border-sky-400"
+                      className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-slate-700 dark:text-slate-300 hover:border-sky-400"
                     >
                       {c}
                     </button>
@@ -2002,11 +2002,11 @@ export const ControlBenchView: React.FC = () => {
             </div>
 
             {/* Companion MATLAB / Python Inspector */}
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Code2 className="h-4 w-4 text-sky-600" />
-                  <h3 className="text-sm font-semibold text-slate-950">
+                  <Code2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                     MATLAB Toolbox / Python / ESP32 Code Inspector
                   </h3>
                 </div>
@@ -2014,11 +2014,11 @@ export const ControlBenchView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleCopy(companionScript.id, companionScript.code)}
-                    className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-800"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200"
                   >
                     {copiedId === companionScript.id ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" />
+                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                         <span>Copied</span>
                       </>
                     ) : (
@@ -2039,7 +2039,7 @@ export const ControlBenchView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                 {CONTROL_SCRIPT_PACK.map((s) => (
                   <button
                     key={s.id}
@@ -2047,8 +2047,8 @@ export const ControlBenchView: React.FC = () => {
                     onClick={() => setCompanionId(s.id)}
                     className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                       companionScript.id === s.id
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600'
+                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {s.filename.replace('ece433_', '')}
@@ -2056,7 +2056,7 @@ export const ControlBenchView: React.FC = () => {
                 ))}
               </div>
 
-              <pre className="h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+              <pre className="h-56 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
                 <code>{companionScript.code}</code>
               </pre>
             </div>
@@ -2069,14 +2069,14 @@ export const ControlBenchView: React.FC = () => {
       {/* ===================================================================== */}
       {subTab === 'wiring' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 max-w-full w-fit">
+          <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 max-w-full w-fit">
             {CONTROL_BENCH_LABS.map((g) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => setSelectedGuideId(g.id)}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${
-                  activeGuide.id === g.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                  activeGuide.id === g.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {g.shortLabel}
@@ -2085,52 +2085,52 @@ export const ControlBenchView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-              <div className="space-y-1 border-b border-slate-100 pb-4">
-                <div className="text-xs text-slate-500">
+            <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+              <div className="space-y-1 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   <span>{CONTROL_MODULE_META[activeGuide.module].shortTitle}</span>
                   <span aria-hidden="true"> · </span>
-                  <span className="font-mono text-sky-700 font-semibold">
+                  <span className="font-mono text-sky-700 dark:text-sky-300 font-semibold">
                     {activeGuide.hardwareTarget}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950">{activeGuide.title}</h2>
-                <p className="text-sm text-slate-600">{activeGuide.objective}</p>
+                <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">{activeGuide.title}</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{activeGuide.objective}</p>
               </div>
 
               <svg
                 viewBox="0 0 720 190"
-                className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/70"
+                className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                 role="img"
                 aria-label={`Control loop wiring schematic for ${activeGuide.shortLabel}`}
               >
-                <rect x={24} y={45} width={155} height={95} rx={8} fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-                <text x={101} y={76} textAnchor="middle" className="fill-slate-950 font-sans text-xs font-bold">
+                <rect x={24} y={45} width={155} height={95} rx={8} fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.5" />
+                <text x={101} y={76} textAnchor="middle" className="fill-slate-950 dark:fill-slate-50 font-sans text-xs font-bold">
                   Setpoint / Error
                 </text>
-                <text x={101} y={98} textAnchor="middle" className="fill-sky-700 font-mono text-[10px]">
+                <text x={101} y={98} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 font-mono text-[10px]">
                   {activeGuide.pins[0]}
                 </text>
-                <text x={101} y={118} textAnchor="middle" className="fill-slate-500 font-mono text-[9px]">
+                <text x={101} y={118} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 font-mono text-[9px]">
                   r(t) − y(t)
                 </text>
 
                 <line x1={179} y1={92} x2={245} y2={92} stroke="#0284c7" strokeWidth="2.2" />
 
                 <rect x={245} y={35} width={215} height={115} rx={8} fill="#f0fdf4" stroke="#059669" strokeWidth="1.6" />
-                <text x={352} y={66} textAnchor="middle" className="fill-emerald-950 font-sans text-xs font-bold">
+                <text x={352} y={66} textAnchor="middle" className="fill-emerald-950 dark:fill-emerald-200 font-sans text-xs font-bold">
                   Controller + Anti-Windup
                 </text>
-                <text x={352} y={90} textAnchor="middle" className="fill-emerald-800 font-mono text-[10px]">
+                <text x={352} y={90} textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 font-mono text-[10px]">
                   {activeGuide.shortLabel}
                 </text>
-                <text x={352} y={114} textAnchor="middle" className="fill-slate-600 font-mono text-[9px]">
+                <text x={352} y={114} textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 font-mono text-[9px]">
                   {activeGuide.pins[1]}
                 </text>
 
                 <line x1={460} y1={92} x2={526} y2={92} stroke="#059669" strokeWidth="2.2" />
 
-                <rect x={526} y={45} width={170} height={95} rx={8} fill="#0f172a" />
+                <rect x={526} y={45} width={170} height={95} rx={8} fill="var(--theme-text)" />
                 <text x={611} y={76} textAnchor="middle" className="fill-white font-sans text-xs font-bold">
                   Plant &amp; Sensor
                 </text>
@@ -2142,15 +2142,15 @@ export const ControlBenchView: React.FC = () => {
                 </text>
               </svg>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-xs space-y-1">
-                <div className="font-semibold text-slate-900">Hardware &amp; Conditioning Rule</div>
-                <p className="text-slate-700 leading-relaxed">{activeGuide.conditioningRule}</p>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 text-xs space-y-1">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Hardware &amp; Conditioning Rule</div>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{activeGuide.conditioningRule}</p>
               </div>
 
-              <ol className="space-y-2 text-sm text-slate-700">
+              <ol className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                 {activeGuide.steps.map((s, idx) => (
                   <li key={s} className="flex items-start gap-2.5">
-                    <span className="font-mono text-xs font-bold text-sky-700 mt-0.5 tabular-nums">
+                    <span className="font-mono text-xs font-bold text-sky-700 dark:text-sky-300 mt-0.5 tabular-nums">
                       {idx + 1}.
                     </span>
                     <span>{s}</span>
@@ -2158,24 +2158,24 @@ export const ControlBenchView: React.FC = () => {
                 ))}
               </ol>
 
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
-                <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 p-3.5 text-xs text-amber-950 dark:text-amber-100">
+                <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
                 <span>{activeGuide.safetyNote}</span>
               </div>
             </div>
 
-            <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-950">
+            <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                 Recommended Parts ({activeGuide.shortLabel})
               </h3>
-              <div className="divide-y divide-slate-100 text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {activeGuide.bom.map((b) => (
                   <div key={b.ref} className="py-2.5 space-y-0.5">
-                    <div className="flex justify-between font-mono font-semibold text-slate-900">
+                    <div className="flex justify-between font-mono font-semibold text-slate-900 dark:text-slate-100">
                       <span>{b.ref}</span>
-                      <span className="text-sky-700">{b.value}</span>
+                      <span className="text-sky-700 dark:text-sky-300">{b.value}</span>
                     </div>
-                    <p className="text-slate-600">{b.purpose}</p>
+                    <p className="text-slate-600 dark:text-slate-400">{b.purpose}</p>
                   </div>
                 ))}
               </div>
@@ -2190,7 +2190,7 @@ export const ControlBenchView: React.FC = () => {
       {subTab === 'scripts' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'all', label: `All (${CONTROL_SCRIPT_PACK.length})` },
                 { id: 'matlab', label: 'MATLAB' },
@@ -2202,7 +2202,7 @@ export const ControlBenchView: React.FC = () => {
                   type="button"
                   onClick={() => setScriptFilter(f.id as typeof scriptFilter)}
                   className={`cursor-pointer flex-1 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${
-                    scriptFilter === f.id ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                    scriptFilter === f.id ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {f.label}
@@ -2210,47 +2210,47 @@ export const ControlBenchView: React.FC = () => {
               ))}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800">
               {filteredScripts.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setSelectedScriptId(s.id)}
                   className={`cursor-pointer w-full p-4 text-left space-y-1 ${
-                    activeScript.id === s.id ? 'bg-sky-50/70' : 'hover:bg-slate-50/70'
+                    activeScript.id === s.id ? 'bg-sky-50/70 dark:bg-sky-950/35' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/60'
                   }`}
                 >
-                  <div className="flex justify-between text-[11px] font-mono text-slate-500">
-                    <span className="font-semibold text-sky-700 uppercase">{s.language}</span>
+                  <div className="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-sky-700 dark:text-sky-300 uppercase">{s.language}</span>
                     <span className="truncate">{s.filename}</span>
                   </div>
-                  <div className="text-sm font-semibold text-slate-950">{s.title}</div>
-                  <p className="text-xs text-slate-600 line-clamp-2">{s.summary}</p>
+                  <div className="text-sm font-semibold text-slate-950 dark:text-slate-50">{s.title}</div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{s.summary}</p>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <div className="text-xs text-slate-500">
-                  <span className="font-mono font-semibold text-sky-700">{activeScript.filename}</span>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-mono font-semibold text-sky-700 dark:text-sky-300">{activeScript.filename}</span>
                   <span aria-hidden="true"> · </span>
                   <span>{activeScript.environment}</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950 mt-0.5">{activeScript.title}</h2>
-                <p className="text-sm text-slate-600 mt-1">{activeScript.summary}</p>
+                <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50 mt-0.5">{activeScript.title}</h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{activeScript.summary}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleCopy(activeScript.id, activeScript.code)}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200"
                 >
                   {copiedId === activeScript.id ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -2271,7 +2271,7 @@ export const ControlBenchView: React.FC = () => {
               </div>
             </div>
 
-            <pre className="max-h-[500px] overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+            <pre className="max-h-[500px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
               <code>{activeScript.code}</code>
             </pre>
           </div>

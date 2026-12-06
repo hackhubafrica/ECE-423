@@ -9,6 +9,15 @@ import { CONTROL_MODULE_META, CONTROL_SYLLABUS_TOPICS } from './ece433SyllabusDa
 import { POWER_MODULE_META, POWER_SYLLABUS_TOPICS } from './ece471SyllabusData';
 import { MPU_MODULE_META, MPU_SYLLABUS_TOPICS } from './mpuSyllabusData';
 import { MODULE_META, SYLLABUS_TOPICS } from './syllabusData';
+import {
+  MATH_MODULE_META,
+  MATH_SYLLABUS_TOPICS,
+  TEC101_PREREQUISITES,
+} from './tec101SyllabusData';
+import {
+  MATH2_MODULE_META,
+  MATH2_SYLLABUS_TOPICS,
+} from './tec103SyllabusData';
 import { CourseId } from '../types/ece433';
 import {
   CoursePrerequisiteStage,
@@ -17,6 +26,139 @@ import {
 } from '../types/knowledgeGraph';
 
 export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
+  tec101: {
+    course: 'tec101',
+    code: 'TEC 101',
+    title: 'Basic Engineering Mathematics I',
+    shortName: 'Engineering Mathematics I',
+    track: 'Math & Physics Core',
+    accentHex: '#be123c',
+    accentBadgeClass: 'text-rose-700 dark:text-rose-300',
+    accentButtonClass: 'bg-rose-700 hover:bg-rose-800 text-white',
+    upstream: [],
+    downstream: [
+      {
+        course: 'tec103',
+        relationType: 'follow_on',
+        badgeLabel: 'Direct Continuation · TEC 103',
+        bridgeSummary:
+          'TEC 101 partial fractions, circular/hyperbolic identities, logarithmic laws, and characteristic roots feed directly into TEC 103 complex exponentials, ODEs, and infinite series.',
+        bridgeTopicIds: [
+          'math103-complex-quadratics',
+          'math103-euler-exp-log',
+          'math103-ode-const-coeff',
+          'math103-taylor-maclaurin-power',
+        ],
+      },
+      {
+        course: 'ece341',
+        relationType: 'follow_on',
+        badgeLabel: 'Vector & Eigen Basis · ECE 341',
+        bridgeSummary:
+          '3D unit vectors, dot/cross products, hyperbolic waves, and matrix eigenvalues directly feed Maxwell field operators and ferrite permeability tensors.',
+        bridgeTopicIds: [
+          'em-div-e-curl-b',
+          'em-potentials-lorenz',
+          'em-ferrite-tensor',
+        ],
+      },
+      {
+        course: 'ece433',
+        relationType: 'follow_on',
+        badgeLabel: 'Partial Fractions & Eigen Basis · ECE 433',
+        bridgeSummary:
+          'Partial fraction expansion, determinant rank, matrix inversion, and characteristic eigenvalues det(A − λI) = 0 power Laplace s-domain loops and MIMO state-space control.',
+        bridgeTopicIds: [
+          'ctrl_pid_modes',
+          'ctrl_ss_models',
+          'ctrl_kalman',
+          'ctrl_pole_reg',
+        ],
+      },
+      {
+        course: 'ece471',
+        relationType: 'follow_on',
+        badgeLabel: 'Linear Solvers & Logs · ECE 471',
+        bridgeSummary:
+          'Gauss elimination, A = LU factorization, homogeneous systems, and natural logarithms ln(GMD/GMR) underpin Y_bus/Z_bus networks, WLS state estimation, and transmission line formulas.',
+        bridgeTopicIds: [
+          'pwr_gmr_inductance',
+          'pwr_zbus_short_circuit',
+          'pwr_state_estimation',
+        ],
+      },
+    ],
+    sibling: [
+      {
+        course: 'coe362',
+        relationType: 'related',
+        badgeLabel: 'Sets, Matrices & Complexity · COE 362',
+        bridgeSummary:
+          'Set membership algebra, matrix representations, and logarithmic/exponential scaling connect directly to graph adjacency matrices and asymptotic Big-O bounds.',
+        bridgeTopicIds: ['dsa-asymptotic', 'dsa-graph-repr'],
+      },
+    ],
+  },
+  tec103: {
+    course: 'tec103',
+    code: 'TEC 103',
+    title: 'Basic Engineering Mathematics II',
+    shortName: 'Engineering Mathematics II',
+    track: 'Math & Physics Core',
+    accentHex: '#c2410c',
+    accentBadgeClass: 'text-orange-700 dark:text-orange-300',
+    accentButtonClass: 'bg-orange-700 hover:bg-orange-800 text-white',
+    upstream: [
+      {
+        course: 'tec101',
+        relationType: 'prerequisite',
+        badgeLabel: 'Prerequisite Course · TEC 101',
+        bridgeSummary:
+          'Requires TEC 101 fluency in quadratic roots, partial fractions, trig/hyperbolic identities, and exponential/log rules for De Moivre, polar integration, and ODEs.',
+        bridgeTopicIds: [
+          'math101-partial-fractions',
+          'math101-trig-identities',
+          'math101-hyperbolic-exp-log',
+          'math101-eigenvalues-vectors',
+        ],
+      },
+    ],
+    downstream: [
+      {
+        course: 'ece341',
+        relationType: 'follow_on',
+        badgeLabel: 'Complex Phasors & Waves · ECE 341',
+        bridgeSummary:
+          'Euler’s formula e^(jθ), complex logarithms, and 2nd-order linear ODEs transform sinusoidal Maxwell waves into time-harmonic phasors and skin-depth attenuation.',
+        bridgeTopicIds: ['em-good-conductors-skin', 'em-conducting-media', 'em-fresnel-equations'],
+      },
+      {
+        course: 'ece423',
+        relationType: 'follow_on',
+        badgeLabel: 'Complex Envelopes & Taylor · ECE 423',
+        bridgeSummary:
+          'Exponential circular functions, series expansions, and L’Hôpital limits underpin Fourier spectra, I/Q QPSK/QAM constellations, and Gaussian Q-function asymptotics.',
+        bridgeTopicIds: ['mod-mary', 'comp-shannon', 'pcm-nyquist'],
+      },
+      {
+        course: 'ece433',
+        relationType: 'follow_on',
+        badgeLabel: 'ODE Dynamics & Roots · ECE 433',
+        bridgeSummary:
+          'Complementary & particular ODE responses, underdamped complex conjugate roots, and Taylor linearization directly govern PID transients and state-space poles.',
+        bridgeTopicIds: ['ctrl_pid_modes', 'ctrl_stm_exp', 'ctrl_lag_lead'],
+      },
+      {
+        course: 'ece471',
+        relationType: 'follow_on',
+        badgeLabel: 'Phasors & Differential Transients · ECE 471',
+        bridgeSummary:
+          'De Moivre 1∠120° operators, polar phasors, and 1st/2nd-order ODE transients directly drive Fortescue symmetrical components and RLC grid switching.',
+        bridgeTopicIds: ['pwr_symmetrical_transform', 'pwr_emt_simulation', 'pwr_traveling_waves'],
+      },
+    ],
+    sibling: [],
+  },
   ece382: {
     course: 'ece382',
     code: 'ECE 382',
@@ -24,7 +166,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Microprocessor Systems',
     track: 'Hardware & Embedded',
     accentHex: '#4338ca',
-    accentBadgeClass: 'text-indigo-700',
+    accentBadgeClass: 'text-indigo-700 dark:text-indigo-300',
     accentButtonClass: 'bg-indigo-700 hover:bg-indigo-800 text-white',
     upstream: [],
     downstream: [
@@ -68,7 +210,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Microprocessor Interfacing',
     track: 'Hardware & Embedded',
     accentHex: '#b45309',
-    accentBadgeClass: 'text-amber-700',
+    accentBadgeClass: 'text-amber-700 dark:text-amber-300',
     accentButtonClass: 'bg-amber-700 hover:bg-amber-800 text-white',
     upstream: [
       {
@@ -112,7 +254,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Data Structures & Algorithms',
     track: 'Software & CS',
     accentHex: '#6d28d9',
-    accentBadgeClass: 'text-violet-700',
+    accentBadgeClass: 'text-violet-700 dark:text-violet-300',
     accentButtonClass: 'bg-violet-700 hover:bg-violet-800 text-white',
     upstream: [],
     downstream: [
@@ -148,7 +290,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Object-Oriented Programming',
     track: 'Software & CS',
     accentHex: '#0e7490',
-    accentBadgeClass: 'text-cyan-700',
+    accentBadgeClass: 'text-cyan-700 dark:text-cyan-300',
     accentButtonClass: 'bg-cyan-700 hover:bg-cyan-800 text-white',
     upstream: [
       {
@@ -187,9 +329,22 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Electromagnetic Waves',
     track: 'Waves & Comms',
     accentHex: '#0f766e',
-    accentBadgeClass: 'text-teal-700',
+    accentBadgeClass: 'text-teal-700 dark:text-teal-300',
     accentButtonClass: 'bg-teal-700 hover:bg-teal-800 text-white',
-    upstream: [],
+    upstream: [
+      {
+        course: 'tec101',
+        relationType: 'prerequisite',
+        badgeLabel: '1st-Year Math Foundation · TEC 101',
+        bridgeSummary:
+          'Builds directly on 3D vector dot/cross products, unit triads, hyperbolic/exponential identities, and matrix eigenvalue determinants.',
+        bridgeTopicIds: [
+          'math101-dot-cross-mechanics',
+          'math101-trig-hyperbolic',
+          'math101-eigenvalues-vectors',
+        ],
+      },
+    ],
     downstream: [
       {
         course: 'ece423',
@@ -221,7 +376,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Digital Communications',
     track: 'Waves & Comms',
     accentHex: '#0284c7',
-    accentBadgeClass: 'text-sky-700',
+    accentBadgeClass: 'text-sky-700 dark:text-sky-300',
     accentButtonClass: 'bg-sky-600 hover:bg-sky-700 text-white',
     upstream: [
       {
@@ -260,9 +415,23 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Control System II',
     track: 'Control & Power',
     accentHex: '#0284c7',
-    accentBadgeClass: 'text-sky-700',
+    accentBadgeClass: 'text-sky-700 dark:text-sky-300',
     accentButtonClass: 'bg-sky-600 hover:bg-sky-700 text-white',
-    upstream: [],
+    upstream: [
+      {
+        course: 'tec101',
+        relationType: 'prerequisite',
+        badgeLabel: '1st-Year Math Foundation · TEC 101',
+        bridgeSummary:
+          'Requires partial fraction decomposition, remainder/factor root theorems, matrix rank/inversion, and eigenvalue/eigenvector analysis.',
+        bridgeTopicIds: [
+          'math101-partial-fractions',
+          'math101-remainder-factor',
+          'math101-matrix-det-rank-inv',
+          'math101-eigenvalues-vectors',
+        ],
+      },
+    ],
     downstream: [
       {
         course: 'ece471',
@@ -291,7 +460,7 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
     shortName: 'Electric Power Systems II',
     track: 'Control & Power',
     accentHex: '#047857',
-    accentBadgeClass: 'text-emerald-700',
+    accentBadgeClass: 'text-emerald-700 dark:text-emerald-300',
     accentButtonClass: 'bg-emerald-700 hover:bg-emerald-800 text-white',
     upstream: [
       {
@@ -321,6 +490,130 @@ export const COURSE_RELATIONS: Record<CourseId, CourseRelationMeta> = {
 };
 
 export const COURSE_PREREQUISITES: Record<CourseId, CoursePrerequisiteStage[]> = {
+  tec101: TEC101_PREREQUISITES.map((p) => ({
+    id: p.id,
+    stageNumber: p.stageNumber,
+    title: p.title,
+    priorCourses: p.priorCourses,
+    unlocksLabel: p.unlocksLabel,
+    coreSkills: p.coreSkills,
+    essentialIdentities: p.essentialIdentities,
+    whyRequired: p.whyRequired,
+    recommendedLab: p.recommendedLab,
+    linkedTopicIds:
+      p.id === 'pre-101-arith-sets'
+        ? ['math101-sets-ops', 'math101-rational-indices', 'math101-partial-fractions']
+        : p.id === 'pre-101-graphs-roots'
+        ? ['math101-poly-division', 'math101-remainder-factor', 'math101-functions-mappings']
+        : p.id === 'pre-101-angles-logs'
+        ? ['math101-trig-identities', 'math101-hyperbolic-exp-log']
+        : p.id === 'pre-101-geom-stat'
+        ? ['math101-vector-spaces-ratio', 'math101-dot-cross-mechanics']
+        : ['math101-matrix-det-rank-inv', 'math101-cramer-gauss', 'math101-lu-homogeneous', 'math101-eigenvalues-vectors'],
+  })),
+
+  tec103: [
+    {
+      id: 'pre-103-complex-alg',
+      stageNumber: 'Stage 1',
+      title: 'Quadratics, Trig & Exponential/Logarithmic Foundations',
+      priorCourses: 'TEC 101 · Algebra & Trig',
+      unlocksLabel: 'Argand Plane, De Moivre’s Theorem, Euler’s Formula & Complex Log',
+      coreSkills: [
+        'Completing the square and classifying quadratic discriminants Δ = b² − 4ac',
+        'Converting between radians/degrees and applying double-angle trig identities',
+        'Applying exponential and natural logarithm identities ln(ab) = ln a + ln b',
+      ],
+      essentialIdentities: [
+        'e^(jθ) = cosθ + jsinθ',
+        'r = √(x² + y²) ,  θ = atan2(y, x)',
+      ],
+      whyRequired:
+        'Complex roots, nth roots on the Argand plane, exponential circular forms, and ln(z) depend directly on TEC 101 trig and log identities.',
+      recommendedLab: 'argand_demoivre',
+      linkedTopicIds: [
+        'math101-trig-identities',
+        'math103-complex-quadratics',
+        'math103-demoivre-roots',
+        'math103-euler-exp-log',
+      ],
+    },
+    {
+      id: 'pre-103-calc-int',
+      stageNumber: 'Stage 2',
+      title: 'Basic Differentiation, Antiderivatives & Curve Sketching',
+      priorCourses: 'Calculus I & TEC 101',
+      unlocksLabel: 'Planar Areas, Volumes of Revolution & Polar Sector Integrals',
+      coreSkills: [
+        'Evaluating definite integrals with u-substitution and trig half-angle reductions',
+        'Converting Cartesian (x, y) equations into polar coordinates (r, θ)',
+        'Determining loop symmetry intervals for cardioids and rose curves',
+      ],
+      essentialIdentities: [
+        'cos²θ = ½(1 + cos2θ)',
+        'A = ½ ∫ r(θ)² dθ  ;  V_x = π ∫ y² dx',
+      ],
+      whyRequired:
+        'Polar area integrals and solids of revolution turn trigonometric reductions into exact geometric measurements.',
+      recommendedLab: 'polar_area_volume',
+      linkedTopicIds: [
+        'math103-integration-area-vol',
+        'math103-polar-sectors',
+      ],
+    },
+    {
+      id: 'pre-103-ode-roots',
+      stageNumber: 'Stage 3',
+      title: 'Partial Fractions, Characteristic Roots & Linear Combinations',
+      priorCourses: 'TEC 101 · Polynomials & Linear Systems',
+      unlocksLabel: 'Separable, Linear 1st-Order, Constant-Coeff & Euler–Cauchy ODEs',
+      coreSkills: [
+        'Separating rational integrands via partial fractions during separable ODE solves',
+        'Solving quadratic characteristic polynomials for real, repeated, and complex roots',
+        'Transforming variable-coefficient x²y′′ + bxy′ + cy = 0 via x = e^t',
+      ],
+      essentialIdentities: [
+        'μ(x) = e^{∫P(x)dx}',
+        'Euler–Cauchy: a m(m−1) + bm + c = 0',
+      ],
+      whyRequired:
+        'Differential equation solving builds directly on algebraic root classification and exponential/logarithmic integration.',
+      recommendedLab: 'ode_phase_solver',
+      linkedTopicIds: [
+        'math101-partial-fractions',
+        'math103-ode-separable-linear',
+        'math103-ode-const-coeff',
+        'math103-ode-particular-integral',
+        'math103-ode-euler-cauchy',
+      ],
+    },
+    {
+      id: 'pre-103-series-limits',
+      stageNumber: 'Stage 4',
+      title: 'Sequences, Factorials, Binomial Coefficients & Limits',
+      priorCourses: 'TEC 101 · Algebra & Functions',
+      unlocksLabel: 'Infinite Series Tests, Taylor/Power Series, Leibnitz & L’Hôpital',
+      coreSkills: [
+        'Comparing growth rates of n!, aⁿ, n^p, and ln n in Ratio & Root tests',
+        'Computing higher-order derivatives f^(n)(a) and binomial C(n, k) terms',
+        'Spotting 0/0 and ∞/∞ indeterminate forms before applying L’Hôpital’s rule',
+      ],
+      essentialIdentities: [
+        'L = lim |a_{n+1}/a_n| < 1',
+        '(uv)^(n) = Σ C(n,k) u^(n−k) v^(k)',
+      ],
+      whyRequired:
+        'Rigorous convergence tests, Taylor truncation error bounds, and L’Hôpital limits rely on precise factorial and limit manipulation.',
+      recommendedLab: 'series_taylor_lhopital',
+      linkedTopicIds: [
+        'math103-series-ap-gp-inf',
+        'math103-convergence-tests',
+        'math103-taylor-maclaurin-power',
+        'math103-leibnitz-lhopital',
+      ],
+    },
+  ],
+
   ece341: ECE341_PREREQUISITES.map((p) => ({
     id: p.id,
     stageNumber: p.stageNumber,
@@ -885,6 +1178,118 @@ const TOPIC_EDGE_OVERRIDES: Record<
   string,
   { requiresIds: string[]; seeAlsoIds: string[] }
 > = {
+  // ---------------- TEC 101 ----------------
+  'math101-sets-ops': {
+    requiresIds: ['math-discrete-big-o'],
+    seeAlsoIds: ['math101-rational-indices', 'math101-functions-mappings', 'dsa-adt-abstraction'],
+  },
+  'math101-rational-indices': {
+    requiresIds: ['math101-sets-ops'],
+    seeAlsoIds: ['math101-partial-fractions', 'math101-hyperbolic-exp-log'],
+  },
+  'math101-partial-fractions': {
+    requiresIds: ['math101-rational-indices', 'math101-poly-division'],
+    seeAlsoIds: ['math-laplace-s', 'ctrl_pid_modes', 'ctrl_stm_exp'],
+  },
+  'math101-poly-division': {
+    requiresIds: ['math101-rational-indices'],
+    seeAlsoIds: ['math101-remainder-factor', 'math101-partial-fractions'],
+  },
+  'math101-remainder-factor': {
+    requiresIds: ['math101-poly-division'],
+    seeAlsoIds: ['math101-eigenvalues-vectors', 'ctrl_ss_models'],
+  },
+  'math101-functions-mappings': {
+    requiresIds: ['math101-sets-ops'],
+    seeAlsoIds: ['math101-trig-identities', 'math101-hyperbolic-exp-log', 'dsa-alg-ops'],
+  },
+  'math101-trig-identities': {
+    requiresIds: ['math101-functions-mappings'],
+    seeAlsoIds: ['math101-hyperbolic-exp-log', 'math-complex-phasors', 'em-wave-polarization'],
+  },
+  'math101-hyperbolic-exp-log': {
+    requiresIds: ['math101-rational-indices', 'math101-trig-identities'],
+    seeAlsoIds: ['pwr_gmr_inductance', 'pwr_cap_charging', 'math-laplace-s'],
+  },
+  'math101-vector-spaces-ratio': {
+    requiresIds: ['math101-functions-mappings'],
+    seeAlsoIds: ['math101-dot-cross-mechanics', 'math-vector-calc'],
+  },
+  'math101-dot-cross-mechanics': {
+    requiresIds: ['math101-vector-spaces-ratio', 'math101-trig-identities'],
+    seeAlsoIds: ['math-vector-calc', 'em-div-e-curl-b', 'em-free-space-waves'],
+  },
+  'math101-matrix-det-rank-inv': {
+    requiresIds: ['math101-vector-spaces-ratio'],
+    seeAlsoIds: ['math101-cramer-gauss', 'math-linear-algebra', 'ctrl_kalman'],
+  },
+  'math101-cramer-gauss': {
+    requiresIds: ['math101-matrix-det-rank-inv'],
+    seeAlsoIds: ['math101-lu-homogeneous', 'pwr_pu_sequence_nets'],
+  },
+  'math101-lu-homogeneous': {
+    requiresIds: ['math101-cramer-gauss'],
+    seeAlsoIds: ['math101-eigenvalues-vectors', 'pwr_zbus_short_circuit', 'pwr_state_estimation'],
+  },
+  'math101-eigenvalues-vectors': {
+    requiresIds: ['math101-matrix-det-rank-inv', 'math101-lu-homogeneous', 'math101-remainder-factor'],
+    seeAlsoIds: ['math-linear-algebra', 'em-ferrite-tensor', 'ctrl_ss_props', 'ctrl_pole_reg', 'math103-ode-const-coeff'],
+  },
+
+  // ---------------- TEC 103 ----------------
+  'math103-complex-quadratics': {
+    requiresIds: ['math101-poly-division', 'math101-trig-identities'],
+    seeAlsoIds: ['math103-demoivre-roots', 'math-complex-phasors'],
+  },
+  'math103-demoivre-roots': {
+    requiresIds: ['math103-complex-quadratics', 'math101-trig-identities'],
+    seeAlsoIds: ['math103-euler-exp-log', 'pwr_symmetrical_transform', 'mod-mary'],
+  },
+  'math103-euler-exp-log': {
+    requiresIds: ['math103-demoivre-roots', 'math101-hyperbolic-exp-log'],
+    seeAlsoIds: ['math-complex-phasors', 'em-good-conductors-skin', 'mod-mary'],
+  },
+  'math103-integration-area-vol': {
+    requiresIds: ['math101-functions-mappings'],
+    seeAlsoIds: ['math103-polar-sectors'],
+  },
+  'math103-polar-sectors': {
+    requiresIds: ['math103-integration-area-vol', 'math101-trig-identities'],
+    seeAlsoIds: ['math103-complex-quadratics'],
+  },
+  'math103-ode-separable-linear': {
+    requiresIds: ['math101-partial-fractions', 'math101-hyperbolic-exp-log'],
+    seeAlsoIds: ['math103-ode-const-coeff', 'ctrl_pid_modes'],
+  },
+  'math103-ode-const-coeff': {
+    requiresIds: ['math103-ode-separable-linear', 'math103-complex-quadratics'],
+    seeAlsoIds: ['math103-ode-particular-integral', 'math103-ode-euler-cauchy', 'ctrl_stm_exp', 'pwr_emt_simulation'],
+  },
+  'math103-ode-particular-integral': {
+    requiresIds: ['math103-ode-const-coeff', 'math103-euler-exp-log'],
+    seeAlsoIds: ['math103-ode-euler-cauchy', 'ctrl_lag_lead'],
+  },
+  'math103-ode-euler-cauchy': {
+    requiresIds: ['math103-ode-const-coeff', 'math101-hyperbolic-exp-log'],
+    seeAlsoIds: ['math103-ode-particular-integral'],
+  },
+  'math103-series-ap-gp-inf': {
+    requiresIds: ['math101-partial-fractions', 'math101-hyperbolic-exp-log'],
+    seeAlsoIds: ['math103-convergence-tests', 'math103-taylor-maclaurin-power'],
+  },
+  'math103-convergence-tests': {
+    requiresIds: ['math103-series-ap-gp-inf'],
+    seeAlsoIds: ['math103-taylor-maclaurin-power'],
+  },
+  'math103-taylor-maclaurin-power': {
+    requiresIds: ['math103-convergence-tests', 'math103-euler-exp-log'],
+    seeAlsoIds: ['math103-leibnitz-lhopital', 'ctrl_stm_exp', 'comp-shannon'],
+  },
+  'math103-leibnitz-lhopital': {
+    requiresIds: ['math103-taylor-maclaurin-power'],
+    seeAlsoIds: ['math103-convergence-tests'],
+  },
+
   // ---------------- ECE 341 ----------------
   'em-charge-conservation': {
     requiresIds: ['math-vector-calc'],
@@ -1351,6 +1756,42 @@ function buildKnowledgeNodes(): KnowledgeTopicNode[] {
       seeAlsoIds: ov?.seeAlsoIds ?? [],
     };
   };
+
+  for (const t of MATH_SYLLABUS_TOPICS) {
+    nodes.push(
+      withEdges({
+        id: t.id,
+        course: 'tec101',
+        courseCode: 'TEC 101',
+        track: 'Math & Physics Core',
+        moduleLabel: MATH_MODULE_META[t.module].shortLabel,
+        title: t.title,
+        keyFormula: t.keyFormula,
+        summary: t.summary,
+        domElementId: `math101-topic-${t.id}`,
+        recommendedLab: t.recommendedLab,
+        recommendedCalc: t.recommendedCalc,
+      })
+    );
+  }
+
+  for (const t of MATH2_SYLLABUS_TOPICS) {
+    nodes.push(
+      withEdges({
+        id: t.id,
+        course: 'tec103',
+        courseCode: 'TEC 103',
+        track: 'Math & Physics Core',
+        moduleLabel: MATH2_MODULE_META[t.module].shortLabel,
+        title: t.title,
+        keyFormula: t.keyFormula,
+        summary: t.summary,
+        domElementId: `math103-topic-${t.id}`,
+        recommendedLab: t.recommendedLab,
+        recommendedCalc: t.recommendedCalc,
+      })
+    );
+  }
 
   for (const t of EM_SYLLABUS_TOPICS) {
     nodes.push(

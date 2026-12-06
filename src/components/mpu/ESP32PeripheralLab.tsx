@@ -276,10 +276,10 @@ export const ESP32PeripheralLab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header & Presets Strip */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="space-y-1 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>ESP-WROOM-32 DevKit v1</span>
               <span aria-hidden="true">·</span>
               <span>3.3 V Logic</span>
@@ -288,10 +288,10 @@ export const ESP32PeripheralLab: React.FC = () => {
               <span aria-hidden="true">·</span>
               <span>12-Bit SAR ADC</span>
             </div>
-            <h2 className="text-lg font-bold text-slate-950">
+            <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
               ESP32 GPIO Matrix, LEDC PWM &amp; SAR ADC Lab
             </h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Test authentic ESP32 DevKit v1 pin rules, inspect memory-mapped GPIO registers, drive live LEDC PWM waveforms, and measure quantized ADC conversion curves side-by-side.
             </p>
           </div>
@@ -300,7 +300,7 @@ export const ESP32PeripheralLab: React.FC = () => {
             <button
               type="button"
               onClick={() => applyPreset(ESP32_LAB_PRESETS[0].id)}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Board</span>
@@ -318,8 +318,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                 onClick={() => applyPreset(preset.id)}
                 className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-sky-700 bg-sky-50 text-sky-950'
-                    : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
+                    ? 'border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {preset.name}
@@ -328,41 +328,41 @@ export const ESP32PeripheralLab: React.FC = () => {
           })}
         </div>
         {activePreset && (
-          <p className="text-xs text-slate-600">{activePreset.summary}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">{activePreset.summary}</p>
         )}
       </div>
 
       {/* Zone 1A: DevKit v1 Pinout + GPIO Matrix & Register Telemetry */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* Left: Interactive 30-Pin DevKit v1 Board */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Interactive DevKit v1 Pinout (30-Pin)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Select any GPIO header pin or press onboard BOOT (GPIO0) to inspect hardware state.
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-600">
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
               <span>
                 Onboard LED (GPIO2):{' '}
-                <strong className={gpio2Resolved.logicLevel === 1 ? 'text-sky-700' : 'text-slate-500'}>
+                <strong className={gpio2Resolved.logicLevel === 1 ? 'text-sky-700 dark:text-sky-300' : 'text-slate-500 dark:text-slate-400'}>
                   {gpio2Resolved.logicLevel === 1 ? 'ON' : 'OFF'}
                 </strong>
               </span>
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-950 p-4 text-slate-100">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 p-4 text-slate-100">
             {/* ESP-WROOM-32 Module Can + Onboard Controls */}
             <div className="mb-3 rounded border border-slate-700 bg-slate-900 px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-mono text-xs font-semibold text-slate-200">
                   ESP-WROOM-32 Dual-Core Xtensa LX6
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-slate-400 dark:text-slate-500">
                   VDD 3.3 V · Flash SPI 4 MB · Integrated RF Shield
                 </div>
               </div>
@@ -373,7 +373,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                   <span
                     className={`inline-block h-3 w-3 rounded-sm border ${
                       gpio2Resolved.logicLevel === 1
-                        ? 'border-sky-300 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]'
+                        ? 'border-sky-300 dark:border-sky-700/70 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]'
                         : 'border-slate-600 bg-slate-800'
                     }`}
                     aria-hidden="true"
@@ -393,7 +393,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                   }}
                   className={`cursor-pointer rounded border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap ${
                     gpio0Resolved.logicLevel === 0
-                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                      ? 'border-amber-400 dark:border-amber-600 bg-amber-500/20 text-amber-200'
                       : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700'
                   }`}
                 >
@@ -410,7 +410,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                     return (
                       <div
                         key={`l-non-${row}`}
-                        className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-slate-400"
+                        className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-slate-400 dark:text-slate-500"
                       >
                         <span>{left.label}</span>
                         <span>{left.kind === 'power' ? 'PWR' : 'RST'}</span>
@@ -430,7 +430,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                       onClick={() => setSelectedGpio(left.gpio)}
                       className={`cursor-pointer w-full flex items-center justify-between rounded border px-2.5 py-1 text-left transition-colors ${
                         isSel
-                          ? 'border-sky-400 bg-sky-950/90 text-white'
+                          ? 'border-sky-400 dark:border-sky-600 bg-sky-950/90 text-white'
                           : 'border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-200'
                       }`}
                     >
@@ -438,14 +438,14 @@ export const ESP32PeripheralLab: React.FC = () => {
                       <span className="flex items-center gap-1.5 shrink-0">
                         {isPwm && <span className="text-sky-300">PWM</span>}
                         {isAdc && <span className="text-amber-300">ADC</span>}
-                        {!cap.canOutput && <span className="text-slate-400">IN</span>}
+                        {!cap.canOutput && <span className="text-slate-400 dark:text-slate-500">IN</span>}
                         <span
                           className={
                             res.hasContention
                               ? 'text-rose-400 font-bold'
                               : res.logicLevel === 1
                                 ? 'text-emerald-400 font-bold'
-                                : 'text-slate-400'
+                                : 'text-slate-400 dark:text-slate-500'
                           }
                         >
                           {res.hasContention ? 'ERR' : res.isFloating ? 'FLT' : res.logicLevel === 1 ? '1' : '0'}
@@ -462,7 +462,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                     return (
                       <div
                         key={`r-non-${row}`}
-                        className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-slate-400"
+                        className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-slate-400 dark:text-slate-500"
                       >
                         <span>{right.kind === 'power' ? 'PWR' : 'RST'}</span>
                         <span>{right.label}</span>
@@ -482,7 +482,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                       onClick={() => setSelectedGpio(right.gpio)}
                       className={`cursor-pointer w-full flex items-center justify-between rounded border px-2.5 py-1 text-left transition-colors ${
                         isSel
-                          ? 'border-sky-400 bg-sky-950/90 text-white'
+                          ? 'border-sky-400 dark:border-sky-600 bg-sky-950/90 text-white'
                           : 'border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-200'
                       }`}
                     >
@@ -493,7 +493,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                               ? 'text-rose-400 font-bold'
                               : res.logicLevel === 1
                                 ? 'text-emerald-400 font-bold'
-                                : 'text-slate-400'
+                                : 'text-slate-400 dark:text-slate-500'
                           }
                         >
                           {res.hasContention ? 'ERR' : res.isFloating ? 'FLT' : res.logicLevel === 1 ? '1' : '0'}
@@ -511,30 +511,30 @@ export const ESP32PeripheralLab: React.FC = () => {
         </div>
 
         {/* Right: Selected GPIO Controller & 32-Bit Register Readouts */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   Selected Pin Hardware Inspector
                 </div>
-                <h3 className="text-base font-bold text-slate-950 font-mono">
+                <h3 className="text-base font-bold text-slate-950 dark:text-slate-50 font-mono">
                   {selectedPinCap.label}
                 </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   {selectedPinCap.defaultSafeNote}
                 </p>
               </div>
 
               <div className="text-right font-mono tabular-nums">
-                <div className="text-xs text-slate-500 font-sans">Measured State</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-sans">Measured State</div>
                 <div
                   className={`text-sm font-bold ${
                     selectedPinResolved.hasContention
-                      ? 'text-rose-700'
+                      ? 'text-rose-700 dark:text-rose-300'
                       : selectedPinResolved.logicLevel === 1
-                        ? 'text-emerald-700'
-                        : 'text-slate-800'
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {selectedPinResolved.hasContention
@@ -550,7 +550,7 @@ export const ESP32PeripheralLab: React.FC = () => {
 
             {/* Direction / Pull Configuration */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-slate-800">
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 GPIO Direction &amp; Internal Pull Resistor
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -575,10 +575,10 @@ export const ESP32PeripheralLab: React.FC = () => {
                       onClick={() => handleModeChange(m.id)}
                       className={`rounded-lg border px-2.5 py-2 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
                         disabled
-                          ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                          ? 'cursor-not-allowed border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                           : active
-                            ? 'cursor-pointer border-sky-700 bg-sky-50 text-sky-950'
-                            : 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'cursor-pointer border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100'
+                            : 'cursor-pointer border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                       }`}
                     >
                       {m.label}
@@ -591,7 +591,7 @@ export const ESP32PeripheralLab: React.FC = () => {
             {/* Output Latch vs External Stimulus */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-800">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   CPU Output Latch (GPIO_OUT_REG)
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -608,12 +608,12 @@ export const ESP32PeripheralLab: React.FC = () => {
                         }
                         className={`rounded-lg border px-3 py-2 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
                           disabled
-                            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                            ? 'cursor-not-allowed border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                             : active
                               ? lvl === 1
-                                ? 'cursor-pointer border-emerald-700 bg-emerald-50 text-emerald-950'
-                                : 'cursor-pointer border-slate-900 bg-slate-900 text-white'
-                              : 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                ? 'cursor-pointer border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                                : 'cursor-pointer border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 text-white'
+                              : 'cursor-pointer border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         {lvl === 1 ? 'Drive HIGH (1)' : 'Drive LOW (0)'}
@@ -624,7 +624,7 @@ export const ESP32PeripheralLab: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-800">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   External Breadboard Signal
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -645,8 +645,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                         }
                         className={`cursor-pointer rounded-lg border px-2 py-2 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
                           active
-                            ? 'border-indigo-700 bg-indigo-50 text-indigo-950'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         {stim.label}
@@ -664,8 +664,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                   <div
                     className={`rounded-lg border p-3 text-xs flex items-start gap-2.5 ${
                       selectedPinResolved.hasContention
-                        ? 'border-rose-300 bg-rose-50 text-rose-950'
-                        : 'border-amber-300 bg-amber-50 text-amber-950'
+                        ? 'border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100'
+                        : 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100'
                     }`}
                   >
                     <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
@@ -681,7 +681,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                 )}
 
                 {selectedPinResolved.strappingAlert && (
-                  <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2.5">
+                  <div className="rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold">BOOT STRAPPING ADVISORY: </span>
@@ -694,35 +694,35 @@ export const ESP32PeripheralLab: React.FC = () => {
           </div>
 
           {/* Live ESP32 Memory-Mapped 32-Bit GPIO Registers */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
                 ESP32 Memory-Mapped GPIO Registers
               </span>
-              <span className="font-mono text-slate-500">APB Peripheral Base 0x3FF44000</span>
+              <span className="font-mono text-slate-500 dark:text-slate-400">APB Peripheral Base 0x3FF44000</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono tabular-nums text-xs">
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="font-sans text-[11px] text-slate-500">GPIO_ENABLE_REG</div>
-                <div className="font-bold text-slate-950 mt-0.5">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">GPIO_ENABLE_REG</div>
+                <div className="font-bold text-slate-950 dark:text-slate-50 mt-0.5">
                   {formatHex32(registerSnapshot.gpioEnableReg)}
                 </div>
               </div>
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="font-sans text-[11px] text-slate-500">GPIO_OUT_REG</div>
-                <div className="font-bold text-emerald-800 mt-0.5">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">GPIO_OUT_REG</div>
+                <div className="font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">
                   {formatHex32(registerSnapshot.gpioOutReg)}
                 </div>
               </div>
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="font-sans text-[11px] text-slate-500">GPIO_IN_REG (0–31)</div>
-                <div className="font-bold text-sky-900 mt-0.5">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">GPIO_IN_REG (0–31)</div>
+                <div className="font-bold text-sky-900 dark:text-sky-200 mt-0.5">
                   {formatHex32(registerSnapshot.gpioInReg)}
                 </div>
               </div>
-              <div className="rounded border border-slate-200 bg-white p-2">
-                <div className="font-sans text-[11px] text-slate-500">GPIO_IN1_REG (32–39)</div>
-                <div className="font-bold text-indigo-900 mt-0.5">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+                <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">GPIO_IN1_REG (32–39)</div>
+                <div className="font-bold text-indigo-900 dark:text-indigo-200 mt-0.5">
                   {formatHex32(registerSnapshot.gpioIn1Reg)}
                 </div>
               </div>
@@ -734,18 +734,18 @@ export const ESP32PeripheralLab: React.FC = () => {
       {/* Zone 1B: Side-by-Side Live PWM Oscilloscope & 12-Bit ADC Transfer Curve */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* LEFT: LEDC PWM Oscilloscope + PWM Configuration Panel */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 16-Channel LEDC Hardware Timer · 80 MHz APB Clock
               </div>
-              <h3 className="text-base font-bold text-slate-950">
+              <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
                 Live PWM Oscilloscope
               </h3>
             </div>
             <div className="flex items-center gap-3">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-mono">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-mono">
                 {(
                   [
                     { z: 0.5, lbl: '0.5×' },
@@ -759,8 +759,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                     onClick={() => setScopeZoom(item.z)}
                     className={`cursor-pointer rounded px-2 py-1 font-semibold transition-colors whitespace-nowrap ${
                       scopeZoom === item.z
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {item.lbl}
@@ -768,10 +768,10 @@ export const ESP32PeripheralLab: React.FC = () => {
                 ))}
               </div>
               <div className="font-mono tabular-nums text-right text-xs">
-                <div className="font-bold text-sky-900">
+                <div className="font-bold text-sky-900 dark:text-sky-200">
                   {formatEsp32Freq(ledcMetrics.frequencyHz)} · {ledcMetrics.dutyPct.toFixed(1)}%
                 </div>
-                <div className="text-slate-500">
+                <div className="text-slate-500 dark:text-slate-400">
                   TB {oscilloscopeGeometry.timePerDivLabel}/div · Vavg {ledcMetrics.averageVoltageV.toFixed(2)}V
                 </div>
               </div>
@@ -823,7 +823,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                       y1={16}
                       x2={x}
                       y2={122}
-                      stroke={isMajor ? '#334155' : '#1e293b'}
+                      stroke={isMajor ? 'var(--theme-wire)' : '#1e293b'}
                       strokeWidth={isMajor ? 1.1 : 0.8}
                     />
                     {isMajor && (
@@ -846,7 +846,7 @@ export const ESP32PeripheralLab: React.FC = () => {
               <text x={32} y={32} textAnchor="end" fontSize="9" fontFamily="monospace" fill="#94a3b8">
                 3.3V
               </text>
-              <text x={32} y={74} textAnchor="end" fontSize="9" fontFamily="monospace" fill="#64748b">
+              <text x={32} y={74} textAnchor="end" fontSize="9" fontFamily="monospace" fill="var(--theme-muted)">
                 1.65
               </text>
               <text x={32} y={118} textAnchor="end" fontSize="9" fontFamily="monospace" fill="#94a3b8">
@@ -905,7 +905,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                     textAnchor="middle"
                     fontSize="8.5"
                     fontFamily="monospace"
-                    fill="#cbd5e1"
+                    fill="var(--theme-grid-dot)"
                   >
                     T = {ledcMetrics.periodFormatted} · t_on = {ledcMetrics.highTimeFormatted}
                   </text>
@@ -917,7 +917,7 @@ export const ESP32PeripheralLab: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-2.5 text-xs font-mono text-slate-300">
               <div className="flex items-center gap-2.5">
                 <span
-                  className="inline-block h-4 w-4 rounded border border-sky-400"
+                  className="inline-block h-4 w-4 rounded border border-sky-400 dark:border-sky-600"
                   style={{
                     backgroundColor: `rgba(56, 189, 248, ${Math.max(0.08, ledcMetrics.dutyPct / 100)})`,
                     boxShadow:
@@ -942,7 +942,7 @@ export const ESP32PeripheralLab: React.FC = () => {
 
           {/* PWM Resolution Clamped Warning */}
           {ledcMetrics.isResolutionClamped && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+            <div className="rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">APB CLOCK RESOLUTION CLAMP: </span>
@@ -956,23 +956,23 @@ export const ESP32PeripheralLab: React.FC = () => {
           )}
 
           {/* Dedicated PWM Configuration Control Panel */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3.5 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-              <h4 className="font-bold text-slate-950">PWM Configuration</h4>
-              <span className="font-mono tabular-nums text-[11px] text-slate-600">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+              <h4 className="font-bold text-slate-950 dark:text-slate-50">PWM Configuration</h4>
+              <span className="font-mono tabular-nums text-[11px] text-slate-600 dark:text-slate-400">
                 Max @ {formatEsp32Freq(ledcMetrics.frequencyHz)}: {ledcMetrics.maxAllowedBits}-bit · ΔDuty = {ledcMetrics.dutyStepPct.toFixed(2)}%
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">PWM Output Pin</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">PWM Output Pin</span>
                 <select
                   value={pwmConfig.pin}
                   onChange={(e) =>
                     setPwmConfig((prev) => ({ ...prev, pin: Number(e.target.value) }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
                 >
                   {OUTPUT_CAPABLE_PINS.map((p) => (
                     <option key={p.gpio} value={p.gpio}>
@@ -983,13 +983,13 @@ export const ESP32PeripheralLab: React.FC = () => {
               </label>
 
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">LEDC Channel</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">LEDC Channel</span>
                 <select
                   value={pwmConfig.channel}
                   onChange={(e) =>
                     setPwmConfig((prev) => ({ ...prev, channel: Number(e.target.value) }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
                 >
                   {Array.from({ length: 16 }, (_, ch) => (
                     <option key={ch} value={ch}>
@@ -1000,7 +1000,7 @@ export const ESP32PeripheralLab: React.FC = () => {
               </label>
 
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">Exact Frequency (Hz)</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Exact Frequency (Hz)</span>
                 <input
                   type="number"
                   min={1}
@@ -1010,7 +1010,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                     const val = Math.max(1, Math.min(40_000_000, Number(e.target.value) || 1));
                     setPwmConfig((prev) => ({ ...prev, frequencyHz: val }));
                   }}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono tabular-nums"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono tabular-nums"
                 />
               </label>
             </div>
@@ -1018,10 +1018,10 @@ export const ESP32PeripheralLab: React.FC = () => {
             {/* Frequency Slider (1 Hz - 40 MHz) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-mono tabular-nums">
-                <label htmlFor="esp32-pwm-freq" className="font-sans font-semibold text-slate-700">
+                <label htmlFor="esp32-pwm-freq" className="font-sans font-semibold text-slate-700 dark:text-slate-300">
                   PWM Frequency (1 Hz – 40 MHz)
                 </label>
-                <span className="font-bold text-slate-950">
+                <span className="font-bold text-slate-950 dark:text-slate-50">
                   {formatEsp32Freq(ledcMetrics.frequencyHz)} · T = {ledcMetrics.periodFormatted}
                 </span>
               </div>
@@ -1056,8 +1056,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                     onClick={() => setPwmConfig((prev) => ({ ...prev, frequencyHz: q.f }))}
                     className={`cursor-pointer rounded border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
                       pwmConfig.frequencyHz === q.f
-                        ? 'border-sky-700 bg-sky-50 text-sky-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        ? 'border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {q.label}
@@ -1069,10 +1069,10 @@ export const ESP32PeripheralLab: React.FC = () => {
             {/* Resolution Slider (1 - 16 bits) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-mono tabular-nums">
-                <label htmlFor="esp32-pwm-res" className="font-sans font-semibold text-slate-700">
+                <label htmlFor="esp32-pwm-res" className="font-sans font-semibold text-slate-700 dark:text-slate-300">
                   Timer Resolution (1 – 16 bits)
                 </label>
-                <span className="font-bold text-indigo-950">
+                <span className="font-bold text-indigo-950 dark:text-indigo-100">
                   {ledcMetrics.isResolutionClamped
                     ? `${pwmConfig.resolutionBits}-bit → Clamped ${ledcMetrics.effectiveBits}-bit`
                     : `${ledcMetrics.effectiveBits}-bit`}{' '}
@@ -1096,10 +1096,10 @@ export const ESP32PeripheralLab: React.FC = () => {
             {/* Duty Cycle Slider */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-mono tabular-nums">
-                <label htmlFor="esp32-pwm-duty" className="font-sans font-semibold text-slate-700">
+                <label htmlFor="esp32-pwm-duty" className="font-sans font-semibold text-slate-700 dark:text-slate-300">
                   Duty Cycle {pwmConfig.linkToAdc ? '(Driven by ADC)' : '(0 – 100%)'}
                 </label>
-                <span className="font-bold text-sky-900">
+                <span className="font-bold text-sky-900 dark:text-sky-200">
                   {ledcMetrics.dutyPct.toFixed(1)}% · Count {ledcMetrics.dutyRaw} / {ledcMetrics.maxDutyCount}
                 </span>
               </div>
@@ -1121,21 +1121,21 @@ export const ESP32PeripheralLab: React.FC = () => {
         </div>
 
         {/* RIGHT: 12-Bit SAR ADC Transfer Curve + Controls */}
-        <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 12-Bit SAR ADC1 / ADC2 · Piecewise Attenuation Scaling
               </div>
-              <h3 className="text-base font-bold text-slate-950">
+              <h3 className="text-base font-bold text-slate-950 dark:text-slate-50">
                 ADC Transfer Curve &amp; Quantizer
               </h3>
             </div>
             <div className="font-mono tabular-nums text-right text-xs">
-              <div className="font-bold text-emerald-800">
+              <div className="font-bold text-emerald-800 dark:text-emerald-300">
                 Raw {adcMetrics.rawCode} / {adcMetrics.maxCode} ({adcMetrics.measuredMv} mV)
               </div>
-              <div className="text-slate-500">
+              <div className="text-slate-500 dark:text-slate-400">
                 1 LSB = {adcMetrics.lsbMv.toFixed(2)} mV · Err = {adcMetrics.quantErrorMv.toFixed(2)} mV
               </div>
             </div>
@@ -1245,7 +1245,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                 y1={adcChartGeometry.plotY}
                 x2={adcChartGeometry.ptX}
                 y2={adcChartGeometry.plotY + adcChartGeometry.plotH}
-                stroke="#64748b"
+                stroke="var(--theme-wire-muted)"
                 strokeDasharray="2 2"
                 strokeWidth={1}
               />
@@ -1254,7 +1254,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                 cy={adcChartGeometry.ptY}
                 r={5}
                 fill={adcMetrics.isSaturated ? '#f43f5e' : '#10b981'}
-                stroke="#ffffff"
+                stroke="var(--theme-surface)"
                 strokeWidth={1.6}
               />
             </svg>
@@ -1292,7 +1292,7 @@ export const ESP32PeripheralLab: React.FC = () => {
           {(adcMetrics.isAdc2WifiConflict || adcMetrics.isSaturated) && (
             <div className="space-y-2">
               {adcMetrics.isAdc2WifiConflict && (
-                <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950 flex items-start gap-2">
+                <div className="rounded-lg border border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-950 dark:text-rose-100 flex items-start gap-2">
                   <Wifi className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">ADC2 + WI-FI HARDWARE CONFLICT: </span>
@@ -1304,7 +1304,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                 </div>
               )}
               {adcMetrics.isSaturated && (
-                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+                <div className="rounded-lg border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2">
                   <Zap className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">ADC INPUT CLIPPED: </span>
@@ -1322,13 +1322,13 @@ export const ESP32PeripheralLab: React.FC = () => {
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">ADC Input Pin</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">ADC Input Pin</span>
                 <select
                   value={adcConfig.pin}
                   onChange={(e) =>
                     setAdcConfig((prev) => ({ ...prev, pin: Number(e.target.value) }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
                 >
                   {ADC_CAPABLE_PINS.map((p) => (
                     <option key={p.gpio} value={p.gpio}>
@@ -1339,7 +1339,7 @@ export const ESP32PeripheralLab: React.FC = () => {
               </label>
 
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">Attenuation</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Attenuation</span>
                 <select
                   value={adcConfig.attenuation}
                   onChange={(e) =>
@@ -1348,7 +1348,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                       attenuation: e.target.value as Esp32AdcAttenuation,
                     }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
                 >
                   {(
                     Object.keys(ESP32_ADC_ATTENUATION_TABLE) as Esp32AdcAttenuation[]
@@ -1361,7 +1361,7 @@ export const ESP32PeripheralLab: React.FC = () => {
               </label>
 
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">Bit Width</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Bit Width</span>
                 <select
                   value={adcConfig.resolutionBits}
                   onChange={(e) =>
@@ -1370,7 +1370,7 @@ export const ESP32PeripheralLab: React.FC = () => {
                       resolutionBits: Number(e.target.value) as 9 | 10 | 11 | 12,
                     }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
                 >
                   {[9, 10, 11, 12].map((b) => (
                     <option key={b} value={b}>
@@ -1383,10 +1383,10 @@ export const ESP32PeripheralLab: React.FC = () => {
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between font-mono tabular-nums">
-                <label htmlFor="esp32-adc-vin" className="font-sans font-semibold text-slate-700">
+                <label htmlFor="esp32-adc-vin" className="font-sans font-semibold text-slate-700 dark:text-slate-300">
                   Analog Input Voltage V_in
                 </label>
-                <span className="font-bold text-slate-950">
+                <span className="font-bold text-slate-950 dark:text-slate-50">
                   {adcConfig.inputVoltageV.toFixed(2)} V → {adcMetrics.rawCode} counts
                 </span>
               </div>
@@ -1412,8 +1412,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                 }
                 className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   adcConfig.wifiActive
-                    ? 'border-sky-700 bg-sky-50 text-sky-950'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {adcConfig.wifiActive ? (
@@ -1431,8 +1431,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                 }
                 className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   pwmConfig.linkToAdc
-                    ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 <Link2 className="w-3.5 h-3.5" />
@@ -1447,19 +1447,19 @@ export const ESP32PeripheralLab: React.FC = () => {
 
       {/* Zone 2: Live Synchronized Firmware Snippet + Z80 Architecture Bridge */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <div className="xl:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Synchronized ESP32 Firmware Snippet
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Updates live as you change GPIO mode, PWM frequency/duty, or ADC attenuation.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5">
                 {(
                   [
                     { id: 'arduino', label: 'Arduino Core' },
@@ -1472,8 +1472,8 @@ export const ESP32PeripheralLab: React.FC = () => {
                     onClick={() => setCodeFramework(fw.id)}
                     className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                       codeFramework === fw.id
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {fw.label}
@@ -1484,9 +1484,9 @@ export const ESP32PeripheralLab: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
               >
-                {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedCode ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -1497,40 +1497,40 @@ export const ESP32PeripheralLab: React.FC = () => {
           </pre>
         </div>
 
-        <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-950">
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Architecture Comparison: Z80 Discrete vs. ESP32 SoC
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               How classical ECE 382/481 chips map onto integrated ESP32 peripherals.
             </p>
           </div>
 
-          <div className="divide-y divide-slate-200 text-xs">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
             <div className="py-3 space-y-1">
-              <div className="font-semibold text-slate-900">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Parallel I/O: 8255 PPI vs. ESP32 GPIO Matrix
               </div>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                 Z80 configures 24 fixed pins via an 8-bit Control Word at decoded I/O ports. ESP32 exposes 32-bit memory-mapped registers (<span className="font-mono">GPIO_OUT_REG</span>) and routes peripherals dynamically to almost any output-capable pin.
               </p>
             </div>
 
             <div className="py-3 space-y-1">
-              <div className="font-semibold text-slate-900">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Timers &amp; PWM: 8253 PIT vs. ESP32 LEDC Hardware
               </div>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                 An 8253 PIT provides 3 × 16-bit external counters requiring separate LSB/MSB writes. ESP32 LEDC offers 16 autonomous hardware PWM channels clocked from 80 MHz APB with hardware fade engines.
               </p>
             </div>
 
             <div className="py-3 space-y-1">
-              <div className="font-semibold text-slate-900">
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
                 Analog Sampling: 8-bit ADC0804 vs. Integrated 12-bit SAR ADC
               </div>
-              <p className="text-slate-600 leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                 Discrete ADCs tie up 8 data lines plus <span className="font-mono">WR̅</span>/<span className="font-mono">INTR̅</span> handshake wiring. ESP32 integrates dual 12-bit SAR units (<span className="font-mono">4096</span> levels) with programmable attenuation—though <span className="font-mono">ADC2</span> yields priority when Wi-Fi transmits.
               </p>
             </div>

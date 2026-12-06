@@ -407,24 +407,24 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
     stackBaseSp !== null && stackBaseSp >= machine.sp ? stackBaseSp - machine.sp : 0;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
             Live Z80 Assembly, Register, Flag &amp; Stack Stepper
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Load ECE 382 or ECE 481 CAT II / Exam programs, toggle Port 1 inputs, and step through SP, HL, BC, flags, and RAM byte-by-byte.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span className="text-slate-600 font-medium">Clock</span>
+          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5">
+            <span className="text-slate-600 dark:text-slate-400 font-medium">Clock</span>
             <select
               value={clockHz}
               onChange={(e) => setClockHz(Number(e.target.value))}
-              className="bg-transparent font-mono font-semibold text-slate-900 focus:outline-none"
+              className="bg-transparent font-mono font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
             >
               <option value={1_000_000}>1 MHz (Exam Q2)</option>
               <option value={4_000_000}>4 MHz (Z80A)</option>
@@ -434,7 +434,7 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
           <button
             type="button"
             onClick={resetMachine}
-            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
@@ -454,7 +454,7 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
             type="button"
             onClick={handleRun}
             disabled={machine.halted}
-            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500 disabled:opacity-45 whitespace-nowrap"
           >
             {machine.halted ? <Play className="w-3.5 h-3.5" /> : <FastForward className="w-3.5 h-3.5" />}
             <span>Run Batch</span>
@@ -473,18 +473,18 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
               onClick={() => loadPreset(p.id)}
               className={`cursor-pointer rounded-lg border p-2.5 text-left transition-colors ${
                 active
-                  ? 'border-indigo-300 bg-indigo-50/70'
-                  : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/70'
+                  ? 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50/70 dark:bg-indigo-950/35'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 hover:bg-slate-100/70 dark:hover:bg-slate-800/80'
               }`}
             >
-              <div className="text-[10px] font-semibold text-indigo-800">{p.courseTag}</div>
-              <div className="text-xs font-bold text-slate-950 mt-0.5 line-clamp-2">{p.title}</div>
+              <div className="text-[10px] font-semibold text-indigo-800 dark:text-indigo-300">{p.courseTag}</div>
+              <div className="text-xs font-bold text-slate-950 dark:text-slate-50 mt-0.5 line-clamp-2">{p.title}</div>
             </button>
           );
         })}
       </div>
 
-      <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+      <p className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2">
         {activePreset.description}
       </p>
 
@@ -498,8 +498,8 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
           }
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-900">Z80 Assembly Editor</span>
-            <span className="font-mono text-[11px] text-slate-500">
+            <span className="font-bold text-slate-900 dark:text-slate-100">Z80 Assembly Editor</span>
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
               {assembled.instructions.length} instructions · {machine.halted ? 'HALTED' : 'READY'}
             </span>
           </div>
@@ -512,11 +512,11 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
             rows={13}
             spellCheck={false}
             aria-label="Z80 assembly program editor"
-            className="w-full rounded-lg border border-slate-300 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100 focus:border-indigo-500 focus:outline-none"
           />
 
           {/* Assembled PC Address Table (click any instruction to view Machine Cycle T-States) */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 max-h-[190px] overflow-y-auto divide-y divide-slate-100 text-xs font-mono tabular-nums">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 max-h-[190px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs font-mono tabular-nums">
             {assembled.instructions.map((ins, idx) => {
               const isCur = idx === currentInstrIdx && !machine.halted;
               const isSelected = idx === resolvedTimingIdx;
@@ -527,28 +527,28 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                   onClick={() => setSelectedInstrIdx(idx)}
                   className={`w-full cursor-pointer flex items-center justify-between px-3 py-1.5 text-left transition-colors ${
                     isCur
-                      ? 'bg-indigo-100/90 text-indigo-950 font-bold'
+                      ? 'bg-indigo-100/90 dark:bg-indigo-900/50 text-indigo-950 dark:text-indigo-100 font-bold'
                       : isSelected
-                      ? 'bg-sky-50 text-sky-950 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-100/80'
+                      ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100 font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <span className="text-[11px] text-slate-400">{fmtHex(ins.address, 4)}</span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500">{fmtHex(ins.address, 4)}</span>
                     <span className="truncate">{ins.raw}</span>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     {isCur && (
-                      <span className="text-[9px] font-sans font-bold uppercase text-indigo-800">
+                      <span className="text-[9px] font-sans font-bold uppercase text-indigo-800 dark:text-indigo-300">
                         PC
                       </span>
                     )}
                     {!isCur && isSelected && (
-                      <span className="text-[9px] font-sans font-bold uppercase text-sky-800">
+                      <span className="text-[9px] font-sans font-bold uppercase text-sky-800 dark:text-sky-300">
                         T-VIEW
                       </span>
                     )}
-                    <span className="text-[11px] text-slate-500">{ins.tStates}T</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{ins.tStates}T</span>
                   </span>
                 </button>
               );
@@ -571,21 +571,21 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                   key={reg.name}
                   className={`rounded-lg border px-3 py-2 font-mono tabular-nums transition-colors ${
                     reg.changed
-                      ? 'border-emerald-300 bg-emerald-50/80'
-                      : 'border-slate-200 bg-slate-50/60'
+                      ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/80 dark:bg-emerald-950/40'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45'
                   }`}
                 >
-                  <div className="font-sans text-[10px] font-semibold text-slate-500">{reg.name}</div>
-                  <div className="text-sm font-bold text-slate-950">{reg.hex}</div>
+                  <div className="font-sans text-[10px] font-semibold text-slate-500 dark:text-slate-400">{reg.name}</div>
+                  <div className="text-sm font-bold text-slate-950 dark:text-slate-50">{reg.hex}</div>
                 </div>
               ))}
             </div>
           )}
 
           {/* Flags & Cycle Telemetry */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
-              <span className="font-sans font-semibold text-slate-600 mr-0.5">Flags:</span>
+              <span className="font-sans font-semibold text-slate-600 dark:text-slate-400 mr-0.5">Flags:</span>
               {(['s', 'z', 'h', 'pv', 'n', 'c'] as const).map((fl) => {
                 const on = machine.flags[fl];
                 return (
@@ -593,8 +593,8 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                     key={fl}
                     className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${
                       on
-                        ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
-                        : 'border-slate-200 bg-slate-50 text-slate-400'
+                        ? 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500'
                     }`}
                   >
                     {fl.toUpperCase()}:{on ? '1' : '0'}
@@ -603,7 +603,7 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
               })}
             </div>
 
-            <div className="font-mono tabular-nums text-[11px] text-slate-700">
+            <div className="font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300">
               Steps: <strong>{machine.stepCount}</strong> · Σ T-States:{' '}
               <strong>{machine.tStates}T</strong> ({execMs.toFixed(3)} ms)
             </div>
@@ -611,37 +611,37 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
 
           {/* Interactive I/O Ports (Port 1 In & Port 2 Out + 4000H Ref) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 block">
-              <span className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5 block">
+              <span className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Input Port 1 (IN A, 01H)
               </span>
               <input
                 type="text"
                 value={port1InputHex}
                 onChange={(e) => setPort1InputHex(e.target.value.toUpperCase())}
-                className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs"
+                className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
               />
             </label>
 
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 block">
-              <span className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5 block">
+              <span className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 RAM (4000H) Compare Ref
               </span>
               <input
                 type="text"
                 value={mem4000Hex}
                 onChange={(e) => setMem4000Hex(e.target.value.toUpperCase())}
-                className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs"
+                className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
               />
             </label>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
-              <div className="text-[11px] font-semibold text-slate-700 mb-1">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5">
+              <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Output Port 2 (OUT 02H, A)
               </div>
               <div className="flex items-center justify-between font-mono tabular-nums">
-                <span className="text-sm font-bold text-emerald-800">{fmtHex(port2Val)}</span>
-                <span className="text-[11px] text-slate-600">
+                <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">{fmtHex(port2Val)}</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   {port2Val.toString(2).padStart(8, '0')}₂
                 </span>
               </div>
@@ -651,21 +651,21 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
           {/* Stack Memory Visualizer (SP Pointer & PUSH/POP/CALL/RET Tracker) */}
           <section
             aria-label="Stack Memory"
-            className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-b border-slate-200 px-3.5 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-3.5 py-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-950">Stack Memory</span>
+                <span className="text-xs font-bold text-slate-950 dark:text-slate-50">Stack Memory</span>
                 {lastStackOp && (
                   <span
                     className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                       lastStackOp.op === 'PUSH' ||
                       lastStackOp.op === 'CALL' ||
                       lastStackOp.op === 'RST'
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                        ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
                         : lastStackOp.op === 'POP' || lastStackOp.op === 'RET'
-                        ? 'border-amber-300 bg-amber-50 text-amber-900'
-                        : 'border-indigo-300 bg-indigo-50 text-indigo-900'
+                        ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200'
+                        : 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200'
                     }`}
                   >
                     {lastStackOp.badge}
@@ -673,7 +673,7 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 font-mono tabular-nums text-[11px] text-slate-700">
+              <div className="flex flex-wrap items-center gap-2.5 font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300">
                 <span>
                   SP=<strong>{fmtHex(machine.sp, 4)}</strong>
                 </span>
@@ -682,13 +682,13 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                     Base=<strong>{fmtHex(stackBaseSp, 4)}</strong>
                   </span>
                 )}
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   Depth: <strong>{stackDepthBytes}B</strong> ({Math.floor(stackDepthBytes / 2)}w)
                 </span>
               </div>
             </div>
 
-            <div className="max-h-[230px] overflow-y-auto divide-y divide-slate-100 text-[11px] font-mono tabular-nums">
+            <div className="max-h-[230px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-[11px] font-mono tabular-nums">
               {stackWindowRows.map((row) => {
                 const isPushCall =
                   row.highlightOp === 'PUSH' ||
@@ -702,32 +702,32 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                     key={row.addr}
                     className={`px-3 py-1.5 flex items-center justify-between gap-2 transition-colors ${
                       isPushCall
-                        ? 'bg-emerald-50 text-emerald-950 font-semibold'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold'
                         : isPopRet
-                        ? 'bg-amber-50 text-amber-950 font-semibold'
+                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-semibold'
                         : isLdSp || row.isSp
-                        ? 'bg-indigo-50/90 text-indigo-950 font-semibold'
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/45 text-indigo-950 dark:text-indigo-100 font-semibold'
                         : row.inActiveFrame
-                        ? 'bg-slate-50 text-slate-900'
-                        : 'bg-white text-slate-500'
+                        ? 'bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100'
+                        : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-12 shrink-0 text-slate-800 font-bold">
+                      <span className="w-12 shrink-0 text-slate-800 dark:text-slate-200 font-bold">
                         {fmtHex(row.addr, 4)}
                       </span>
                       {row.isSp && (
-                        <span className="rounded border border-indigo-400 bg-indigo-600 px-1.5 py-0 text-[9px] font-bold text-white shrink-0">
+                        <span className="rounded border border-indigo-400 dark:border-indigo-600 bg-indigo-600 px-1.5 py-0 text-[9px] font-bold text-white shrink-0">
                           SP →
                         </span>
                       )}
                       {row.isBase && (
-                        <span className="rounded border border-slate-300 bg-slate-200 px-1.5 py-0 text-[9px] font-bold text-slate-800 shrink-0">
+                        <span className="rounded border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-700 px-1.5 py-0 text-[9px] font-bold text-slate-800 dark:text-slate-200 shrink-0">
                           BASE
                         </span>
                       )}
                       {row.frameLabel && (
-                        <span className="font-sans text-[10px] text-slate-600 truncate">
+                        <span className="font-sans text-[10px] text-slate-600 dark:text-slate-400 truncate">
                           {row.frameLabel}
                         </span>
                       )}
@@ -738,20 +738,20 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                         <span
                           className={`font-sans text-[10px] font-bold ${
                             isPushCall
-                              ? 'text-emerald-800'
+                              ? 'text-emerald-800 dark:text-emerald-300'
                               : isPopRet
-                              ? 'text-amber-800'
-                              : 'text-indigo-800'
+                              ? 'text-amber-800 dark:text-amber-300'
+                              : 'text-indigo-800 dark:text-indigo-300'
                           }`}
                         >
                           {isPopRet ? `${row.badge} (Popped)` : row.badge}
                         </span>
                       ) : (
-                        <span className="font-sans text-[10px] text-slate-400">
+                        <span className="font-sans text-[10px] text-slate-400 dark:text-slate-500">
                           {row.inActiveFrame ? 'In Stack' : '—'}
                         </span>
                       )}
-                      <span className="w-9 text-right font-bold text-slate-950">
+                      <span className="w-9 text-right font-bold text-slate-950 dark:text-slate-50">
                         {fmtHex(row.val)}
                       </span>
                     </div>
@@ -762,10 +762,10 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
           </section>
 
           {/* Watched RAM Grid */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-2">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-900">Watched Memory Bytes</span>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-bold text-slate-900 dark:text-slate-100">Watched Memory Bytes</span>
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 {watchList.length} addresses
               </span>
             </div>
@@ -779,13 +779,13 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                     key={addr}
                     className={`rounded border px-2 py-1 flex items-center justify-between ${
                       touched
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-bold'
+                        ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-bold'
                         : isSp
-                        ? 'border-indigo-300 bg-indigo-50 text-indigo-950'
-                        : 'border-slate-200 bg-slate-50 text-slate-700'
+                        ? 'border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
                       {fmtHex(addr, 4)}{isSp ? '*' : ''}
                     </span>
                     <span className="font-semibold">{fmtHex(val)}</span>
@@ -796,20 +796,20 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
           </div>
 
           {/* Execution Trace */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-1.5">
-            <div className="text-xs font-bold text-slate-900">Execution Trace</div>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 p-3 space-y-1.5">
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Execution Trace</div>
             {machine.trace.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Click Step or Run Batch to inspect register, stack, and port transitions.
               </p>
             ) : (
-              <div className="max-h-[150px] overflow-y-auto divide-y divide-slate-200/70 rounded border border-slate-200 bg-white text-[11px] font-mono tabular-nums">
+              <div className="max-h-[150px] overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800/70 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] font-mono tabular-nums">
                 {machine.trace.map((tr) => (
                   <div key={tr.step} className="px-2.5 py-1.5 flex flex-wrap justify-between gap-2">
-                    <span className="text-slate-900">
+                    <span className="text-slate-900 dark:text-slate-100">
                       #{tr.step} [{fmtHex(tr.pc, 4)}] <strong>{tr.instruction}</strong>
                     </span>
-                    <span className="text-slate-600">{tr.note}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{tr.note}</span>
                   </div>
                 ))}
               </div>
@@ -821,14 +821,14 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
         {showRegistersSidePanel && (
           <aside
             aria-label="Registers"
-            className="md:col-span-5 lg:col-span-3 order-2 lg:order-3 rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden"
+            className="md:col-span-5 lg:col-span-3 order-2 lg:order-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2.5">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5">
               <div>
-                <h3 className="text-xs font-bold text-slate-950">Registers</h3>
-                <p className="text-[10px] text-slate-500">Live 16-bit hex state</p>
+                <h3 className="text-xs font-bold text-slate-950 dark:text-slate-50">Registers</h3>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">Live 16-bit hex state</p>
               </div>
-              <span className="font-mono tabular-nums text-[10px] font-semibold text-slate-600">
+              <span className="font-mono tabular-nums text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                 Step #{machine.stepCount}
               </span>
             </div>
@@ -836,7 +836,7 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
             <div className="p-2.5 space-y-3">
               {/* Main 16-bit Register Pairs */}
               <div className="space-y-1.5">
-                <div className="px-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <div className="px-1 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Main Pairs
                 </div>
                 {registersList
@@ -846,26 +846,26 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                       key={reg.name}
                       className={`rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2 transition-colors ${
                         reg.changed
-                          ? 'border-emerald-400 bg-emerald-50 text-emerald-950'
-                          : 'border-slate-200 bg-white text-slate-900'
+                          ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-slate-950">
+                          <span className="font-mono text-xs font-bold text-slate-950 dark:text-slate-50">
                             {reg.name}
                           </span>
                           {reg.changed && (
-                            <span className="text-[9px] font-bold uppercase text-emerald-800">
+                            <span className="text-[9px] font-bold uppercase text-emerald-800 dark:text-emerald-300">
                               Δ
                             </span>
                           )}
                         </div>
-                        <div className="font-mono tabular-nums text-[10px] text-slate-500 truncate">
+                        <div className="font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400 truncate">
                           {reg.sub}
                         </div>
                       </div>
-                      <div className="font-mono tabular-nums text-sm font-bold text-slate-950 shrink-0">
+                      <div className="font-mono tabular-nums text-sm font-bold text-slate-950 dark:text-slate-50 shrink-0">
                         {reg.hex}
                       </div>
                     </div>
@@ -873,8 +873,8 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
               </div>
 
               {/* Index & Pointer Registers */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-200">
-                <div className="px-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="px-1 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Index &amp; Pointers
                 </div>
                 {registersList
@@ -884,24 +884,24 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
                       key={reg.name}
                       className={`rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2 transition-colors ${
                         reg.changed
-                          ? 'border-indigo-400 bg-indigo-50/80 text-indigo-950'
-                          : 'border-slate-200 bg-white text-slate-900'
+                          ? 'border-indigo-400 dark:border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-slate-950">
+                          <span className="font-mono text-xs font-bold text-slate-950 dark:text-slate-50">
                             {reg.name}
                           </span>
                           {reg.changed && (
-                            <span className="text-[9px] font-bold uppercase text-indigo-800">
+                            <span className="text-[9px] font-bold uppercase text-indigo-800 dark:text-indigo-300">
                               Δ
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-500 truncate">{reg.sub}</div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{reg.sub}</div>
                       </div>
-                      <div className="font-mono tabular-nums text-sm font-bold text-slate-950 shrink-0">
+                      <div className="font-mono tabular-nums text-sm font-bold text-slate-950 dark:text-slate-50 shrink-0">
                         {reg.hex}
                       </div>
                     </div>
@@ -909,8 +909,8 @@ export const Z80StepperBench: React.FC<Z80StepperBenchProps> = ({
               </div>
 
               {/* Status Flag Register Byte Summary */}
-              <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[10px] font-mono tabular-nums flex items-center justify-between text-slate-700">
-                <span className="font-sans font-semibold text-slate-600">F Bits</span>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-[10px] font-mono tabular-nums flex items-center justify-between text-slate-700 dark:text-slate-300">
+                <span className="font-sans font-semibold text-slate-600 dark:text-slate-400">F Bits</span>
                 <span>{flagsByte.toString(2).padStart(8, '0')}₂</span>
               </div>
             </div>

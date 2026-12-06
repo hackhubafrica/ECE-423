@@ -229,13 +229,13 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Control & Sweep Console */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Parameter Sweep &amp; Nominal Point
               </h2>
-              <p className="font-mono text-[11px] text-slate-500 mt-0.5">
+              <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 S_θ^M = (θ / M) · (∂M / ∂θ)
               </p>
             </div>
@@ -251,7 +251,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                 });
                 handleSelectSweepParam('kp');
               }}
-              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900"
+              className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -260,10 +260,10 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
 
           {/* Parameter Selector */}
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               Swept Parameter (θ)
             </div>
-            <div className="grid grid-cols-5 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-5 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               {(Object.keys(PARAM_META) as SensitivityParamKey[]).map((key) => (
                 <button
                   key={key}
@@ -271,8 +271,8 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   onClick={() => handleSelectSweepParam(key)}
                   className={`cursor-pointer rounded-md py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
                     sweepParam === key
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {PARAM_META[key].short}
@@ -282,23 +282,23 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
           </div>
 
           {/* Sweep Bounds */}
-          <div className="space-y-2.5 border-t border-slate-100 pt-4">
+          <div className="space-y-2.5 border-t border-slate-100 dark:border-slate-800 pt-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
                 Sweep Window for {meta.short}
               </span>
               <div className="inline-flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => applyRangePreset('pm50')}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:border-sky-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                 >
                   ±50%
                 </button>
                 <button
                   type="button"
                   onClick={() => applyRangePreset('wide')}
-                  className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:border-sky-400"
+                  className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-sky-400"
                 >
                   Wide
                 </button>
@@ -307,7 +307,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <label className="space-y-1">
-                <span className="block text-[11px] font-mono text-slate-500">
+                <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   Min {meta.short}
                 </span>
                 <input
@@ -321,11 +321,11 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     const floor = sweepParam === 'plantK' || sweepParam === 'tau1' ? 0.05 : 0;
                     if (Number.isFinite(v)) setSweepMin(Math.max(floor, v));
                   }}
-                  className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                 />
               </label>
               <label className="space-y-1">
-                <span className="block text-[11px] font-mono text-slate-500">
+                <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   Max {meta.short}
                 </span>
                 <input
@@ -338,19 +338,19 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     const v = parseFloat(e.target.value);
                     if (Number.isFinite(v)) setSweepMax(Math.max(0.2, Math.min(30, v)));
                   }}
-                  className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-xs tabular-nums"
+                  className="w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-xs tabular-nums"
                 />
               </label>
             </div>
           </div>
 
           {/* Synchronized Nominal Gains & Plant Parameters */}
-          <div className="space-y-3 border-t border-slate-100 pt-4">
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
                 Nominal Operating Point
               </span>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 Synced with PID Sim
               </span>
             </div>
@@ -364,21 +364,21 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   key={key}
                   className={`rounded-lg border p-2.5 space-y-1.5 ${
                     isActive
-                      ? 'border-sky-300 bg-sky-50/40'
-                      : 'border-slate-200 bg-slate-50/40'
+                      ? 'border-sky-300 dark:border-sky-700/70 bg-sky-50/40 dark:bg-sky-950/30'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <label
                       htmlFor={`sens-${key}`}
-                      className="font-semibold text-slate-900"
+                      className="font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {pMeta.label}
                     </label>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                       {val.toFixed(2)}
                       {pMeta.unit ? (
-                        <span className="text-[10px] font-normal text-slate-500 ml-1">
+                        <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400 ml-1">
                           {pMeta.unit}
                         </span>
                       ) : null}
@@ -406,22 +406,22 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
         <div className="lg:col-span-8 space-y-5">
           {/* 4-Column Precision KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Nominal Damping Ratio (ζ₀)
               </div>
               <div
                 className={`mt-1 font-mono text-xl font-bold tabular-nums ${
                   !analysis.nominalMetrics.isStable
-                    ? 'text-red-700'
+                    ? 'text-red-700 dark:text-red-300'
                     : analysis.nominalMetrics.zeta < 0.45
-                    ? 'text-amber-700'
-                    : 'text-slate-950'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-slate-950 dark:text-slate-50'
                 }`}
               >
                 {analysis.nominalMetrics.zeta.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 {getRegimeLabel(
                   analysis.nominalMetrics.zeta,
                   analysis.nominalMetrics.isStable
@@ -429,49 +429,49 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Natural Frequency (ωₙ₀)
               </div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-950">
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {analysis.nominalMetrics.wn.toFixed(2)}
-                <span className="text-xs font-normal text-slate-500 ml-1">rad/s</span>
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">rad/s</span>
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 %OS = {analysis.nominalMetrics.overshootPct.toFixed(1)}% · Ts ={' '}
                 {analysis.nominalMetrics.settlingTime.toFixed(2)}s
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Damping Sensitivity (S_{meta.short}^ζ)
               </div>
               <div
                 className={`mt-1 font-mono text-xl font-bold tabular-nums ${
                   Math.abs(activeJacobianRow.sZeta) > 0.8
-                    ? 'text-amber-700'
-                    : 'text-sky-700'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-sky-700 dark:text-sky-300'
                 }`}
               >
                 {activeJacobianRow.sZeta >= 0 ? '+' : ''}
                 {activeJacobianRow.sZeta.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 ∂ζ/∂{meta.short} = {activeJacobianRow.dZetaDTheta >= 0 ? '+' : ''}
                 {activeJacobianRow.dZetaDTheta.toFixed(3)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Freq Sensitivity (S_{meta.short}^ωₙ)
               </div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-700">
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                 {activeJacobianRow.sWn >= 0 ? '+' : ''}
                 {activeJacobianRow.sWn.toFixed(3)}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+              <div className="mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 {analysis.criticalStabilityValue !== null
                   ? `Stability limit ≈ ${analysis.criticalStabilityValue.toFixed(2)}`
                   : `Sweep stable: ${stableSweepPct}%`}
@@ -480,27 +480,27 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
           </div>
 
           {/* Chart 1: Performance Metrics vs Swept Parameter */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-950">
+                <h3 className="text-base font-semibold text-slate-950 dark:text-slate-50">
                   {primaryView === 'modal'
                     ? `Damping Ratio (ζ) & Natural Frequency (ωₙ) vs ${meta.label}`
                     : `Step Overshoot (%OS) & Settling Time (Ts) vs ${meta.label}`}
                 </h3>
-                <p className="font-mono text-xs text-slate-500 tabular-nums">
+                <p className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   Vertical marker: Current {meta.short} = {nominalTheta.toFixed(2)} · Plant τ₁={tau1.toFixed(1)}s, τ₂={tau2.toFixed(1)}s
                 </p>
               </div>
 
-              <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
                 <button
                   type="button"
                   onClick={() => setPrimaryView('modal')}
                   className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap ${
                     primaryView === 'modal'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   ζ &amp; ωₙ Curves
@@ -510,8 +510,8 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   onClick={() => setPrimaryView('transient')}
                   className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap ${
                     primaryView === 'transient'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   %OS &amp; Ts Curves
@@ -526,10 +526,10 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     data={sweepChartData}
                     margin={{ top: 10, right: 16, left: 0, bottom: 10 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                     <XAxis
                       dataKey="theta"
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       tickFormatter={(v) => Number(v).toFixed(2)}
                     />
                     <YAxis
@@ -546,7 +546,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#ffffff',
+                        backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                         borderColor: '#cbd5e1',
                         borderRadius: '8px',
                         fontSize: '12px',
@@ -602,10 +602,10 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     data={sweepChartData}
                     margin={{ top: 10, right: 16, left: 0, bottom: 10 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                     <XAxis
                       dataKey="theta"
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                       tickFormatter={(v) => Number(v).toFixed(2)}
                     />
                     <YAxis
@@ -623,7 +623,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#ffffff',
+                        backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                         borderColor: '#cbd5e1',
                         borderRadius: '8px',
                         fontSize: '12px',
@@ -668,17 +668,17 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
           </div>
 
           {/* Chart 2: Real-Time Normalized Sensitivity Curves S_theta^zeta and S_theta^wn */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-semibold text-slate-950">
+                <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                   Normalized Logarithmic Sensitivity Curves: S_{meta.short}^ζ &amp; S_{meta.short}^ωₙ
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Dimensionless elasticity (% change in metric per 1% change in {meta.short}) across the parameter sweep
                 </p>
               </div>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 |S| &gt; 1 → High Parametric Sensitivity
               </span>
             </div>
@@ -689,16 +689,16 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   data={sweepChartData}
                   margin={{ top: 8, right: 20, left: 0, bottom: 6 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="theta"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => Number(v).toFixed(2)}
                   />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -710,7 +710,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                     ]}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <ReferenceLine y={0} stroke="#64748b" strokeDasharray="4 4" />
+                  <ReferenceLine y={0} stroke="var(--theme-chart-axis)" strokeDasharray="4 4" />
                   <ReferenceLine
                     x={nearestNominalX}
                     stroke="#0f172a"
@@ -743,12 +743,12 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
 
       {/* Bottom Analytical Row: Multi-Parameter Sensitivity Comparison + Jacobian Table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-          <div className="border-b border-slate-100 pb-2.5">
-            <h3 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Cross-Parameter Elasticity Comparison
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Normalized sensitivity at current operating point (Kp={kp.toFixed(2)}, Ki={ki.toFixed(2)}, Kd={kd.toFixed(2)})
             </p>
           </div>
@@ -758,12 +758,12 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                 data={barChartData}
                 margin={{ top: 10, right: 12, left: -8, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={44} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }} width={44} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                     borderColor: '#cbd5e1',
                     borderRadius: '8px',
                     fontSize: '12px',
@@ -774,7 +774,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   ]}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <ReferenceLine y={0} stroke="#64748b" />
+                <ReferenceLine y={0} stroke="var(--theme-chart-axis)" />
                 <Bar dataKey="sZeta" name="S_θ^ζ" fill="#0284c7" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="sWn" name="S_θ^ωₙ" fill="#059669" radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -782,20 +782,20 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-950">
+              <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Local Parametric Sensitivity Jacobian
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Click any row to sweep that parameter in the live curves above
               </p>
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-white text-[11px] tracking-wide text-slate-500">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] tracking-wide text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="py-2.5 px-4 font-semibold">Parameter θ</th>
                   <th className="py-2.5 px-3 font-semibold text-right">Nominal</th>
@@ -806,7 +806,7 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                   <th className="py-2.5 px-4 font-semibold text-right">∂(%OS)/∂θ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono tabular-nums">
                 {analysis.jacobian.map((row) => {
                   const selected = row.param === sweepParam;
                   return (
@@ -814,40 +814,40 @@ export const SensitivityAnalysisSection: React.FC<SensitivityAnalysisSectionProp
                       key={row.param}
                       onClick={() => handleSelectSweepParam(row.param)}
                       className={`cursor-pointer transition-colors ${
-                        selected ? 'bg-sky-50/70' : 'hover:bg-slate-50/80'
+                        selected ? 'bg-sky-50/70 dark:bg-sky-950/35' : 'hover:bg-slate-50/80'
                       }`}
                     >
-                      <td className="py-2.5 px-4 font-sans font-semibold text-slate-900">
+                      <td className="py-2.5 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">
                         {row.label}
                       </td>
-                      <td className="py-2.5 px-3 text-right text-slate-700">
+                      <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">
                         {row.nominal.toFixed(2)}
                       </td>
-                      <td className="py-2.5 px-3 text-right text-slate-700">
+                      <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">
                         {row.dZetaDTheta >= 0 ? '+' : ''}
                         {row.dZetaDTheta.toFixed(3)}
                       </td>
                       <td
                         className={`py-2.5 px-3 text-right font-bold ${
-                          row.sZeta >= 0 ? 'text-sky-700' : 'text-amber-700'
+                          row.sZeta >= 0 ? 'text-sky-700 dark:text-sky-300' : 'text-amber-700 dark:text-amber-300'
                         }`}
                       >
                         {row.sZeta >= 0 ? '+' : ''}
                         {row.sZeta.toFixed(3)}
                       </td>
-                      <td className="py-2.5 px-3 text-right text-slate-700">
+                      <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">
                         {row.dWnDTheta >= 0 ? '+' : ''}
                         {row.dWnDTheta.toFixed(3)}
                       </td>
                       <td
                         className={`py-2.5 px-3 text-right font-bold ${
-                          row.sWn >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                          row.sWn >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                         }`}
                       >
                         {row.sWn >= 0 ? '+' : ''}
                         {row.sWn.toFixed(3)}
                       </td>
-                      <td className="py-2.5 px-4 text-right text-slate-700">
+                      <td className="py-2.5 px-4 text-right text-slate-700 dark:text-slate-300">
                         {row.dOsDTheta >= 0 ? '+' : ''}
                         {row.dOsDTheta.toFixed(2)}%
                       </td>

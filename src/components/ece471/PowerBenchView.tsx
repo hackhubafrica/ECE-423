@@ -22,6 +22,7 @@ import { POWER_SCRIPT_PACK, PowerScriptPlatform } from '../../data/ece471Practic
 import { FaultHistoryEntry, LiveFaultCurrentPanel } from './LiveFaultCurrentPanel';
 import {
   EmtTrapezoidalPanel,
+  EnergyManagementSimPanel,
   TransformerZipPanel,
   WlsStateEstPanel,
   ZbusShortCircuitPanel,
@@ -51,10 +52,12 @@ import {
   solvePowerFault,
   solveSequenceNetworkGraph,
 } from '../../utils/powerMath';
+import { SearchHighlightTarget } from '../../types/knowledgeGraph';
 
 export type PowerBenchTabId =
   | 'symmetrical_faults'
   | 'transients_protection'
+  | 'ems_simulation'
   | 'tx_zip_networks'
   | 'zbus_sc'
   | 'emt_simulator'
@@ -66,6 +69,7 @@ export type PowerBenchTabId =
 
 interface PowerBenchViewProps {
   initialSim?: PowerBenchTabId;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 interface PowerBenchNavItem {
@@ -134,6 +138,13 @@ const BENCH_ITEMS: PowerBenchNavItem[] = [
     description: 'Adjust 3-unit cost coefficients a, b, c and load P_D to solve λ-iteration.',
   },
   {
+    id: 'ems_simulation',
+    shortCode: 'EMS',
+    label: 'Energy Management Simulation',
+    category: 'EMS & Transients',
+    description: 'Coupled steady-state grid analysis combining ZIP load voltage modeling with WLS state estimation and bad-data detection.',
+  },
+  {
     id: 'emt_simulator',
     shortCode: 'EMT',
     label: 'Dommel EMT Transient Lab',
@@ -156,18 +167,42 @@ const BENCH_ITEMS: PowerBenchNavItem[] = [
   },
 ];
 
-export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) => {
+export const PowerBenchView: React.FC<PowerBenchViewProps> = ({
+  initialSim,
+  highlightTarget,
+}) => {
   const [activeTab, setActiveTab] = useState<PowerBenchTabId>(
     initialSim || 'symmetrical_faults'
   );
   const [collapsed, setCollapsed] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
+  const [highlightedSimId, setHighlightedSimId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSim) {
       setActiveTab(initialSim);
     }
   }, [initialSim]);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === 'ece471') {
+      const target = highlightTarget.targetId as PowerBenchTabId;
+      setActiveTab(target);
+      setHighlightedSimId(target);
+      const scrollTimer = window.setTimeout(() => {
+        document
+          .getElementById(`ece471-bench-nav-${target}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedSimId((cur) => (cur === target ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget]);
 
   // =========================================================================
   // 0. LIFTED D3.JS SEQUENCE NETWORK GRAPH STATE (SHARED ACROSS BENCH TABS)
@@ -213,10 +248,10 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
         key: 'Z₁',
         title: 'Positive-Sequence (Z₁)',
         thevenin: solvedD3Graph.thevenin1,
-        borderCls: 'border-emerald-200 bg-emerald-50/50',
-        titleCls: 'text-emerald-900',
-        valCls: 'text-emerald-950',
-        subCls: 'text-emerald-800',
+        borderCls: 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/30',
+        titleCls: 'text-emerald-900 dark:text-emerald-200',
+        valCls: 'text-emerald-950 dark:text-emerald-100',
+        subCls: 'text-emerald-800 dark:text-emerald-300',
         openHint: 'No generator path to fault bus',
         closedHint: 'Balanced active source & branch path',
       },
@@ -224,10 +259,10 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
         key: 'Z₂',
         title: 'Negative-Sequence (Z₂)',
         thevenin: solvedD3Graph.thevenin2,
-        borderCls: 'border-sky-200 bg-sky-50/50',
-        titleCls: 'text-sky-900',
-        valCls: 'text-sky-950',
-        subCls: 'text-sky-800',
+        borderCls: 'border-sky-200 dark:border-sky-800/70 bg-sky-50/50 dark:bg-sky-950/30',
+        titleCls: 'text-sky-900 dark:text-sky-200',
+        valCls: 'text-sky-950 dark:text-sky-100',
+        subCls: 'text-sky-800 dark:text-sky-300',
         openHint: 'No negative-sequence return path',
         closedHint: 'Active negative-sequence return path',
       },
@@ -235,10 +270,10 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
         key: 'Z₀',
         title: 'Zero-Sequence (Z₀)',
         thevenin: solvedD3Graph.thevenin0,
-        borderCls: 'border-amber-200 bg-amber-50/50',
-        titleCls: 'text-amber-900',
-        valCls: 'text-amber-950',
-        subCls: 'text-amber-800',
+        borderCls: 'border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/30',
+        titleCls: 'text-amber-900 dark:text-amber-200',
+        valCls: 'text-amber-950 dark:text-amber-100',
+        subCls: 'text-amber-800 dark:text-amber-300',
         openHint: 'Open (∞) · Isolated by Δ or ungrounded neutral',
         closedHint: 'Ground-return path active',
       },
@@ -255,14 +290,14 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
     return (
       <section
         aria-label="Impedance Summary"
-        className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-950">Impedance Summary</h2>
-            <p className="text-xs text-slate-600 mt-0.5 font-mono tabular-nums">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Impedance Summary</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
               Thévenin Equivalent at Fault Location:{' '}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {d3FaultBus?.name ?? 'Select a fault bus'}
               </span>{' '}
               · V_base = {d3VBaseKv} kV · S_base = {solvedD3Graph.sBaseMva} MVA · Z_base ={' '}
@@ -270,12 +305,12 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-slate-700">
-            <span className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1">
-              X₁/R₁: <strong className="text-slate-950">{xrText}</strong>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
+            <span className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1">
+              X₁/R₁: <strong className="text-slate-950 dark:text-slate-50">{xrText}</strong>
             </span>
-            <span className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1">
-              R_f: <strong className="text-slate-950">{d3Graph.rfPu.toFixed(3)} pu</strong>
+            <span className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1">
+              R_f: <strong className="text-slate-950 dark:text-slate-50">{d3Graph.rfPu.toFixed(3)} pu</strong>
             </span>
           </div>
         </div>
@@ -293,7 +328,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-bold ${item.titleCls}`}>{item.title}</span>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
                     {isOpen ? 'Open' : 'Solved'}
                   </span>
                 </div>
@@ -314,7 +349,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   </div>
                 )}
 
-                <div className="text-[11px] text-slate-600 pt-0.5 border-t border-slate-200/70">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 pt-0.5 border-t border-slate-200/70 dark:border-slate-800/70">
                   {isOpen ? item.openHint : item.closedHint}
                 </div>
               </div>
@@ -533,24 +568,24 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-950">
+        <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
           ECE 471 Power Engineering Bench
         </h1>
-        <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
           Run Symmetrical &amp; Z_bus short-circuit solvers, 2×2 tap/phase-shift transformer &amp; ZIP stability labs, Dommel EMT switching transients, EMS WLS state estimation, and GNU Octave/MATPOWER/Python/Julia scripts.
         </p>
       </div>
 
       {/* Mobile Compact Selector */}
       <div className="lg:hidden">
-        <label htmlFor="pwr-bench-mobile" className="block text-xs font-semibold text-slate-700 mb-1">
+        <label htmlFor="pwr-bench-mobile" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
           Power Bench Simulator
         </label>
         <select
           id="pwr-bench-mobile"
           value={activeTab}
           onChange={(e) => setActiveTab(e.target.value as PowerBenchTabId)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100"
         >
           {BENCH_ITEMS.map((item) => (
             <option key={item.id} value={item.id}>
@@ -564,17 +599,17 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
         {/* Sticky Vertical Sidebar */}
         <aside
           aria-label="Power Bench Simulator Navigation"
-          className={`hidden lg:flex lg:flex-col shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 bg-white overflow-hidden transition-[width] duration-200 ${
+          className={`hidden lg:flex lg:flex-col shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden transition-[width] duration-200 ${
             collapsed ? 'lg:w-[68px]' : 'lg:w-[254px]'
           }`}
         >
           <div
-            className={`flex items-center border-b border-slate-200 bg-slate-50/70 px-3 py-2.5 ${
+            className={`flex items-center border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2.5 ${
               collapsed ? 'justify-center' : 'justify-between gap-2'
             }`}
           >
             {!collapsed && (
-              <span className="text-xs font-bold text-slate-900">
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                 Power Bench ({BENCH_ITEMS.length})
               </span>
             )}
@@ -583,7 +618,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
               onClick={() => setCollapsed((c) => !c)}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="cursor-pointer rounded-md p-1.5 text-slate-600 hover:bg-slate-200/70 hover:text-slate-950"
+              className="cursor-pointer rounded-md p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -594,21 +629,21 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           </div>
 
           {!collapsed && (
-            <div className="border-b border-slate-100 px-3 py-2.5">
+            <div className="border-b border-slate-100 dark:border-slate-800 px-3 py-2.5">
               <div className="relative flex items-center">
-                <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                 <input
                   type="text"
                   value={filterQuery}
                   onChange={(e) => setFilterQuery(e.target.value)}
                   placeholder="Jump to simulator..."
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 pl-8 pr-7 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
                 />
                 {filterQuery && (
                   <button
                     type="button"
                     onClick={() => setFilterQuery('')}
-                    className="cursor-pointer absolute right-2 text-slate-400 hover:text-slate-700"
+                    className="cursor-pointer absolute right-2 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -621,30 +656,36 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
             {groupedBenchItems.map((group, idx) => (
               <div
                 key={group.category}
-                className={idx > 0 ? 'border-t border-slate-100 pt-2.5' : ''}
+                className={idx > 0 ? 'border-t border-slate-100 dark:border-slate-800 pt-2.5' : ''}
               >
                 {!collapsed && (
-                  <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400">
+                  <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 dark:text-slate-500">
                     {group.category}
                   </div>
                 )}
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const active = activeTab === item.id;
+                    const isHighlighted = highlightedSimId === item.id;
                     return (
                       <button
                         key={item.id}
+                        id={`ece471-bench-nav-${item.id}`}
                         type="button"
                         onClick={() => setActiveTab(item.id)}
                         title={`${item.label} — ${item.description}`}
-                        className={`cursor-pointer w-full rounded-lg transition-colors ${
+                        className={`cursor-pointer w-full rounded-lg transition-all ${
                           collapsed
                             ? 'py-2 px-1 text-center font-mono text-[11px] font-semibold'
                             : 'px-2.5 py-1.5 text-left text-xs truncate'
                         } ${
                           active
-                            ? 'bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-inset ring-emerald-200'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950 font-medium'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-semibold ring-1 ring-inset ring-emerald-200 dark:ring-emerald-700'
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-950 dark:hover:text-white font-medium'
+                        } ${
+                          isHighlighted
+                            ? 'ring-2 ring-emerald-500 dark:ring-emerald-400'
+                            : ''
                         }`}
                       >
                         {collapsed ? item.shortCode : item.label}
@@ -658,20 +699,26 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
         </aside>
 
         {/* Main Content */}
-        <div className="flex-1 min-w-0 w-full space-y-6">
+        <div
+          className={`flex-1 min-w-0 w-full space-y-6 rounded-2xl transition-all ${
+            highlightedSimId === activeTab
+              ? 'ring-2 ring-emerald-500/80 dark:ring-emerald-400/80 ring-offset-2 dark:ring-offset-slate-950 p-1 -m-1'
+              : ''
+          }`}
+        >
           {/* ============================================================== */}
           {/* 1. SYMMETRICAL COMPONENTS & FAULT ANALYSIS SIMULATOR           */}
           {/* ============================================================== */}
           {activeTab === 'symmetrical_faults' && (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               {/* Fortescue Phasor Wheel */}
-              <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-950">
+                    <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                       Fortescue Symmetrical Components Decomposer
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Vary unbalanced phase phasors to inspect V₀, V₁, and V₂.
                     </p>
                   </div>
@@ -684,7 +731,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       setVcMag(1.0);
                       setVcDeg(120);
                     }}
-                    className="cursor-pointer text-[11px] font-semibold text-emerald-700 hover:underline shrink-0"
+                    className="cursor-pointer text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:underline shrink-0"
                   >
                     Reset Balanced
                   </button>
@@ -693,12 +740,12 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                   <svg
                     viewBox="-120 -120 240 240"
-                    className="w-full max-w-[230px] mx-auto border border-slate-200 rounded-lg bg-slate-50/70"
+                    className="w-full max-w-[230px] mx-auto border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/70 dark:bg-slate-800/50"
                     aria-label="Three-phase voltage phasor wheel"
                   >
-                    <circle cx="0" cy="0" r="90" fill="none" stroke="#cbd5e1" strokeDasharray="3 3" />
-                    <line x1="-105" y1="0" x2="105" y2="0" stroke="#e2e8f0" />
-                    <line x1="0" y1="-105" x2="0" y2="105" stroke="#e2e8f0" />
+                    <circle cx="0" cy="0" r="90" fill="none" stroke="var(--theme-border)" strokeDasharray="3 3" />
+                    <line x1="-105" y1="0" x2="105" y2="0" stroke="var(--theme-chart-grid)" />
+                    <line x1="0" y1="-105" x2="0" y2="105" stroke="var(--theme-chart-grid)" />
                     {[
                       { label: 'Va', vec: symRes.va, color: '#047857' },
                       { label: 'Vb', vec: symRes.vb, color: '#0284c7' },
@@ -796,36 +843,36 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                     { name: 'Negative V₂', val: cFmtPolar(symRes.v2, 3) },
                     { name: 'Zero V₀', val: cFmtPolar(symRes.v0, 3) },
                   ].map((s) => (
-                    <div key={s.name} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
-                      <div className="text-[11px] text-slate-500">{s.name}</div>
-                      <div className="font-mono font-bold text-slate-950 text-[11px] mt-0.5">{s.val}</div>
+                    <div key={s.name} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{s.name}</div>
+                      <div className="font-mono font-bold text-slate-950 dark:text-slate-50 text-[11px] mt-0.5">{s.val}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Fault Analysis Simulator */}
-              <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="xl:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-950">
+                    <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                       Balanced &amp; Unbalanced Fault Analysis Simulator
                     </h2>
-                    <p className="text-xs text-slate-500 font-mono">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                       {faultSourceMode === 'd3'
                         ? `Synced with D3 Canvas (${solvedD3Graph.faultBus?.name ?? 'Bus'} · ${d3Graph.sBaseMva} MVA · ${solvedD3Graph.faultBus?.vBaseKv ?? 132} kV)`
                         : 'Manual Inputs (100 MVA, 132 kV base)'}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
+                  <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px]">
                     <button
                       type="button"
                       onClick={() => setFaultSourceMode('d3')}
                       className={`cursor-pointer rounded px-2.5 py-1 font-semibold ${
                         faultSourceMode === 'd3'
                           ? 'bg-sky-700 text-white'
-                          : 'text-slate-600 hover:text-slate-950'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       Live D3 Grid
@@ -835,8 +882,8 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       onClick={() => setFaultSourceMode('manual')}
                       className={`cursor-pointer rounded px-2.5 py-1 font-semibold ${
                         faultSourceMode === 'manual'
-                          ? 'bg-white text-slate-950 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-950'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       Manual
@@ -844,7 +891,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs">
+                <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 text-xs">
                   {[
                     { id: '3ph', label: '3ϕ Balanced' },
                     { id: 'slg', label: 'SLG (a-g)' },
@@ -857,8 +904,8 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       onClick={() => setActiveFaultType(ft.id as FaultType)}
                       className={`cursor-pointer rounded-md py-1.5 font-semibold ${
                         activeFaultType === ft.id
-                          ? 'bg-white text-slate-950 shadow-xs'
-                          : 'text-slate-600'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {ft.label}
@@ -868,32 +915,32 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
 
                 {faultSourceMode === 'd3' ? (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono tabular-nums">
-                    <div className="rounded border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5">
-                      <div className="font-sans text-[10px] text-emerald-800">Z₁ (D3)</div>
-                      <div className="font-bold text-emerald-950">
+                    <div className="rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/35 px-2.5 py-1.5">
+                      <div className="font-sans text-[10px] text-emerald-800 dark:text-emerald-300">Z₁ (D3)</div>
+                      <div className="font-bold text-emerald-950 dark:text-emerald-100">
                         {solvedD3Graph.thevenin1.isOpenCircuit
                           ? '∞'
                           : cFmtRect(solvedD3Graph.thevenin1.zEq, 3)}
                       </div>
                     </div>
-                    <div className="rounded border border-sky-200 bg-sky-50/60 px-2.5 py-1.5">
-                      <div className="font-sans text-[10px] text-sky-800">Z₂ (D3)</div>
-                      <div className="font-bold text-sky-950">
+                    <div className="rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50/60 dark:bg-sky-950/35 px-2.5 py-1.5">
+                      <div className="font-sans text-[10px] text-sky-800 dark:text-sky-300">Z₂ (D3)</div>
+                      <div className="font-bold text-sky-950 dark:text-sky-100">
                         {solvedD3Graph.thevenin2.isOpenCircuit
                           ? '∞'
                           : cFmtRect(solvedD3Graph.thevenin2.zEq, 3)}
                       </div>
                     </div>
-                    <div className="rounded border border-amber-200 bg-amber-50/60 px-2.5 py-1.5">
-                      <div className="font-sans text-[10px] text-amber-800">Z₀ (D3)</div>
-                      <div className="font-bold text-amber-950">
+                    <div className="rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/35 px-2.5 py-1.5">
+                      <div className="font-sans text-[10px] text-amber-800 dark:text-amber-300">Z₀ (D3)</div>
+                      <div className="font-bold text-amber-950 dark:text-amber-100">
                         {solvedD3Graph.thevenin0.isOpenCircuit
                           ? '∞ (Open)'
                           : cFmtRect(solvedD3Graph.thevenin0.zEq, 3)}
                       </div>
                     </div>
-                    <div className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-                      <label className="block font-sans text-[10px] text-slate-600">R_f (pu)</label>
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5">
+                      <label className="block font-sans text-[10px] text-slate-600 dark:text-slate-400">R_f (pu)</label>
                       <input
                         type="number"
                         min={0}
@@ -906,7 +953,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                             rfPu: Math.max(0, Number(e.target.value) || 0),
                           }))
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-xs"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-xs"
                       />
                     </div>
                   </div>
@@ -919,7 +966,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       { label: 'R_f (pu)', val: zfPu, set: setZfPu },
                     ].map((inp) => (
                       <div key={inp.label}>
-                        <label className="block text-[11px] text-slate-500 mb-1">{inp.label}</label>
+                        <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">{inp.label}</label>
                         <input
                           type="number"
                           min={0}
@@ -927,14 +974,14 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                           step={0.01}
                           value={inp.val}
                           onChange={(e) => inp.set(Math.max(0, Number(e.target.value)))}
-                          className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                         />
                       </div>
                     ))}
                   </div>
                 )}
 
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs font-mono text-slate-700">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 text-xs font-mono text-slate-700 dark:text-slate-300">
                   {activeFaultType === '3ph' && 'Topology: Positive-Sequence Only → I₁ = E / (Z₁ + Z_f)'}
                   {activeFaultType === 'slg' && 'Topology: Series Interconnection (1–2–0) → I₁ = I₂ = I₀'}
                   {activeFaultType === 'll' && 'Topology: Anti-Parallel (1–2) → I₂ = −I₁, I₀ = 0'}
@@ -942,16 +989,16 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg border border-slate-200 bg-white p-3">
-                    <div className="text-[11px] text-slate-500">Max Fault Current</div>
-                    <div className="font-mono tabular-nums text-base font-bold text-emerald-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">Max Fault Current</div>
+                    <div className="font-mono tabular-nums text-base font-bold text-emerald-800 dark:text-emerald-300">
                       {faultRes.faultCurrentKa.toFixed(2)} kA
                     </div>
-                    <div className="font-mono tabular-nums text-[11px] text-slate-500">
+                    <div className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                       Fault MVA = {faultRes.faultMva.toFixed(1)} MVA
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-white p-3 font-mono tabular-nums space-y-0.5 text-[11px]">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 font-mono tabular-nums space-y-0.5 text-[11px]">
                     <div>I_a = {cMag(faultRes.ia).toFixed(3)} ∠ {cAngDeg(faultRes.ia).toFixed(1)}° pu</div>
                     <div>I_b = {cMag(faultRes.ib).toFixed(3)} ∠ {cAngDeg(faultRes.ib).toFixed(1)}° pu</div>
                     <div>I_c = {cMag(faultRes.ic).toFixed(3)} ∠ {cAngDeg(faultRes.ic).toFixed(1)}° pu</div>
@@ -1025,12 +1072,12 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           {activeTab === 'transients_protection' && (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               {/* Bewley Lattice */}
-              <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                <div className="border-b border-slate-100 pb-3">
-                  <h2 className="text-sm font-bold text-slate-950">
+              <div className="xl:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                     Traveling Wave Bewley Lattice Diagram
                   </h2>
-                  <p className="text-xs text-slate-500 font-mono">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     Γ_L = {bewleyRes.gammaLoad.toFixed(3)} · Γ_S = {bewleyRes.gammaSource.toFixed(3)} · Transit τ ={' '}
                     {(bewleyRes.tauLineSec * 1e6).toFixed(0)} μs
                   </p>
@@ -1038,38 +1085,38 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <label className="text-[11px] text-slate-500">V_step (kV)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">V_step (kV)</label>
                     <input
                       type="number"
                       value={vStepKv}
                       onChange={(e) => setVStepKv(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">Z_source (Ω)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">Z_source (Ω)</label>
                     <input
                       type="number"
                       value={zSourceOhm}
                       onChange={(e) => setZSourceOhm(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">Z_line (Ω)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">Z_line (Ω)</label>
                     <input
                       type="number"
                       value={zLineOhm}
                       onChange={(e) => setZLineOhm(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">Termination</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">Termination</label>
                     <select
                       value={zLoadMode}
                       onChange={(e) => setZLoadMode(e.target.value as typeof zLoadMode)}
-                      className="w-full rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2 py-1 text-xs"
                     >
                       <option value="open">Open End (∞)</option>
                       <option value="short">Short Circuit (0 Ω)</option>
@@ -1082,15 +1129,15 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                   <svg
                     viewBox="0 0 260 220"
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50/70"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                     aria-label="Bewley Lattice Reflection Diagram"
                   >
-                    <line x1="45" y1="20" x2="45" y2="205" stroke="#334155" strokeWidth="2" />
-                    <line x1="215" y1="20" x2="215" y2="205" stroke="#334155" strokeWidth="2" />
-                    <text x="45" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">
+                    <line x1="45" y1="20" x2="45" y2="205" stroke="var(--theme-wire)" strokeWidth="2" />
+                    <line x1="215" y1="20" x2="215" y2="205" stroke="var(--theme-wire)" strokeWidth="2" />
+                    <text x="45" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-text)">
                       Source (x=0)
                     </text>
-                    <text x="215" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">
+                    <text x="215" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-text)">
                       Load (x={lineLenKm}km)
                     </text>
                     {bewleyRes.bounces.slice(0, 6).map((b, idx) => {
@@ -1114,7 +1161,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                             textAnchor="middle"
                             fontSize="9"
                             fontFamily="monospace"
-                            fill="#0f172a"
+                            fill="var(--theme-text)"
                           >
                             {b.waveKv >= 0 ? '+' : ''}
                             {b.waveKv.toFixed(1)} kV
@@ -1127,10 +1174,10 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   <div className="h-[220px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={bewleyRes.waveform}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="tUs" tick={{ fontSize: 10 }} unit="μs" />
-                        <YAxis tick={{ fontSize: 10 }} unit="kV" />
-                        <Tooltip />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
+                        <XAxis dataKey="tUs" tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }} unit="μs" />
+                        <YAxis tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }} unit="kV" />
+                        <Tooltip contentStyle={{ backgroundColor: 'var(--theme-chart-tooltip-bg)', borderColor: 'var(--theme-chart-tooltip-border)', color: 'var(--theme-text)', fontSize: 12, borderRadius: 8 }} />
                         <Legend wrapperStyle={{ fontSize: 10 }} />
                         <Line
                           type="stepAfter"
@@ -1155,23 +1202,23 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
               </div>
 
               {/* Protection Relay Lab */}
-              <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-                <h2 className="text-sm font-bold text-slate-950 border-b border-slate-100 pb-3">
+              <div className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+                <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50 border-b border-slate-100 dark:border-slate-800 pb-3">
                   Mho Distance Zones &amp; IEC IDMT Protection Relay
                 </h2>
 
                 <div className="grid grid-cols-2 gap-4 items-center">
                   <svg
                     viewBox="-15 -115 130 130"
-                    className="w-full max-w-[180px] mx-auto rounded-lg border border-slate-200 bg-slate-50/70"
+                    className="w-full max-w-[180px] mx-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
                     aria-label="Mho Distance Relay R-X Characteristic"
                   >
-                    <line x1="-10" y1="0" x2="110" y2="0" stroke="#cbd5e1" />
-                    <line x1="0" y1="10" x2="0" y2="-110" stroke="#cbd5e1" />
+                    <line x1="-10" y1="0" x2="110" y2="0" stroke="var(--theme-border)" />
+                    <line x1="0" y1="10" x2="0" y2="-110" stroke="var(--theme-border)" />
                     <circle cx="24" cy="-58" r="63" fill="none" stroke="#94a3b8" strokeDasharray="3 3" />
                     <circle cx="16" cy="-38" r="41" fill="none" stroke="#0284c7" strokeWidth="1.5" />
                     <circle cx="11" cy="-26" r="28" fill="none" stroke="#047857" strokeWidth="2" />
-                    <line x1="0" y1="0" x2="26" y2="-65" stroke="#0f172a" strokeWidth="2" />
+                    <line x1="0" y1="0" x2="26" y2="-65" stroke="var(--theme-wire)" strokeWidth="2" />
                     <circle
                       cx={(26 * faultLocPct) / 100}
                       cy={(-65 * faultLocPct) / 100}
@@ -1183,7 +1230,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   </svg>
 
                   <div className="space-y-2 text-xs">
-                    <div className="font-semibold text-slate-900">
+                    <div className="font-semibold text-slate-900 dark:text-slate-100">
                       Fault Reach: {faultLocPct}% of Z_line
                     </div>
                     <input
@@ -1195,7 +1242,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       onChange={(e) => setFaultLocPct(Number(e.target.value))}
                       className="w-full accent-emerald-700"
                     />
-                    <div className="rounded border border-slate-200 bg-slate-50 p-2 font-mono text-[11px]">
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-2 font-mono text-[11px]">
                       {faultLocPct <= 80
                         ? 'Zone 1 Trip (~20 ms)'
                         : faultLocPct <= 120
@@ -1205,13 +1252,13 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
                   <div>
-                    <label className="text-[11px] text-slate-500">Curve</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">Curve</label>
                     <select
                       value={idmtCurve}
                       onChange={(e) => setIdmtCurve(e.target.value as IdmtCurveType)}
-                      className="w-full rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-1.5 py-1 text-xs"
                     >
                       <option value="standard">Std Inv</option>
                       <option value="very">Very Inv</option>
@@ -1219,7 +1266,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">TDS</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">TDS</label>
                     <input
                       type="number"
                       min={0.05}
@@ -1227,11 +1274,11 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       step={0.05}
                       value={idmtTds}
                       onChange={(e) => setIdmtTds(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">I_fault (A)</label>
+                    <label className="text-[11px] text-slate-500 dark:text-slate-400">I_fault (A)</label>
                     <input
                       type="number"
                       min={600}
@@ -1239,14 +1286,14 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       step={100}
                       value={iFaultA}
                       onChange={(e) => setIFaultA(Number(e.target.value))}
-                      className="w-full rounded border border-slate-200 px-2 py-1 font-mono text-xs"
+                      className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono text-xs"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                <div className="flex items-center justify-between text-xs font-mono bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2">
                   <span>PSM = {(iFaultA / iPickupA).toFixed(2)}×</span>
-                  <span className="font-bold text-emerald-800">
+                  <span className="font-bold text-emerald-800 dark:text-emerald-300">
                     Trip Time = {Number.isFinite(tripTimeSec) ? `${tripTimeSec.toFixed(3)} s` : 'No Trip'}
                   </span>
                 </div>
@@ -1254,10 +1301,10 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                 <div className="h-[150px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={idmtPlotData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="psm" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} unit="s" />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
+                      <XAxis dataKey="psm" tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }} />
+                      <YAxis tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }} unit="s" />
+                      <Tooltip contentStyle={{ backgroundColor: 'var(--theme-chart-tooltip-bg)', borderColor: 'var(--theme-chart-tooltip-border)', color: 'var(--theme-text)', fontSize: 12, borderRadius: 8 }} />
                       <Line
                         type="monotone"
                         dataKey="tripSec"
@@ -1297,19 +1344,19 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           {/* 4. LINE & CORONA SANDBOX                                       */}
           {/* ============================================================== */}
           {activeTab === 'line_corona_bench' && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="text-base font-bold text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
                   CAT 1 Single vs Bundled Overhead Line Comparison
                 </h2>
-                <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs">
+                <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 text-xs">
                   {([1, 2] as const).map((b) => (
                     <button
                       key={b}
                       type="button"
                       onClick={() => setBenchBundle(b)}
                       className={`cursor-pointer rounded px-3 py-1 font-semibold ${
-                        benchBundle === b ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                        benchBundle === b ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {b === 1 ? 'Single Conductor' : '2-Conductor Bundle'}
@@ -1320,69 +1367,69 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="text-[11px] text-slate-500">Radius r (cm)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Radius r (cm)</label>
                   <input
                     type="number"
                     step={0.1}
                     value={benchRcm}
                     onChange={(e) => setBenchRcm(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Bundle Spacing d (cm)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Bundle Spacing d (cm)</label>
                   <input
                     type="number"
                     step={2}
                     value={benchDcm}
                     onChange={(e) => setBenchDcm(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Phase Spacing D (m)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Phase Spacing D (m)</label>
                   <input
                     type="number"
                     step={0.5}
                     value={benchPhaseM}
                     onChange={(e) => setBenchPhaseM(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500">Line Voltage (kV)</label>
+                  <label className="text-[11px] text-slate-500 dark:text-slate-400">Line Voltage (kV)</label>
                   <input
                     type="number"
                     step={10}
                     value={benchVkv}
                     onChange={(e) => setBenchVkv(Number(e.target.value))}
-                    className="w-full rounded border border-slate-200 px-2 py-1 font-mono"
+                    className="w-full rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-                  <div className="text-[11px] text-slate-500">Equivalent GMR</div>
-                  <div className="font-mono font-bold text-slate-950">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Equivalent GMR</div>
+                  <div className="font-mono font-bold text-slate-950 dark:text-slate-50">
                     {(benchLine.bundleGmrL_M * 100).toFixed(3)} cm
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-                  <div className="text-[11px] text-slate-500">Reactance X_L (50Hz)</div>
-                  <div className="font-mono font-bold text-slate-950">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Reactance X_L (50Hz)</div>
+                  <div className="font-mono font-bold text-slate-950 dark:text-slate-50">
                     {benchLine.reactancePerPhaseOhmPerKm.toFixed(4)} Ω/km
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-                  <div className="text-[11px] text-slate-500">Charging Mvar (100km)</div>
-                  <div className="font-mono font-bold text-sky-800">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Charging Mvar (100km)</div>
+                  <div className="font-mono font-bold text-sky-800 dark:text-sky-300">
                     {(benchLine.chargingMvarPerKm * 100).toFixed(2)} Mvar
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-                  <div className="text-[11px] text-slate-500">Peek Corona V_d / P_c</div>
-                  <div className="font-mono font-bold text-emerald-800">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Peek Corona V_d / P_c</div>
+                  <div className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
                     {benchCorona.vdPhaseKv.toFixed(1)} kV · {benchCorona.lossPerKmPerPhaseKw.toFixed(2)} kW/km
                   </div>
                 </div>
@@ -1394,18 +1441,18 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           {/* 5. DISPATCH SANDBOX                                            */}
           {/* ============================================================== */}
           {activeTab === 'dispatch_bench' && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="text-base font-bold text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
                   Editable 3-Unit Economic Dispatch Sandbox
                 </h2>
-                <div className="font-mono text-xs font-bold text-emerald-800">
+                <div className="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
                   λ = ${benchDispatch.lambda.toFixed(3)}/MWh · Total Cost = ${benchDispatch.totalCostPerHr.toFixed(2)}/hr
                 </div>
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between font-semibold text-slate-700">
+                <div className="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
                   <span>Target Load P_D (MW)</span>
                   <span className="font-mono">{dLoad} MW</span>
                 </div>
@@ -1426,40 +1473,42 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                   { name: 'Unit 2 [50..250 MW]', b: u2b, setB: setU2b, c: u2c, setC: setU2c, res: benchDispatch.units[1] },
                   { name: 'Unit 3 [40..200 MW]', b: u3b, setB: setU3b, c: u3c, setC: setU3c, res: benchDispatch.units[2] },
                 ].map((u) => (
-                  <div key={u.name} className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-                    <div className="font-bold text-slate-950">{u.name}</div>
+                  <div key={u.name} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-2.5">
+                    <div className="font-bold text-slate-950 dark:text-slate-50">{u.name}</div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[11px] text-slate-500">b ($/MWh)</label>
+                        <label className="text-[11px] text-slate-500 dark:text-slate-400">b ($/MWh)</label>
                         <input
                           type="number"
                           step={0.1}
                           value={u.b}
                           onChange={(e) => u.setB(Number(e.target.value))}
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-500">c ($/MW²h)</label>
+                        <label className="text-[11px] text-slate-500 dark:text-slate-400">c ($/MW²h)</label>
                         <input
                           type="number"
                           step={0.001}
                           min={0.001}
                           value={u.c}
                           onChange={(e) => u.setC(Math.max(0.001, Number(e.target.value)))}
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                         />
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 font-mono flex justify-between">
-                      <span className="font-bold text-emerald-800">{u.res.pMw.toFixed(1)} MW</span>
-                      <span className="text-slate-500">{u.res.status}</span>
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 font-mono flex justify-between">
+                      <span className="font-bold text-emerald-800 dark:text-emerald-300">{u.res.pMw.toFixed(1)} MW</span>
+                      <span className="text-slate-500 dark:text-slate-400">{u.res.status}</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           )}
+
+          {activeTab === 'ems_simulation' && <EnergyManagementSimPanel />}
 
           {activeTab === 'tx_zip_networks' && <TransformerZipPanel />}
 
@@ -1474,16 +1523,16 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
           {/* ============================================================== */}
           {activeTab === 'scripts' && (
             <div className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-950">
+                  <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                     GNU Octave, MATPOWER, GridCal / VeraGrid, pandapower, PyPSA, PYPOWER, Julia &amp; MATLAB Scripts
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Ready-to-run implementations featuring 2×2 tap/phase-shift transformer Y_bus blocks, ZIP load voltage dependency, IEC 60909 short-circuit duty, EMT transients, and WLS state estimation.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs w-fit">
+                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1 text-xs w-fit">
                   {(
                     [
                       'All',
@@ -1501,7 +1550,7 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
                       type="button"
                       onClick={() => setLangFilter(lang)}
                       className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold whitespace-nowrap ${
-                        langFilter === lang ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                        langFilter === lang ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
                       {lang}
@@ -1513,32 +1562,32 @@ export const PowerBenchView: React.FC<PowerBenchViewProps> = ({ initialSim }) =>
               {filteredScripts.map((script) => (
                 <article
                   key={script.id}
-                  className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-5 py-3.5">
                     <div>
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-mono font-bold text-emerald-700">
+                        <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                           {script.language}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="text-slate-500">{script.module}</span>
+                        <span className="text-slate-500 dark:text-slate-400">{script.module}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono text-slate-600">{script.filename}</span>
+                        <span className="font-mono text-slate-600 dark:text-slate-400">{script.filename}</span>
                       </div>
-                      <h3 className="text-sm font-bold text-slate-950 mt-0.5">{script.title}</h3>
-                      <p className="text-xs text-slate-600">{script.description}</p>
+                      <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50 mt-0.5">{script.title}</h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">{script.description}</p>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopy(script.id, script.code)}
-                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       >
                         {copiedId === script.id ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>Copied</span>
                           </>
                         ) : (

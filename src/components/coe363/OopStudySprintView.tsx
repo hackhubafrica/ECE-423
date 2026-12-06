@@ -35,6 +35,7 @@ import { TopicJumpTarget } from '../../types/knowledgeGraph';
 import { computeOopWeakTopics } from '../../utils/coe363WeakTopics';
 import { CoursePrerequisitesPanel } from '../knowledge/CoursePrerequisitesPanel';
 import { CourseRelationBanner } from '../knowledge/CourseRelationBanner';
+import { StudyRoadmap } from '../knowledge/StudyRoadmap';
 import { TopicCrossLinks } from '../knowledge/TopicCrossLinks';
 
 interface OopStudySprintViewProps {
@@ -79,11 +80,18 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
       setSprintMode('roadmap');
       setSelectedModule('all');
       setHighlightedTopicId(jumpTarget.topicId);
-      window.setTimeout(() => {
+      const scrollTimer = window.setTimeout(() => {
         document
           .getElementById(`oop-topic-${jumpTarget.topicId}`)
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedTopicId((cur) => (cur === jumpTarget.topicId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
     }
   }, [jumpTarget]);
 
@@ -159,29 +167,29 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
             COE 363 · Object-Oriented Programming (3 Units) · C++, Java &amp; Object Pascal
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 text-balance">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50 text-balance">
             Abstraction, Encapsulation, Inheritance, Polymorphism &amp; Windows OOP Sprint
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Master classes, objects, messages, methods, vtable polymorphism, C++/Java/Object Pascal
             implementations, Windows GUI event loops, and software engineering methods.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <div className="inline-flex flex-wrap rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
             <button
               type="button"
               onClick={() => setSprintMode('roadmap')}
               className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 sprintMode === 'roadmap'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               Syllabus Roadmap
@@ -191,8 +199,8 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
               onClick={() => setSprintMode('prerequisites')}
               className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 sprintMode === 'prerequisites'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               Prerequisites ({checkedPrereqs.length}/{COURSE_PREREQUISITES.coe363.length})
@@ -207,8 +215,8 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
               }}
               className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 sprintMode === 'flashcards'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
@@ -229,12 +237,12 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs text-slate-500">Syllabus Mastery</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 tabular-nums">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Syllabus Mastery</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
             {masteredTopics}/{totalTopics} ({readinessPct}%)
           </div>
-          <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-cyan-600 transition-all"
               style={{ width: `${readinessPct}%` }}
@@ -242,40 +250,40 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs text-slate-500">Worked Problems</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 tabular-nums">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Worked Problems</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
             {progress.masteredExamples.length}/{OOP_WORKED_EXAMPLES.length}
           </div>
           <button
             type="button"
             onClick={() => onOpenCalculator('vtable_calc')}
-            className="cursor-pointer mt-2 text-xs font-semibold text-cyan-700 hover:underline"
+            className="cursor-pointer mt-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline"
           >
             Open vtable &amp; Coupling Solver →
           </button>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs text-slate-500">Latest Quiz Score</div>
-          <div className="mt-1 font-mono text-xl font-bold text-slate-950 tabular-nums">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Latest Quiz Score</div>
+          <div className="mt-1 font-mono text-xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
             {lastScoreStr}
           </div>
           <button
             type="button"
             onClick={() => onOpenTheory('essays')}
-            className="cursor-pointer mt-2 text-xs font-semibold text-cyan-700 hover:underline"
+            className="cursor-pointer mt-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline"
           >
             Practice Exam Essays →
           </button>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs text-slate-500">Weak-Topic Queue</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 tabular-nums">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Weak-Topic Queue</div>
+          <div className="mt-1 font-mono text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
             {weakQuizTopics.length + weakSolverItems.length} items
           </div>
-          <div className="mt-2 text-xs text-slate-500">
+          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {weakQuizTopics.length + weakSolverItems.length === 0
               ? 'No active weak signals'
               : 'Drill flagged concepts'}
@@ -296,10 +304,29 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
         onSwitchCourse={onSwitchCourse}
       />
 
+      {sprintMode === 'roadmap' && (
+        <StudyRoadmap
+          course="coe363"
+          checkedPrereqs={checkedPrereqs}
+          completedTopics={progress.completedTopics}
+          quizAttemptsCount={progress.quizAttempts.length}
+          latestQuizScorePct={
+            latestAttempt ? Math.round((latestAttempt.score / latestAttempt.total) * 100) : null
+          }
+          weakSyllabusIds={Array.from(weakSyllabusIds)}
+          weakCount={weakQuizTopics.length + weakSolverItems.length}
+          onTogglePrereq={togglePrereq}
+          onOpenPrerequisites={() => setSprintMode('prerequisites')}
+          onOpenLab={(lab) => onOpenLab(lab as OopLabType)}
+          onStartQuiz={onStartCatQuiz}
+          onInspectTopic={onInspectTopic}
+        />
+      )}
+
       {sprintMode === 'flashcards' ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1">
               {(
                 [
                   { id: 'all', label: `All Cards (${OOP_FLASHCARDS.length})` },
@@ -317,8 +344,8 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                   }}
                   className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${
                     deckScope === s.id
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-700 hover:bg-white'
+                      ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   {s.label}
@@ -329,7 +356,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
             <button
               type="button"
               onClick={shuffleDeck}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Shuffle</span>
@@ -337,48 +364,48 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
           </div>
 
           {!currentCard ? (
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-600">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-8 text-center text-xs text-slate-600 dark:text-slate-400">
               No flashcards match the current filter. Switch to All Cards above.
             </div>
           ) : (
             <div className="space-y-4">
               <div
                 onClick={() => setIsFlipped((f) => !f)}
-                className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 p-6 space-y-4 min-h-[240px] flex flex-col justify-between"
+                className="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-6 space-y-4 min-h-[240px] flex flex-col justify-between"
               >
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>
                     {OOP_MODULE_META[currentCard.module].label} · Card {safeCardIdx + 1} of{' '}
                     {activeFlashcards.length}
                   </span>
-                  <span className="font-semibold text-cyan-700">
+                  <span className="font-semibold text-cyan-700 dark:text-cyan-300">
                     Click card to {isFlipped ? 'see prompt' : 'reveal answer'}
                   </span>
                 </div>
 
                 {!isFlipped ? (
                   <div className="space-y-3 py-4">
-                    <h3 className="text-lg font-bold text-slate-950">{currentCard.title}</h3>
-                    <p className="text-sm text-slate-700">{currentCard.promptQuestion}</p>
-                    <div className="rounded border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-800">
+                    <h3 className="text-lg font-bold text-slate-950 dark:text-slate-50">{currentCard.title}</h3>
+                    <p className="text-sm text-slate-700 dark:text-slate-300">{currentCard.promptQuestion}</p>
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200">
                       {currentCard.formulaDisplay}
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3 py-2 text-xs">
                     <div>
-                      <span className="font-bold text-slate-900">Key Rules: </span>
-                      <span className="text-slate-700">{currentCard.variableLegend.join(' · ')}</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">Key Rules: </span>
+                      <span className="text-slate-700 dark:text-slate-300">{currentCard.variableLegend.join(' · ')}</span>
                     </div>
                     <div>
-                      <span className="font-bold text-slate-900">Application: </span>
-                      <span className="text-slate-700">{currentCard.practicalApplication}</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">Application: </span>
+                      <span className="text-slate-700 dark:text-slate-300">{currentCard.practicalApplication}</span>
                     </div>
                     <div>
-                      <span className="font-bold text-slate-900">Architecture Consequence: </span>
-                      <span className="text-slate-700">{currentCard.architectureConsequence}</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">Architecture Consequence: </span>
+                      <span className="text-slate-700 dark:text-slate-300">{currentCard.architectureConsequence}</span>
                     </div>
-                    <div className="rounded border border-amber-200 bg-amber-50/70 px-3 py-2 text-amber-950">
+                    <div className="rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 px-3 py-2 text-amber-950 dark:text-amber-100">
                       <span className="font-bold">Exam Trap: </span>
                       {currentCard.examTrap}
                     </div>
@@ -395,7 +422,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                       setCardIdx((i) => Math.max(0, i - 1));
                       setIsFlipped(false);
                     }}
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     <span>Prev</span>
@@ -407,7 +434,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                       setCardIdx((i) => Math.min(activeFlashcards.length - 1, i + 1));
                       setIsFlipped(false);
                     }}
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
                   >
                     <span>Next</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -418,7 +445,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleTopic(currentCard.syllabusTopicId)}
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>
@@ -431,7 +458,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenLab(currentCard.recommendedLab!)}
-                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
+                      className="cursor-pointer inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
                     >
                       <Sliders className="h-3.5 w-3.5" />
                       <span>Open Lab</span>
@@ -454,27 +481,27 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
       ) : (
         <>
           {(weakQuizTopics.length > 0 || weakSolverItems.length > 0) && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-amber-950">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/30 p-5 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-950 dark:text-amber-100">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 <span>Priority Review Queue</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                 {weakQuizTopics.map((wq) => (
                   <div
                     key={wq.questionId}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 px-3 py-2"
                   >
                     <div>
-                      <div className="font-semibold text-slate-900">{wq.topic}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">{wq.topic}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         Missed {wq.missCount}x · {OOP_MODULE_META[wq.module].shortLabel}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onResolveQuizTopic([wq.questionId])}
-                      className="cursor-pointer rounded border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                      className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     >
                       Resolve
                     </button>
@@ -483,16 +510,16 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                 {weakSolverItems.map((ws) => (
                   <div
                     key={ws.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 px-3 py-2"
                   >
                     <div>
-                      <div className="font-semibold text-slate-900">{ws.title}</div>
-                      <div className="text-[11px] text-slate-500">{ws.lastReason}</div>
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">{ws.title}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{ws.lastReason}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onResolveSolverAttempt(ws.id)}
-                      className="cursor-pointer rounded border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                      className="cursor-pointer rounded border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     >
                       Resolve
                     </button>
@@ -505,7 +532,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
           {/* Syllabus Checklist */}
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-950">COE 363 Syllabus Checklist</h2>
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">COE 363 Syllabus Checklist</h2>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -513,7 +540,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                   className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-semibold ${
                     selectedModule === 'all'
                       ? 'border-cyan-600 bg-cyan-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-700'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   All ({OOP_SYLLABUS_TOPICS.length})
@@ -526,7 +553,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                     className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-semibold ${
                       selectedModule === mod
                         ? 'border-cyan-600 bg-cyan-600 text-white'
-                        : 'border-slate-200 bg-white text-slate-700'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {OOP_MODULE_META[mod].shortLabel}
@@ -544,12 +571,12 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                   <div
                     key={topic.id}
                     id={`oop-topic-${topic.id}`}
-                    className={`rounded-xl border p-4 space-y-2.5 transition-colors ${
+                    className={`rounded-xl border p-4 space-y-2.5 transition-all ${
                       isHighlighted
-                        ? 'border-cyan-500 bg-cyan-50/50'
+                        ? 'border-cyan-500 bg-cyan-50/75 dark:bg-cyan-950/40 ring-2 ring-cyan-500 dark:ring-cyan-400'
                         : done
-                        ? 'border-emerald-200 bg-emerald-50/20'
-                        : 'border-slate-200 bg-white'
+                        ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/20 dark:bg-emerald-950/20'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >
                     <button
@@ -558,30 +585,30 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                       className="cursor-pointer flex items-start gap-2.5 text-left"
                     >
                       {done ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       ) : (
-                        <Circle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                        <Circle className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" />
                       )}
                       <div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                           {OOP_MODULE_META[topic.module].shortLabel} · {topic.catPriority}
                         </div>
-                        <div className="text-sm font-bold text-slate-950">{topic.title}</div>
+                        <div className="text-sm font-bold text-slate-950 dark:text-slate-50">{topic.title}</div>
                       </div>
                     </button>
 
                     {topic.keyFormula && (
-                      <div className="rounded border border-slate-100 bg-slate-50 px-2.5 py-1 font-mono text-[11px] text-slate-800">
+                      <div className="rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 font-mono text-[11px] text-slate-800 dark:text-slate-200">
                         {topic.keyFormula}
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-600 leading-relaxed">{topic.summary}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{topic.summary}</p>
 
                     <TopicCrossLinks topicId={topic.id} onInspectTopic={onInspectTopic} />
 
                     {weakReasons && weakReasons.length > 0 && (
-                      <div className="text-[11px] font-semibold text-amber-800">
+                      <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                         Review Flag: {weakReasons[0]}
                       </div>
                     )}
@@ -591,7 +618,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenLab(topic.recommendedLab!)}
-                          className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                          className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                         >
                           <Sliders className="h-3 w-3" />
                           <span>Lab</span>
@@ -601,7 +628,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenCalculator(topic.recommendedCalc)}
-                          className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                          className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                         >
                           <Calculator className="h-3 w-3" />
                           <span>Solver</span>
@@ -610,7 +637,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenTheory('principles')}
-                        className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                        className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       >
                         <BookOpen className="h-3 w-3" />
                         <span>Theory</span>
@@ -623,12 +650,12 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
           </section>
 
           {/* Comparison Matrices */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-950">
+              <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
                 OOP Pillars, Tri-Language &amp; Design Patterns Reference
               </h2>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1">
                 {(
                   [
                     { id: 'pillars', label: '4 OOP Pillars' },
@@ -641,7 +668,7 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
                     type="button"
                     onClick={() => setComparisonTab(t.id)}
                     className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap ${
-                      comparisonTab === t.id ? 'bg-slate-900 text-white' : 'text-slate-700'
+                      comparisonTab === t.id ? 'bg-slate-900 dark:bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {t.label}
@@ -650,24 +677,24 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
               {comparisonTab === 'pillars' && (
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
                       <th className="py-2 px-3">Pillar</th>
                       <th className="py-2 px-3">Core Idea</th>
                       <th className="py-2 px-3">Language Mechanism</th>
                       <th className="py-2 px-3">Engineering Benefit</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {OOP_PILLARS_ROWS.map((r) => (
-                      <tr key={r.pillar} className="bg-white">
-                        <td className="py-2 px-3 font-bold text-slate-950">{r.pillar}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.coreIdea}</td>
-                        <td className="py-2 px-3 font-mono text-slate-700">{r.mechanism}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.benefit}</td>
+                      <tr key={r.pillar} className="bg-white dark:bg-slate-900">
+                        <td className="py-2 px-3 font-bold text-slate-950 dark:text-slate-50">{r.pillar}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.coreIdea}</td>
+                        <td className="py-2 px-3 font-mono text-slate-700 dark:text-slate-300">{r.mechanism}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.benefit}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -677,20 +704,20 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
               {comparisonTab === 'langs' && (
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
                       <th className="py-2 px-3">OOP Feature</th>
                       <th className="py-2 px-3">C++</th>
                       <th className="py-2 px-3">Java</th>
                       <th className="py-2 px-3">Object Pascal (Delphi)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {LANGUAGE_OOP_ROWS.map((r) => (
-                      <tr key={r.feature} className="bg-white">
-                        <td className="py-2 px-3 font-bold text-slate-950">{r.feature}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.cpp}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.java}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.pascal}</td>
+                      <tr key={r.feature} className="bg-white dark:bg-slate-900">
+                        <td className="py-2 px-3 font-bold text-slate-950 dark:text-slate-50">{r.feature}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.cpp}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.java}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.pascal}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -700,20 +727,20 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
               {comparisonTab === 'patterns' && (
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
                       <th className="py-2 px-3">Pattern</th>
                       <th className="py-2 px-3">Category</th>
                       <th className="py-2 px-3">Windows / App Use Case</th>
                       <th className="py-2 px-3">SOLID Alignment</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {SE_PATTERNS_ROWS.map((r) => (
-                      <tr key={r.pattern} className="bg-white">
-                        <td className="py-2 px-3 font-bold text-slate-950">{r.pattern}</td>
-                        <td className="py-2 px-3 text-slate-600">{r.category}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.useCase}</td>
-                        <td className="py-2 px-3 text-slate-700">{r.solidLink}</td>
+                      <tr key={r.pattern} className="bg-white dark:bg-slate-900">
+                        <td className="py-2 px-3 font-bold text-slate-950 dark:text-slate-50">{r.pattern}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{r.category}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.useCase}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{r.solidLink}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -722,20 +749,20 @@ export const OopStudySprintView: React.FC<OopStudySprintViewProps> = ({
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
-              <Clock className="h-4 w-4 text-cyan-600" />
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-950 dark:text-slate-50">
+              <Clock className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               <span>90-Minute COE 363 Revision Plan</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {COE363_STUDY_TIMELINE.map((blk) => (
                 <div
                   key={blk.slot}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-1"
+                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 text-xs space-y-1"
                 >
-                  <div className="font-mono font-bold text-cyan-700">{blk.slot}</div>
-                  <div className="font-bold text-slate-900">{blk.focus}</div>
-                  <div className="text-slate-600">{blk.action}</div>
+                  <div className="font-mono font-bold text-cyan-700 dark:text-cyan-300">{blk.slot}</div>
+                  <div className="font-bold text-slate-900 dark:text-slate-100">{blk.focus}</div>
+                  <div className="text-slate-600 dark:text-slate-400">{blk.action}</div>
                 </div>
               ))}
             </div>

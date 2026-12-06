@@ -188,26 +188,26 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             Timed CAT &amp; Final Exam Simulator
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Test your speed and accuracy under exam conditions, then inspect worked mathematical derivations and conceptual explanations for every question.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Tomorrow's CAT Sprint */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold text-amber-700">Recommended for Tonight</span>
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-amber-700 dark:text-amber-300">Recommended for Tonight</span>
                 <span className="font-mono tabular-nums">{catCount} Questions · 20:00</span>
               </div>
-              <h2 className="text-xl font-bold text-slate-950">
+              <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">
                 Tomorrow&apos;s CAT High-Yield Sprint
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Curated {catCount}-question timed sprint covering the highest-probability CAT derivations and core concepts across Nyquist/PCM, TDM, Line Coding, Shannon, Delta Modulation, and Digital Modulation BER/Bandwidth.
               </p>
             </div>
@@ -221,23 +221,23 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
           </div>
 
           {/* Card 2: Full Mock Exam */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold text-sky-700">Next Month Exam Prep</span>
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-sky-700 dark:text-sky-300">Next Month Exam Prep</span>
                 <span className="font-mono tabular-nums">{fullCount} Questions · 45:00</span>
               </div>
-              <h2 className="text-xl font-bold text-slate-950">
+              <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">
                 Full ECE 423 Mock Examination
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Comprehensive {fullCount}-question exam simulation spanning numerical problems, threshold effects, μ-Law/A-Law, DPCM/ADPCM, LPC/CELP/JPEG/MPEG, matched-filter receivers, and historical principles.
               </p>
             </div>
             <button
               type="button"
               onClick={() => startSession('full_exam')}
-              className="cursor-pointer w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50"
+              className="cursor-pointer w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               Start 45-Min Full Mock Exam
             </button>
@@ -245,12 +245,12 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
         </div>
 
         {/* Untimed Module Drills */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
           <div>
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Untimed Topic Drills ({perModuleCount} Questions Each)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Practice a single module at your own pace without a countdown clock.
             </p>
           </div>
@@ -261,12 +261,12 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                   key={mod}
                   type="button"
                   onClick={() => startSession('module_drill', mod)}
-                  className="cursor-pointer rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-left hover:border-sky-300 hover:bg-sky-50/40 transition-colors"
+                  className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 text-left hover:border-sky-300 hover:bg-sky-50/40 dark:hover:bg-sky-950/35 transition-colors"
                 >
-                  <div className="text-sm font-semibold text-slate-950">
+                  <div className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                     {MODULE_META[mod].title}
                   </div>
-                  <div className="mt-1 text-xs text-slate-600">{MODULE_META[mod].subtitle}</div>
+                  <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">{MODULE_META[mod].subtitle}</div>
                 </button>
               )
             )}
@@ -275,11 +275,11 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
 
         {/* Recent Attempt History */}
         {attempts.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-            <h2 className="text-base font-bold text-slate-950">Recent Attempt History</h2>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">Recent Attempt History</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 text-slate-500">
+                <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                   <tr>
                     <th className="py-2 pr-4">Mode</th>
                     <th className="py-2 pr-4">Score</th>
@@ -289,7 +289,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                     <th className="py-2">Modulation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono tabular-nums text-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono tabular-nums text-slate-800 dark:text-slate-200">
                   {attempts.slice(0, 6).map((att) => (
                     <tr key={att.id}>
                       <td className="py-2.5 pr-4 font-sans font-medium">
@@ -335,9 +335,9 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
     return (
       <div className="space-y-6">
         {/* Top bar for active exam */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
           <div className="flex items-center gap-3 text-sm">
-            <span className="font-bold text-slate-950">
+            <span className="font-bold text-slate-950 dark:text-slate-50">
               {mode === 'cat_sprint'
                 ? 'CAT High-Yield Sprint'
                 : mode === 'full_exam'
@@ -347,7 +347,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
             <span aria-hidden="true" className="text-slate-300">
               |
             </span>
-            <span className="font-mono text-xs text-slate-600 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               Answered {answeredCount} / {questions.length}
             </span>
           </div>
@@ -355,7 +355,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
           <div className="flex items-center gap-4">
             <div
               className={`inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums ${
-                isTimed && secondsLeft < 180 ? 'text-red-600' : 'text-slate-900'
+                isTimed && secondsLeft < 180 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               <Clock className="h-4 w-4" />
@@ -375,10 +375,10 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Question Card */}
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-6">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className="font-mono font-semibold text-slate-900">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                   Question {currentIdx + 1} of {questions.length}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -397,8 +397,8 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                 }
                 className={`cursor-pointer inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
                   isFlagged
-                    ? 'border-amber-300 bg-amber-50 text-amber-800'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
                 <Flag className="h-3.5 w-3.5" />
@@ -406,7 +406,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
               </button>
             </div>
 
-            <h2 className="text-base md:text-lg font-semibold leading-relaxed text-slate-950">
+            <h2 className="text-base md:text-lg font-semibold leading-relaxed text-slate-950 dark:text-slate-50">
               {currentQuestion.question}
             </h2>
 
@@ -426,15 +426,15 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                     }
                     className={`cursor-pointer w-full rounded-lg border p-3.5 text-left text-sm transition-colors flex items-start gap-3 ${
                       selected
-                        ? 'border-sky-600 bg-sky-50/70 text-slate-950 font-medium'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-sky-600 bg-sky-50/70 dark:bg-sky-950/35 text-slate-950 dark:text-slate-50 font-medium'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <span
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border font-mono text-xs font-semibold ${
                         selected
                           ? 'border-sky-600 bg-sky-600 text-white'
-                          : 'border-slate-300 text-slate-600'
+                          : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {letter}
@@ -445,12 +445,12 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
               })}
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+            <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4">
               <button
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
@@ -460,7 +460,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                   onClick={() =>
                     setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
                   }
-                  className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
                 >
                   Next Question
                 </button>
@@ -477,8 +477,8 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-950">Question Navigator</h3>
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-slate-50">Question Navigator</h3>
             <div className="grid grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const isAns = answers[q.id] !== undefined;
@@ -493,15 +493,15 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                       isCurr
                         ? 'border-sky-600 bg-sky-600 text-white'
                         : isAns
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {idx + 1}
                     {isFlg && (
                       <span
                         aria-label="Flagged"
-                        className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-500 border border-white"
+                        className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-500 border border-white dark:border-slate-900"
                       />
                     )}
                   </button>
@@ -511,7 +511,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
             <button
               type="button"
               onClick={() => setPhase('lobby')}
-              className="cursor-pointer w-full rounded-lg border border-slate-200 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="cursor-pointer w-full rounded-lg border border-slate-200 dark:border-slate-800 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
             >
               Exit to Quiz Lobby
             </button>
@@ -532,10 +532,10 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
 
     return (
       <div className="space-y-6">
-        <div className="animate-toast-in rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="animate-toast-in rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="animate-master-pop h-4 w-4 shrink-0" />
                 <span>
                   {resultsStats.pct >= 75
@@ -543,7 +543,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                     : 'Assessment Completed · Review Missed Concepts Below'}
                 </span>
               </div>
-              <h1 className="text-2xl font-bold text-slate-950 mt-1 tabular-nums">
+              <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 mt-1 tabular-nums">
                 Score: {resultsStats.correct} / {resultsStats.total} ({resultsStats.pct}%)
               </h1>
             </div>
@@ -551,7 +551,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
               <button
                 type="button"
                 onClick={() => startSession(mode)}
-                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Retake</span>
@@ -576,15 +576,15 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                 return (
                   <div
                     key={mod}
-                    className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-1.5"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-1.5"
                   >
-                    <div className="text-xs font-semibold text-slate-700">
+                    <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       {MODULE_META[mod].title}
                     </div>
-                    <div className="font-mono text-lg font-bold tabular-nums text-slate-950">
+                    <div className="font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">
                       {b.correct} / {b.total} ({modPct}%)
                     </div>
-                    <div className="text-xs text-slate-600">
+                    <div className="text-xs text-slate-600 dark:text-slate-400">
                       {modPct >= 75 ? 'Exam Ready' : 'Review Worked Examples'}
                     </div>
                   </div>
@@ -596,13 +596,13 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
 
         {/* Review filter */}
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-slate-950">Detailed Solutions Review</h2>
-          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">Detailed Solutions Review</h2>
+          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
             <button
               type="button"
               onClick={() => setReviewFilter('all')}
               className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${
-                reviewFilter === 'all' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                reviewFilter === 'all' ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
               }`}
             >
               All ({questions.length})
@@ -611,7 +611,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
               type="button"
               onClick={() => setReviewFilter('missed')}
               className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${
-                reviewFilter === 'missed' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                reviewFilter === 'missed' ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs' : 'text-slate-600 dark:text-slate-400'
               }`}
             >
               Missed ({questions.length - resultsStats.correct})
@@ -620,7 +620,7 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
         </div>
 
         {displayedQuestions.length === 0 ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-sm font-medium text-emerald-900">
+          <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 p-6 text-sm font-medium text-emerald-900 dark:text-emerald-200">
             Zero missed questions! Every item in this assessment was answered correctly.
           </div>
         ) : (
@@ -631,15 +631,15 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
               return (
                 <div
                   key={q.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       {MODULE_META[q.module].title} · {q.topic}
                     </div>
                     <span
                       className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                        isCorrect ? 'text-emerald-700' : 'text-red-700'
+                        isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
                       }`}
                     >
                       {isCorrect ? (
@@ -661,28 +661,28 @@ export const TimedQuizView: React.FC<TimedQuizViewProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-sm font-semibold text-slate-950">{q.question}</p>
+                  <p className="text-sm font-semibold text-slate-950 dark:text-slate-50">{q.question}</p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-md border border-slate-200 bg-slate-50 p-2.5">
-                      <span className="text-slate-500">Your Answer: </span>
-                      <span className="font-medium text-slate-900">
+                    <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-2.5">
+                      <span className="text-slate-500 dark:text-slate-400">Your Answer: </span>
+                      <span className="font-medium text-slate-900 dark:text-slate-100">
                         {chosen !== undefined ? q.options[chosen] : 'No selection'}
                       </span>
                     </div>
-                    <div className="rounded-md border border-emerald-200 bg-emerald-50/70 p-2.5">
-                      <span className="text-emerald-800">Correct Answer: </span>
-                      <span className="font-semibold text-emerald-950">
+                    <div className="rounded-md border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-2.5">
+                      <span className="text-emerald-800 dark:text-emerald-300">Correct Answer: </span>
+                      <span className="font-semibold text-emerald-950 dark:text-emerald-100">
                         {q.options[q.correctIndex]}
                       </span>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1 text-xs">
-                    <div className="font-mono font-semibold text-sky-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1 text-xs">
+                    <div className="font-mono font-semibold text-sky-800 dark:text-sky-300">
                       Formula: {q.formulaHint}
                     </div>
-                    <p className="text-slate-700 leading-relaxed">{q.explanation}</p>
+                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{q.explanation}</p>
                   </div>
                 </div>
               );

@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Circle,
   Clock,
-  Compass,
   Layers,
   PlayCircle,
   Shuffle,
@@ -37,6 +36,7 @@ import { TopicJumpTarget } from '../../types/knowledgeGraph';
 import { computeEmWeakTopics } from '../../utils/ece341WeakTopics';
 import { CoursePrerequisitesPanel } from '../knowledge/CoursePrerequisitesPanel';
 import { CourseRelationBanner } from '../knowledge/CourseRelationBanner';
+import { StudyRoadmap } from '../knowledge/StudyRoadmap';
 import { TopicCrossLinks } from '../knowledge/TopicCrossLinks';
 
 interface EmStudySprintViewProps {
@@ -81,11 +81,18 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
       setSprintMode('roadmap');
       setSelectedModule('all');
       setHighlightedTopicId(jumpTarget.topicId);
-      window.setTimeout(() => {
+      const scrollTimer = window.setTimeout(() => {
         document
           .getElementById(`em-topic-${jumpTarget.topicId}`)
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedTopicId((cur) => (cur === jumpTarget.topicId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
     }
   }, [jumpTarget]);
 
@@ -135,18 +142,18 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-teal-700">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-300">
               <span>ECE 341 · Electromagnetic Waves (3 Units)</span>
               <span aria-hidden="true">·</span>
               <span>Potentials · Skin Depth · Plasma &amp; Ferrites · Fresnel Optics</span>
             </div>
-            <h1 className="text-2xl font-bold text-slate-950 text-balance">
+            <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 text-balance">
               Master Maxwell’s Wave Equations, Conductors, Plasma, Ferrites &amp; Boundary Optics
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Drill retarded potentials and Lorenz gauge derivations, skin depth calculations,
               ionospheric cutoff frequency ω_p, magnetized ferrite permeability tensors, and
               Brewster angle reflection.
@@ -154,12 +161,12 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1">
               <button
                 type="button"
                 onClick={() => setSprintMode('roadmap')}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                  sprintMode === 'roadmap' ? 'bg-slate-900 text-white' : 'text-slate-700'
+                  sprintMode === 'roadmap' ? 'bg-slate-900 dark:bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Syllabus Roadmap
@@ -168,7 +175,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                 type="button"
                 onClick={() => setSprintMode('prerequisites')}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                  sprintMode === 'prerequisites' ? 'bg-slate-900 text-white' : 'text-slate-700'
+                  sprintMode === 'prerequisites' ? 'bg-slate-900 dark:bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Prerequisites ({checkedPrereqs.length}/{ECE341_PREREQUISITES.length})
@@ -177,7 +184,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                 type="button"
                 onClick={() => setSprintMode('flashcards')}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                  sprintMode === 'flashcards' ? 'bg-slate-900 text-white' : 'text-slate-700'
+                  sprintMode === 'flashcards' ? 'bg-slate-900 dark:bg-sky-600 text-white' : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Formula Flashcards ({EM_FLASHCARDS.length})
@@ -195,28 +202,28 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
         </div>
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-xs text-slate-500">Syllabus Topics</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5">
+            <div className="text-xs text-slate-500 dark:text-slate-400">Syllabus Topics</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {progress.completedTopics.length} / {EM_SYLLABUS_TOPICS.length}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-xs text-slate-500">Worked Problems</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5">
+            <div className="text-xs text-slate-500 dark:text-slate-400">Worked Problems</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {progress.masteredExamples.length} / {EM_WORKED_EXAMPLES.length}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-xs text-slate-500">Latest Quiz Score</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5">
+            <div className="text-xs text-slate-500 dark:text-slate-400">Latest Quiz Score</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {latestQuizPct !== null ? `${latestQuizPct}%` : 'No quiz yet'}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-xs text-slate-500">Flagged Weak Items</div>
-            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5">
+            <div className="text-xs text-slate-500 dark:text-slate-400">Flagged Weak Items</div>
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
               {weakQuizTopics.length + weakSolverItems.length}
             </div>
           </div>
@@ -238,27 +245,27 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
 
       {/* Weak-Topic Queue if any */}
       {(weakQuizTopics.length > 0 || weakSolverItems.length > 0) && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-950">
-            <AlertTriangle className="h-4 w-4 text-amber-700" />
+        <section className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/35 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-amber-950 dark:text-amber-100">
+            <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300" />
             <span>Priority Weak-Topic Review Queue</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {weakQuizTopics.map((wq) => (
               <div
                 key={wq.questionId}
-                className="rounded-lg border border-amber-200 bg-white p-3.5 flex items-center justify-between gap-3 text-xs"
+                className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 p-3.5 flex items-center justify-between gap-3 text-xs"
               >
                 <div>
-                  <div className="font-bold text-slate-950">{wq.topic}</div>
-                  <div className="text-slate-600 mt-0.5">
+                  <div className="font-bold text-slate-950 dark:text-slate-50">{wq.topic}</div>
+                  <div className="text-slate-600 dark:text-slate-400 mt-0.5">
                     Missed {wq.missCount}x · {EM_MODULE_META[wq.module].shortLabel}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onResolveQuizTopic([wq.questionId])}
-                  className="cursor-pointer rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap"
+                  className="cursor-pointer rounded border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 whitespace-nowrap"
                 >
                   Resolve
                 </button>
@@ -267,16 +274,16 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
             {weakSolverItems.map((ws) => (
               <div
                 key={ws.id}
-                className="rounded-lg border border-amber-200 bg-white p-3.5 flex items-center justify-between gap-3 text-xs"
+                className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 p-3.5 flex items-center justify-between gap-3 text-xs"
               >
                 <div>
-                  <div className="font-bold text-slate-950">{ws.title}</div>
-                  <div className="text-slate-600 mt-0.5">{ws.lastReason}</div>
+                  <div className="font-bold text-slate-950 dark:text-slate-50">{ws.title}</div>
+                  <div className="text-slate-600 dark:text-slate-400 mt-0.5">{ws.lastReason}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onResolveSolverAttempt(ws.id)}
-                  className="cursor-pointer rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap"
+                  className="cursor-pointer rounded border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 whitespace-nowrap"
                 >
                   Clear
                 </button>
@@ -287,8 +294,8 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
       )}
 
       {sprintMode === 'flashcards' && currentCard ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
@@ -311,42 +318,42 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                   className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap ${
                     cardPoolFilter === tab.id
                       ? 'bg-teal-700 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700'
+                      : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               Card {cardIndex + 1} / {deckCards.length}
             </span>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-teal-800 font-semibold">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-teal-800 dark:text-teal-300 font-semibold">
               <span>{EM_MODULE_META[currentCard.module].shortLabel}</span>
               <span>Priority: {currentCard.catPriority}</span>
             </div>
-            <h2 className="text-xl font-bold text-slate-950">{currentCard.title}</h2>
-            <p className="text-sm font-medium text-slate-800">{currentCard.promptQuestion}</p>
+            <h2 className="text-xl font-bold text-slate-950 dark:text-slate-50">{currentCard.title}</h2>
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{currentCard.promptQuestion}</p>
 
             {cardRevealed ? (
-              <div className="space-y-3 border-t border-slate-200 pt-4 text-xs">
-                <div className="rounded-lg border border-teal-200 bg-white p-3.5 font-mono text-sm font-bold text-teal-900">
+              <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs">
+                <div className="rounded-lg border border-teal-200 dark:border-teal-800/70 bg-white dark:bg-slate-900 p-3.5 font-mono text-sm font-bold text-teal-900 dark:text-teal-200">
                   {currentCard.formulaDisplay}
                 </div>
-                <div className="text-slate-600">
+                <div className="text-slate-600 dark:text-slate-400">
                   Variables: {currentCard.variableLegend.join(' · ')}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-slate-200 bg-white p-3">
-                    <div className="font-bold text-slate-900">Physical Consequence</div>
-                    <p className="mt-1 text-slate-700">{currentCard.fieldConsequence}</p>
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                    <div className="font-bold text-slate-900 dark:text-slate-100">Physical Consequence</div>
+                    <p className="mt-1 text-slate-700 dark:text-slate-300">{currentCard.fieldConsequence}</p>
                   </div>
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3">
-                    <div className="font-bold text-amber-900">Exam Trap</div>
-                    <p className="mt-1 text-amber-950">{currentCard.examTrap}</p>
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 p-3">
+                    <div className="font-bold text-amber-900 dark:text-amber-200">Exam Trap</div>
+                    <p className="mt-1 text-amber-950 dark:text-amber-100">{currentCard.examTrap}</p>
                   </div>
                 </div>
               </div>
@@ -354,7 +361,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCardRevealed(true)}
-                className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
               >
                 Reveal Formula &amp; Trap
               </button>
@@ -368,7 +375,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                 setCardIndex((i) => (i - 1 + deckCards.length) % deckCards.length);
                 setCardRevealed(false);
               }}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Previous</span>
@@ -379,7 +386,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                 setCardIndex(Math.floor(Math.random() * deckCards.length));
                 setCardRevealed(false);
               }}
-              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+              className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Shuffle</span>
@@ -408,62 +415,25 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
         />
       ) : (
         <div className="space-y-8">
-          {/* 5-Stage Course Progression & Prerequisite Strip */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-teal-700" />
-                <h2 className="text-sm font-bold text-slate-950">
-                  5-Stage Prerequisite Progression (Electrodynamics → Boundary Optics)
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSprintMode('prerequisites')}
-                className="cursor-pointer inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap self-start sm:self-auto"
-              >
-                <span>Open Prerequisite Readiness Checklist ({checkedPrereqs.length}/5)</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              {ECE341_PREREQUISITES.map((stage) => {
-                const ready = checkedPrereqs.includes(stage.id);
-                return (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    onClick={() => setSprintMode('prerequisites')}
-                    className={`cursor-pointer rounded-lg border p-3 text-left transition-colors ${
-                      ready
-                        ? 'border-emerald-200 bg-emerald-50/40'
-                        : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-bold">
-                      <span className={ready ? 'text-emerald-700' : 'text-teal-700'}>
-                        {stage.stageNumber}
-                      </span>
-                      <span className="text-slate-500 font-sans font-medium truncate">
-                        {stage.priorCourses}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-xs font-bold text-slate-950">
-                      {EM_MODULE_META[stage.unlocksModule].shortLabel}
-                    </div>
-                    <div className="mt-1 text-[11px] text-slate-600 line-clamp-2">
-                      {stage.title}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <StudyRoadmap
+            course="ece341"
+            checkedPrereqs={checkedPrereqs}
+            completedTopics={progress.completedTopics}
+            quizAttemptsCount={progress.quizAttempts.length}
+            latestQuizScorePct={latestQuizPct}
+            weakSyllabusIds={Array.from(weakSyllabusIds)}
+            weakCount={weakQuizTopics.length + weakSolverItems.length}
+            onTogglePrereq={togglePrereq}
+            onOpenPrerequisites={() => setSprintMode('prerequisites')}
+            onOpenLab={(lab) => onOpenLab(lab as EmLabType)}
+            onStartQuiz={onStartCatQuiz}
+            onInspectTopic={onInspectTopic}
+          />
 
           {/* Syllabus Checklist */}
           <section className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-950">
+              <h2 className="text-lg font-bold text-slate-950 dark:text-slate-50">
                 Complete ECE 341 Syllabus Mastery Checklist
               </h2>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -472,8 +442,8 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                   onClick={() => setSelectedModule('all')}
                   className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${
                     selectedModule === 'all'
-                      ? 'bg-slate-900 text-white'
-                      : 'border border-slate-200 bg-white text-slate-700'
+                      ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                      : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   All ({EM_SYLLABUS_TOPICS.length})
@@ -485,8 +455,8 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                     onClick={() => setSelectedModule(m)}
                     className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${
                       selectedModule === m
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-700'
+                        ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                        : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {EM_MODULE_META[m].shortLabel}
@@ -504,14 +474,14 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                   <div
                     key={topic.id}
                     id={`em-topic-${topic.id}`}
-                    className={`rounded-xl border p-4 space-y-3 transition-colors ${
+                    className={`rounded-xl border p-4 space-y-3 transition-all ${
                       isHighlighted
-                        ? 'border-teal-500 bg-teal-50/60'
+                        ? 'border-teal-500 bg-teal-50/80 dark:bg-teal-950/45 ring-2 ring-teal-500 dark:ring-teal-400'
                         : done
-                        ? 'border-emerald-200 bg-emerald-50/40'
+                        ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30'
                         : weakReasons
-                        ? 'border-amber-300 bg-amber-50/30'
-                        : 'border-slate-200 bg-white'
+                        ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50/30 dark:bg-amber-950/25'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -521,29 +491,29 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                         className="cursor-pointer flex items-start gap-2.5 text-left"
                       >
                         {done ? (
-                          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         ) : (
                           <Circle className="h-5 w-5 text-slate-300 shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <div className="text-xs font-medium text-teal-700">
+                          <div className="text-xs font-medium text-teal-700 dark:text-teal-300">
                             {EM_MODULE_META[topic.module].shortLabel} · {topic.catPriority}
                           </div>
-                          <div className="text-sm font-bold text-slate-950 mt-0.5">
+                          <div className="text-sm font-bold text-slate-950 dark:text-slate-50 mt-0.5">
                             {topic.title}
                           </div>
                         </div>
                       </button>
-                      {done && <Check className="h-4 w-4 text-emerald-700 shrink-0" />}
+                      {done && <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0" />}
                     </div>
 
                     {topic.keyFormula && (
-                      <div className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900">
+                      <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:text-slate-100">
                         {topic.keyFormula}
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-600 leading-relaxed">{topic.summary}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{topic.summary}</p>
 
                     <TopicCrossLinks topicId={topic.id} onInspectTopic={onInspectTopic} />
 
@@ -552,7 +522,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenLab(topic.recommendedLab!)}
-                          className="cursor-pointer inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-800"
+                          className="cursor-pointer inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-teal-300"
                         >
                           <Sliders className="h-3.5 w-3.5" />
                           <span>Open Lab</span>
@@ -562,7 +532,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenCalculator(topic.recommendedCalc)}
-                          className="cursor-pointer inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-950"
+                          className="cursor-pointer inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
                         >
                           <Calculator className="h-3.5 w-3.5" />
                           <span>Open Solver</span>
@@ -571,7 +541,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenTheory('principles')}
-                        className="cursor-pointer inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-950"
+                        className="cursor-pointer inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         <span>Read Theory</span>
@@ -584,15 +554,15 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
           </section>
 
           {/* Comparison Tables & Study Timeline */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-teal-700" />
-                <h2 className="text-base font-bold text-slate-950">
+                <Layers className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
                   High-Yield Field Formula Comparison Tables
                 </h2>
               </div>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 gap-1 self-start">
+              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-1 gap-1 self-start">
                 {(
                   [
                     { id: 'media', label: 'Media Regimes' },
@@ -605,7 +575,7 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                     type="button"
                     onClick={() => setComparisonTab(t.id)}
                     className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap ${
-                      comparisonTab === t.id ? 'bg-teal-700 text-white' : 'text-slate-700'
+                      comparisonTab === t.id ? 'bg-teal-700 text-white' : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {t.label}
@@ -615,10 +585,10 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
             </div>
 
             {comparisonTab === 'media' && (
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
                       <th className="px-3 py-2 text-left font-bold">Medium Regime</th>
                       <th className="px-3 py-2 text-left font-bold">Condition</th>
                       <th className="px-3 py-2 text-left font-bold">Attenuation α</th>
@@ -626,14 +596,14 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
                       <th className="px-3 py-2 text-left font-bold">Impedance η</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     {EM_MEDIA_TABLE_ROWS.map((r) => (
-                      <tr key={r.medium} className="bg-white">
-                        <td className="px-3 py-2 font-bold text-slate-950">{r.medium}</td>
-                        <td className="px-3 py-2 font-mono text-slate-700">{r.condition}</td>
-                        <td className="px-3 py-2 font-mono text-slate-700">{r.attenuation}</td>
-                        <td className="px-3 py-2 font-mono text-slate-700">{r.phaseConst}</td>
-                        <td className="px-3 py-2 font-mono text-teal-800 font-semibold">{r.impedance}</td>
+                      <tr key={r.medium} className="bg-white dark:bg-slate-900">
+                        <td className="px-3 py-2 font-bold text-slate-950 dark:text-slate-50">{r.medium}</td>
+                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-300">{r.condition}</td>
+                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-300">{r.attenuation}</td>
+                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-300">{r.phaseConst}</td>
+                        <td className="px-3 py-2 font-mono text-teal-800 dark:text-teal-300 font-semibold">{r.impedance}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -642,21 +612,21 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
             )}
 
             {comparisonTab === 'boundary' && (
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
                       <th className="px-3 py-2 text-left font-bold">Boundary Case</th>
                       <th className="px-3 py-2 text-left font-bold">Governing Law</th>
                       <th className="px-3 py-2 text-left font-bold">Physical Meaning</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     {EM_BOUNDARY_ROWS.map((r) => (
-                      <tr key={r.phenomenon} className="bg-white">
-                        <td className="px-3 py-2 font-bold text-slate-950">{r.phenomenon}</td>
-                        <td className="px-3 py-2 font-mono text-teal-900">{r.governingLaw}</td>
-                        <td className="px-3 py-2 text-slate-700">{r.physicalMeaning}</td>
+                      <tr key={r.phenomenon} className="bg-white dark:bg-slate-900">
+                        <td className="px-3 py-2 font-bold text-slate-950 dark:text-slate-50">{r.phenomenon}</td>
+                        <td className="px-3 py-2 font-mono text-teal-900 dark:text-teal-200">{r.governingLaw}</td>
+                        <td className="px-3 py-2 text-slate-700 dark:text-slate-300">{r.physicalMeaning}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -665,21 +635,21 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
             )}
 
             {comparisonTab === 'dispersion' && (
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
                       <th className="px-3 py-2 text-left font-bold">Property</th>
                       <th className="px-3 py-2 text-left font-bold">Formula</th>
                       <th className="px-3 py-2 text-left font-bold">Application</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     {EM_DISPERSION_ROWS.map((r) => (
-                      <tr key={r.property} className="bg-white">
-                        <td className="px-3 py-2 font-bold text-slate-950">{r.property}</td>
-                        <td className="px-3 py-2 font-mono text-teal-900">{r.formula}</td>
-                        <td className="px-3 py-2 text-slate-700">{r.application}</td>
+                      <tr key={r.property} className="bg-white dark:bg-slate-900">
+                        <td className="px-3 py-2 font-bold text-slate-950 dark:text-slate-50">{r.property}</td>
+                        <td className="px-3 py-2 font-mono text-teal-900 dark:text-teal-200">{r.formula}</td>
+                        <td className="px-3 py-2 text-slate-700 dark:text-slate-300">{r.application}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -688,17 +658,17 @@ export const EmStudySprintView: React.FC<EmStudySprintViewProps> = ({
             )}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-teal-700" />
-              <h2 className="text-base font-bold text-slate-950">90-Minute Exam Sprint Plan</h2>
+              <Clock className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+              <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">90-Minute Exam Sprint Plan</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {ECE341_STUDY_TIMELINE.map((slot) => (
-                <div key={slot.block} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
-                  <div className="font-mono text-xs font-bold text-teal-700">{slot.block}</div>
-                  <div className="text-xs font-bold text-slate-950">{slot.focus}</div>
-                  <p className="text-xs text-slate-600">{slot.action}</p>
+                <div key={slot.block} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1">
+                  <div className="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">{slot.block}</div>
+                  <div className="text-xs font-bold text-slate-950 dark:text-slate-50">{slot.focus}</div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{slot.action}</p>
                 </div>
               ))}
             </div>

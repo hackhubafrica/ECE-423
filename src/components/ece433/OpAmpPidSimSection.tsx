@@ -218,12 +218,12 @@ export const OpAmpPidSimSection: React.FC = () => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Controls: Topology & Passive Components */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Op-Amp Controller Topology
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Switch between P, PI, PD, and inverting-summer PID realizations.
             </p>
           </div>
@@ -237,27 +237,27 @@ export const OpAmpPidSimSection: React.FC = () => {
                 onClick={() => setTopology(t.id)}
                 className={`cursor-pointer rounded-lg border px-3 py-2 text-left transition-colors ${
                   topology === t.id
-                    ? 'border-sky-600 bg-sky-50/70 text-slate-950'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-sky-600 bg-sky-50/70 dark:bg-sky-950/35 text-slate-950 dark:text-slate-50'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
                 <div className="text-xs font-bold">{t.label}</div>
-                <div className="text-[11px] font-mono text-sky-700 mt-0.5">{t.formula}</div>
+                <div className="text-[11px] font-mono text-sky-700 dark:text-sky-300 mt-0.5">{t.formula}</div>
               </button>
             ))}
           </div>
 
           {/* Passive Component Sliders */}
-          <div className="border-t border-slate-100 pt-4 space-y-3.5 text-xs">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3.5 text-xs">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Resistor &amp; Capacitor Sizing
             </div>
 
             {/* Rin */}
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">Input Resistor Rin</span>
-                <span className="font-mono font-semibold text-slate-950 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Input Resistor Rin</span>
+                <span className="font-mono font-semibold text-slate-950 dark:text-slate-50 tabular-nums">
                   {rinK.toFixed(1)} kΩ
                 </span>
               </div>
@@ -275,8 +275,8 @@ export const OpAmpPidSimSection: React.FC = () => {
             {/* Rf */}
             <div className="space-y-1">
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-800">Feedback Resistor Rf</span>
-                <span className="font-mono font-semibold text-sky-700 tabular-nums">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Feedback Resistor Rf</span>
+                <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                   {rfK.toFixed(1)} kΩ
                 </span>
               </div>
@@ -295,8 +295,8 @@ export const OpAmpPidSimSection: React.FC = () => {
             {hasI && (
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="font-semibold text-slate-800">Integrator Capacitor Cf</span>
-                  <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">Integrator Capacitor Cf</span>
+                  <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                     {cfUf.toFixed(0)} µF
                   </span>
                 </div>
@@ -317,8 +317,8 @@ export const OpAmpPidSimSection: React.FC = () => {
               <>
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800">Differentiator Cap Cd</span>
-                    <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Differentiator Cap Cd</span>
+                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                       {cdUf.toFixed(0)} µF
                     </span>
                   </div>
@@ -335,8 +335,8 @@ export const OpAmpPidSimSection: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800">Noise-Limit Resistor Rd</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Noise-Limit Resistor Rd</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                       {rdK.toFixed(1)} kΩ (Cap {gains.hfGainCap.toFixed(1)}×)
                     </span>
                   </div>
@@ -355,13 +355,13 @@ export const OpAmpPidSimSection: React.FC = () => {
           </div>
 
           {/* Rail & Test Mode */}
-          <div className="border-t border-slate-100 pt-4 space-y-3 text-xs">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-slate-800">Op-Amp Supply Rails</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Op-Amp Supply Rails</span>
               <select
                 value={vRail}
                 onChange={(e) => setVRail(parseFloat(e.target.value))}
-                className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
               >
                 <option value={12}>±12.0 V (TL084/LM324)</option>
                 <option value={5}>±5.0 V</option>
@@ -369,14 +369,14 @@ export const OpAmpPidSimSection: React.FC = () => {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
               <button
                 type="button"
                 onClick={() => setTestMode('closed_loop')}
                 className={`cursor-pointer rounded py-1 text-[11px] font-semibold ${
                   testMode === 'closed_loop'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 Closed-Loop Plant
@@ -386,8 +386,8 @@ export const OpAmpPidSimSection: React.FC = () => {
                 onClick={() => setTestMode('open_loop')}
                 className={`cursor-pointer rounded py-1 text-[11px] font-semibold ${
                   testMode === 'open_loop'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-600'
+                    ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 Open-Loop Op-Amp Step
@@ -395,7 +395,7 @@ export const OpAmpPidSimSection: React.FC = () => {
             </div>
 
             {hasI && (
-              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={zenerClamp}
@@ -412,54 +412,54 @@ export const OpAmpPidSimSection: React.FC = () => {
         <div className="lg:col-span-8 space-y-5">
           {/* Calculated PID Gains Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Proportional Gain Kp</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-sky-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Proportional Gain Kp</div>
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-sky-700 dark:text-sky-300">
                 {gains.kp.toFixed(2)}
               </div>
-              <div className="text-[10px] font-mono text-slate-500">Rf / Rin</div>
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">Rf / Rin</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Integral Gain Ki</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Integral Gain Ki</div>
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                 {gains.ki.toFixed(2)} s⁻¹
               </div>
-              <div className="text-[10px] font-mono text-slate-500">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 {Number.isFinite(gains.ti) ? `Ti = ${gains.ti.toFixed(2)} s` : 'No Integrator'}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Derivative Gain Kd</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-amber-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Derivative Gain Kd</div>
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-amber-700 dark:text-amber-300">
                 {gains.kd.toFixed(2)} s
               </div>
-              <div className="text-[10px] font-mono text-slate-500">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 {gains.kd > 0 ? `Td = ${gains.td.toFixed(2)} s` : 'No Differentiator'}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Polarity &amp; HF Cap</div>
-              <div className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-950">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Polarity &amp; HF Cap</div>
+              <div className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {gains.inverting ? 'Inverting (−)' : 'Non-Inv (+)'}
               </div>
-              <div className="text-[10px] font-mono text-slate-500">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                 {hasD ? `Max D Gain: ${gains.hfGainCap.toFixed(1)}×` : `Rails: ±${vRail} V`}
               </div>
             </div>
           </div>
 
           {/* Interactive SVG Op-Amp Circuit Diagram */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">{activeMeta.label}</h3>
-                <p className="text-xs text-slate-500">{activeMeta.configDesc}</p>
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">{activeMeta.label}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{activeMeta.configDesc}</p>
               </div>
             </div>
 
             <svg
               viewBox="0 0 740 230"
-              className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/60"
+              className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45"
               role="img"
               aria-label={`Analog op-amp schematic for ${activeMeta.label}`}
             >
@@ -467,10 +467,10 @@ export const OpAmpPidSimSection: React.FC = () => {
                 <>
                   {/* Single Op-Amp Topology (P, PI, PD, PID_SERIES) */}
                   {/* Input node */}
-                  <text x={36} y={134} className="fill-slate-800 font-mono text-[11px] font-bold">
+                  <text x={36} y={134} className="fill-slate-800 dark:fill-slate-200 font-mono text-[11px] font-bold">
                     e(t)
                   </text>
-                  <line x1={62} y1={130} x2={125} y2={130} stroke="#0f172a" strokeWidth="1.8" />
+                  <line x1={62} y1={130} x2={125} y2={130} stroke="var(--theme-wire)" strokeWidth="1.8" />
 
                   {/* Input impedance block */}
                   <rect
@@ -479,7 +479,7 @@ export const OpAmpPidSimSection: React.FC = () => {
                     width={145}
                     height={52}
                     rx={6}
-                    fill="#ffffff"
+                    fill="var(--theme-surface)"
                     stroke={hasD ? '#d97706' : '#0284c7'}
                     strokeWidth="1.6"
                   />
@@ -487,7 +487,7 @@ export const OpAmpPidSimSection: React.FC = () => {
                     x={197}
                     y={125}
                     textAnchor="middle"
-                    className="fill-slate-900 font-mono text-[11px] font-bold"
+                    className="fill-slate-900 dark:fill-slate-100 font-mono text-[11px] font-bold"
                   >
                     Rin = {rinK.toFixed(1)} kΩ
                   </text>
@@ -495,13 +495,13 @@ export const OpAmpPidSimSection: React.FC = () => {
                     x={197}
                     y={144}
                     textAnchor="middle"
-                    className="fill-amber-700 font-mono text-[10px]"
+                    className="fill-amber-700 dark:fill-amber-300 font-mono text-[10px]"
                   >
                     {hasD ? `|| Cd=${cdUf}µF + Rd=${rdK}kΩ` : 'Pure Resistive Input'}
                   </text>
 
                   {/* Wire to inverting node */}
-                  <line x1={270} y1={130} x2={345} y2={130} stroke="#0f172a" strokeWidth="1.8" />
+                  <line x1={270} y1={130} x2={345} y2={130} stroke="var(--theme-wire)" strokeWidth="1.8" />
                   <circle cx={312} cy={130} r={3.5} fill="#0284c7" />
 
                   {/* Feedback Loop over Op-Amp */}
@@ -521,7 +521,7 @@ export const OpAmpPidSimSection: React.FC = () => {
                     x={447}
                     y={44}
                     textAnchor="middle"
-                    className="fill-emerald-950 font-mono text-[11px] font-bold"
+                    className="fill-emerald-950 dark:fill-emerald-200 font-mono text-[11px] font-bold"
                   >
                     Rf = {rfK.toFixed(1)} kΩ
                   </text>
@@ -529,7 +529,7 @@ export const OpAmpPidSimSection: React.FC = () => {
                     x={447}
                     y={61}
                     textAnchor="middle"
-                    className="fill-emerald-700 font-mono text-[10px]"
+                    className="fill-emerald-700 dark:fill-emerald-300 font-mono text-[10px]"
                   >
                     {hasI
                       ? `+ Series Cf = ${cfUf} µF ${zenerClamp ? '(Zener)' : ''}`
@@ -542,46 +542,46 @@ export const OpAmpPidSimSection: React.FC = () => {
                   {/* Op-Amp Triangle */}
                   <polygon
                     points="345,104 345,188 445,146"
-                    fill="#ffffff"
-                    stroke="#0f172a"
+                    fill="var(--theme-surface)"
+                    stroke="var(--theme-wire)"
                     strokeWidth="2.2"
                   />
-                  <text x={356} y={134} className="fill-slate-900 font-mono text-sm font-bold">
+                  <text x={356} y={134} className="fill-slate-900 dark:fill-slate-100 font-mono text-sm font-bold">
                     −
                   </text>
-                  <text x={356} y={170} className="fill-slate-900 font-mono text-sm font-bold">
+                  <text x={356} y={170} className="fill-slate-900 dark:fill-slate-100 font-mono text-sm font-bold">
                     +
                   </text>
-                  <text x={392} y={150} textAnchor="middle" className="fill-slate-600 font-mono text-[10px]">
+                  <text x={392} y={150} textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 font-mono text-[10px]">
                     ±{vRail}V
                   </text>
 
                   {/* Non-inverting input to GND */}
-                  <line x1={312} y1={165} x2={345} y2={165} stroke="#0f172a" strokeWidth="1.8" />
-                  <line x1={312} y1={165} x2={312} y2={198} stroke="#0f172a" strokeWidth="1.8" />
-                  <line x1={298} y1={198} x2={326} y2={198} stroke="#0f172a" strokeWidth="2" />
-                  <line x1={303} y1={204} x2={321} y2={204} stroke="#0f172a" strokeWidth="1.6" />
-                  <line x1={308} y1={210} x2={316} y2={210} stroke="#0f172a" strokeWidth="1.2" />
+                  <line x1={312} y1={165} x2={345} y2={165} stroke="var(--theme-wire)" strokeWidth="1.8" />
+                  <line x1={312} y1={165} x2={312} y2={198} stroke="var(--theme-wire)" strokeWidth="1.8" />
+                  <line x1={298} y1={198} x2={326} y2={198} stroke="var(--theme-wire)" strokeWidth="2" />
+                  <line x1={303} y1={204} x2={321} y2={204} stroke="var(--theme-wire)" strokeWidth="1.6" />
+                  <line x1={308} y1={210} x2={316} y2={210} stroke="var(--theme-wire)" strokeWidth="1.2" />
 
                   {/* Output wire */}
                   <line x1={445} y1={146} x2={665} y2={146} stroke="#0284c7" strokeWidth="2.2" />
-                  <text x={672} y={150} className="fill-sky-800 font-mono text-xs font-bold">
+                  <text x={672} y={150} className="fill-sky-800 dark:fill-sky-300 font-mono text-xs font-bold">
                     Vout(t)
                   </text>
                 </>
               ) : (
                 <>
                   {/* 4-Op-Amp Parallel Non-Interacting PID + Inverting Summer */}
-                  <text x={24} y={118} className="fill-slate-800 font-mono text-[11px] font-bold">
+                  <text x={24} y={118} className="fill-slate-800 dark:fill-slate-200 font-mono text-[11px] font-bold">
                     e(t)
                   </text>
-                  <line x1={52} y1={115} x2={92} y2={115} stroke="#0f172a" strokeWidth="1.8" />
-                  <line x1={92} y1={44} x2={92} y2={186} stroke="#0f172a" strokeWidth="1.8" />
+                  <line x1={52} y1={115} x2={92} y2={115} stroke="var(--theme-wire)" strokeWidth="1.8" />
+                  <line x1={92} y1={44} x2={92} y2={186} stroke="var(--theme-wire)" strokeWidth="1.8" />
 
                   {/* P Branch */}
                   <line x1={92} y1={44} x2={135} y2={44} stroke="#0284c7" strokeWidth="1.6" />
-                  <rect x={135} y={24} width={225} height={40} rx={6} fill="#ffffff" stroke="#0284c7" strokeWidth="1.5" />
-                  <text x={247} y={48} textAnchor="middle" className="fill-sky-900 font-mono text-[11px] font-bold">
+                  <rect x={135} y={24} width={225} height={40} rx={6} fill="var(--theme-surface)" stroke="#0284c7" strokeWidth="1.5" />
+                  <text x={247} y={48} textAnchor="middle" className="fill-sky-900 dark:fill-sky-200 font-mono text-[11px] font-bold">
                     U1A (P): −Rf/Rin = −{gains.kp.toFixed(2)}
                   </text>
                   <line x1={360} y1={44} x2={425} y2={44} stroke="#0284c7" strokeWidth="1.6" />
@@ -589,41 +589,41 @@ export const OpAmpPidSimSection: React.FC = () => {
                   {/* I Branch */}
                   <line x1={92} y1={115} x2={135} y2={115} stroke="#059669" strokeWidth="1.6" />
                   <rect x={135} y={95} width={225} height={40} rx={6} fill="#f0fdf4" stroke="#059669" strokeWidth="1.5" />
-                  <text x={247} y={119} textAnchor="middle" className="fill-emerald-900 font-mono text-[11px] font-bold">
+                  <text x={247} y={119} textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-200 font-mono text-[11px] font-bold">
                     U1B (I): −1/(Rin·Cf·s) · Ki={gains.ki.toFixed(2)}
                   </text>
                   <line x1={360} y1={115} x2={425} y2={115} stroke="#059669" strokeWidth="1.6" />
 
                   {/* D Branch */}
                   <line x1={92} y1={186} x2={135} y2={186} stroke="#d97706" strokeWidth="1.6" />
-                  <rect x={135} y={166} width={225} height={40} rx={6} fill="#fffbeb" stroke="#d97706" strokeWidth="1.5" />
-                  <text x={247} y={190} textAnchor="middle" className="fill-amber-900 font-mono text-[11px] font-bold">
+                  <rect x={135} y={166} width={225} height={40} rx={6} fill="var(--theme-amber-bg)" stroke="#d97706" strokeWidth="1.5" />
+                  <text x={247} y={190} textAnchor="middle" className="fill-amber-900 dark:fill-amber-200 font-mono text-[11px] font-bold">
                     U1C (D): −Rf·Cd·s/(1+Rd·Cd·s) · Kd={gains.kd.toFixed(2)}
                   </text>
                   <line x1={360} y1={186} x2={425} y2={186} stroke="#d97706" strokeWidth="1.6" />
 
                   {/* Summing Bus */}
-                  <line x1={425} y1={44} x2={425} y2={186} stroke="#0f172a" strokeWidth="2" />
-                  <line x1={425} y1={115} x2={470} y2={115} stroke="#0f172a" strokeWidth="2" />
+                  <line x1={425} y1={44} x2={425} y2={186} stroke="var(--theme-wire)" strokeWidth="2" />
+                  <line x1={425} y1={115} x2={470} y2={115} stroke="var(--theme-wire)" strokeWidth="2" />
 
                   {/* U1D Inverting Summer */}
                   <polygon
                     points="470,74 470,162 566,118"
-                    fill="#ffffff"
-                    stroke="#0f172a"
+                    fill="var(--theme-surface)"
+                    stroke="var(--theme-wire)"
                     strokeWidth="2.2"
                   />
-                  <text x={480} y={108} className="fill-slate-900 font-mono text-sm font-bold">
+                  <text x={480} y={108} className="fill-slate-900 dark:fill-slate-100 font-mono text-sm font-bold">
                     −
                   </text>
-                  <text x={480} y={144} className="fill-slate-900 font-mono text-sm font-bold">
+                  <text x={480} y={144} className="fill-slate-900 dark:fill-slate-100 font-mono text-sm font-bold">
                     +
                   </text>
-                  <text x={513} y={122} textAnchor="middle" className="fill-slate-700 font-mono text-[10px]">
+                  <text x={513} y={122} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 font-mono text-[10px]">
                     U1D Σ
                   </text>
                   <line x1={566} y1={118} x2={650} y2={118} stroke="#0284c7" strokeWidth="2.2" />
-                  <text x={658} y={122} className="fill-sky-800 font-mono text-xs font-bold">
+                  <text x={658} y={122} className="fill-sky-800 dark:fill-sky-300 font-mono text-xs font-bold">
                     +Vout(t)
                   </text>
                 </>
@@ -632,15 +632,15 @@ export const OpAmpPidSimSection: React.FC = () => {
           </div>
 
           {/* Recharts Circuit Transient Response */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   {testMode === 'closed_loop'
                     ? 'Closed-Loop Analog PID + Plant Transient Response'
                     : 'Open-Loop Op-Amp Step Response Vout(t) to 1.0 V Input'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {testMode === 'closed_loop'
                     ? `Blue: Plant y(t) · Amber: Op-Amp Output Vout(t) clipped at ±${vRail}V`
                     : `Amber: Op-Amp Vout(t) · Green: Integrator Stage · Supply Rails ±${vRail}V`}
@@ -654,21 +654,21 @@ export const OpAmpPidSimSection: React.FC = () => {
                   data={simData}
                   margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}s`}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}V`}
                     width={46}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
-                      borderColor: '#cbd5e1',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
+                      borderColor: 'var(--theme-border)',
                       borderRadius: '8px',
                       fontSize: '12px',
                     }}
@@ -682,7 +682,7 @@ export const OpAmpPidSimSection: React.FC = () => {
                   <ReferenceLine y={vRail} stroke="#dc2626" strokeDasharray="4 4" />
                   <ReferenceLine y={-vRail} stroke="#dc2626" strokeDasharray="4 4" />
                   {testMode === 'closed_loop' && (
-                    <ReferenceLine y={1.0} stroke="#64748b" strokeDasharray="4 4" />
+                    <ReferenceLine y={1.0} stroke="var(--theme-chart-axis)" strokeDasharray="4 4" />
                   )}
                   {testMode === 'closed_loop' && (
                     <Line

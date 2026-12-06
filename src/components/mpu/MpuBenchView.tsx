@@ -397,17 +397,17 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
 
   const activeMeta = BENCH_NAV.find((n) => n.id === activeSim) ?? BENCH_NAV[0];
   const accentBtn = is382
-    ? 'border-indigo-600 bg-indigo-50 text-indigo-950'
-    : 'border-amber-600 bg-amber-50 text-amber-950';
+    ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+    : 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100';
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             {is382 ? 'ECE 382 Z80 Workbench' : 'ECE 481 Microprocessor Interfacing Workbench'}
           </h1>
-          <p className="text-xs text-slate-600 mt-1">{activeMeta.description}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{activeMeta.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -438,8 +438,8 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
             onClick={() => setSnapshotsPanelOpen((o) => !o)}
             className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               snapshotsPanelOpen
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 text-white'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
             }`}
           >
             <History className="h-3.5 w-3.5" />
@@ -449,7 +449,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
           <button
             type="button"
             onClick={() => setSidebarOpen((o) => !o)}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
           >
             {sidebarOpen ? (
               <>
@@ -470,14 +470,14 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
       {snapshotsPanelOpen && (
         <section
           aria-label="Saved Bench Snapshots"
-          className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                 Persisted I/O Port &amp; Memory Map Snapshots (localStorage)
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Snapshots serialize your 8255 PPI ports, 8253 PIT timer registers, and address decoder memory maps to{' '}
                 <span className="font-mono">localStorage[{BENCH_SNAPSHOTS_STORAGE_KEY}]</span>.
               </p>
@@ -490,7 +490,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                 onChange={(e) => setSnapshotNameInput(e.target.value)}
                 placeholder="Optional snapshot label..."
                 aria-label="Snapshot label"
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none w-52"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none w-52"
               />
               <button
                 type="button"
@@ -503,13 +503,13 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
           </div>
 
           {restoredBanner && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+            <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
               {restoredBanner} — 8255/8253 registers and decoder memory maps restored.
             </div>
           )}
 
           {snapshots.length === 0 ? (
-            <p className="text-xs text-slate-500 py-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
               No saved snapshots yet. Click <strong>Snapshot</strong> above to persist your current 8255 I/O port settings and memory map layout to local storage.
             </p>
           ) : (
@@ -521,15 +521,15 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                 return (
                   <div
                     key={snap.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-2 text-xs"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 p-3 space-y-2 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-bold text-slate-950 truncate">{snap.name}</div>
-                        <div className="text-[11px] text-slate-600 font-mono tabular-nums mt-0.5">
+                        <div className="font-bold text-slate-950 dark:text-slate-50 truncate">{snap.name}</div>
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono tabular-nums mt-0.5">
                           {snap.course.toUpperCase()} · {ts} · PPI Base {snap.ioPorts.effectiveHex.basePortHex} (CWR {snap.ioPorts.effectiveHex.cwrHex}) · PA={snap.ioPorts.effectiveHex.paHex} PB={snap.ioPorts.effectiveHex.pbHex} PC={snap.ioPorts.effectiveHex.pcHex}
                         </div>
-                        <div className="text-[11px] text-slate-600 font-mono tabular-nums">
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono tabular-nums">
                           Map Mode: {snap.memoryMaps.ioMemoryMap.config.mode}
                           {snap.memoryMaps.ioMemoryMap.ppiBaseHex
                             ? ` · 8255=${snap.memoryMaps.ioMemoryMap.ppiBaseHex}`
@@ -546,7 +546,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRestoreSnapshot(snap)}
-                          className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-900 hover:bg-indigo-100 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-indigo-300 dark:border-indigo-700/70 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 font-semibold text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Restore</span>
@@ -557,7 +557,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                           onClick={() =>
                             setExpandedJsonId((cur) => (cur === snap.id ? null : snap.id))
                           }
-                          className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                          className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
                         >
                           {isExpanded ? 'Hide JSON' : 'View JSON'}
                         </button>
@@ -565,11 +565,11 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopySnapshotJson(snap)}
-                          className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
                         >
                           {isCopied ? (
                             <>
-                              <Check className="h-3 w-3 text-emerald-700" />
+                              <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
                               <span>Copied</span>
                             </>
                           ) : (
@@ -584,7 +584,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                           type="button"
                           onClick={() => handleDeleteSnapshot(snap.id)}
                           aria-label={`Delete snapshot ${snap.name}`}
-                          className="cursor-pointer rounded-lg border border-rose-200 bg-white p-1.5 text-rose-700 hover:bg-rose-50"
+                          className="cursor-pointer rounded-lg border border-rose-200 dark:border-rose-800/70 bg-white dark:bg-slate-900 p-1.5 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -592,7 +592,7 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                     </div>
 
                     {isExpanded && (
-                      <pre className="rounded-lg border border-slate-300 bg-slate-950 p-3 font-mono text-[11px] text-slate-100 overflow-x-auto max-h-[220px]">
+                      <pre className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-950 p-3 font-mono text-[11px] text-slate-100 overflow-x-auto max-h-[220px]">
                         {JSON.stringify(snap, null, 2)}
                       </pre>
                     )}
@@ -608,9 +608,9 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
         {sidebarOpen && (
           <aside
             aria-label="Microprocessor Bench Navigation"
-            className="w-full lg:w-64 shrink-0 rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"
+            className="w-full lg:w-64 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-1.5"
           >
-            <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Hardware Instruments
             </div>
             {BENCH_NAV.map((item) => {
@@ -623,10 +623,10 @@ export const MpuBenchView: React.FC<MpuBenchViewProps> = ({
                   className={`cursor-pointer w-full flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors ${
                     active
                       ? accentBtn
-                      : 'border-transparent text-slate-700 hover:bg-slate-50'
+                      : 'border-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                   }`}
                 >
-                  <span className="font-mono text-[10px] font-bold rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-700 shrink-0">
+                  <span className="font-mono text-[10px] font-bold rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-slate-700 dark:text-slate-300 shrink-0">
                     {item.shortCode}
                   </span>
                   <span className="text-xs font-semibold leading-snug">{item.label}</span>

@@ -363,7 +363,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         ? '#0284C7'
         : viewMode === 'z0'
         ? '#D97706'
-        : '#0F172A';
+        : 'var(--theme-text)';
 
     // 1. Sequence Reference Busbar (shown in Z1, Z2, Z0 views)
     const refLayer = root.append('g').attr('class', 'reference-layer');
@@ -374,7 +374,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         .attr('y1', REF_BUS_Y)
         .attr('x2', SVG_WIDTH - 36)
         .attr('y2', REF_BUS_Y)
-        .attr('stroke', '#334155')
+        .attr('stroke', 'var(--theme-wire)')
         .attr('stroke-width', 3);
 
       refLayer
@@ -383,7 +383,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         .attr('y', REF_BUS_Y + 20)
         .attr('font-size', 11)
         .attr('font-weight', 700)
-        .attr('fill', '#334155')
+        .attr('fill', 'var(--theme-wire)')
         .text(
           viewMode === 'z1'
             ? 'Positive-Sequence Reference Bus (Neutral / 0 V)'
@@ -469,7 +469,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .append('path')
           .attr('d', `M ${fromBus.x} ${fromBus.y} Q ${cx} ${cy} ${toBus.x} ${toBus.y}`)
           .attr('fill', 'none')
-          .attr('stroke', isSelected ? '#0284C7' : '#334155')
+          .attr('stroke', isSelected ? '#0284C7' : 'var(--theme-wire)')
           .attr('stroke-width', isSelected ? 3.2 : 2.2);
 
         // Wide transparent click target
@@ -490,17 +490,17 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('cx', -ux * 6)
             .attr('cy', -uy * 6)
             .attr('r', 11)
-            .attr('fill', '#FFFFFF')
-            .attr('stroke', isSelected ? '#0284C7' : '#0F172A')
+            .attr('fill', 'var(--theme-surface)')
+            .attr('stroke', isSelected ? '#0284C7' : 'var(--theme-text)')
             .attr('stroke-width', 2);
           txG
             .append('circle')
             .attr('cx', ux * 6)
             .attr('cy', uy * 6)
             .attr('r', 11)
-            .attr('fill', '#FFFFFF')
+            .attr('fill', 'var(--theme-surface)')
             .attr('fill-opacity', 0.85)
-            .attr('stroke', isSelected ? '#0284C7' : '#0F172A')
+            .attr('stroke', isSelected ? '#0284C7' : 'var(--theme-text)')
             .attr('stroke-width', 2);
 
           gBr
@@ -510,7 +510,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('text-anchor', 'middle')
             .attr('font-size', 10)
             .attr('font-weight', 700)
-            .attr('fill', isSelected ? '#0369A1' : '#0F172A')
+            .attr('fill', isSelected ? '#0369A1' : 'var(--theme-text)')
             .text(`${br.name} · ${WINDING_LABELS[br.winding]}`);
 
           gBr
@@ -520,7 +520,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('text-anchor', 'middle')
             .attr('font-size', 10)
             .attr('font-family', 'monospace')
-            .attr('fill', '#475569')
+            .attr('fill', 'var(--theme-muted)')
             .text(`X=${conv ? conv.z1Pu.im.toFixed(3) : br.xPu.toFixed(3)} pu`);
         } else {
           // Line label badge (clean hairline box)
@@ -531,8 +531,8 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('width', 88)
             .attr('height', 22)
             .attr('rx', 4)
-            .attr('fill', '#FFFFFF')
-            .attr('stroke', isSelected ? '#0284C7' : '#CBD5E1')
+            .attr('fill', 'var(--theme-surface)')
+            .attr('stroke', isSelected ? '#0284C7' : 'var(--theme-border)')
             .attr('stroke-width', isSelected ? 1.8 : 1);
 
           gBr
@@ -543,7 +543,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('font-size', 10)
             .attr('font-family', 'monospace')
             .attr('font-weight', 600)
-            .attr('fill', isSelected ? '#0369A1' : '#0F172A')
+            .attr('fill', isSelected ? '#0369A1' : 'var(--theme-text)')
             .text(conv ? `j${conv.z1Pu.im.toFixed(3)} pu` : br.name);
 
           gBr
@@ -553,7 +553,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('text-anchor', 'middle')
             .attr('font-size', 10)
             .attr('font-weight', 600)
-            .attr('fill', '#475569')
+            .attr('fill', 'var(--theme-muted)')
             .text(br.name);
         }
       } else {
@@ -568,7 +568,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               .append('path')
               .attr('d', `M ${fromBus.x} ${fromBus.y} Q ${cx} ${cy} ${toBus.x} ${toBus.y}`)
               .attr('fill', 'none')
-              .attr('stroke', '#CBD5E1')
+              .attr('stroke', 'var(--theme-border)')
               .attr('stroke-width', 1.6)
               .attr('stroke-dasharray', '5 5');
 
@@ -588,7 +588,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               .attr('width', 76)
               .attr('height', 22)
               .attr('rx', 4)
-              .attr('fill', '#FFFBEB')
+              .attr('fill', 'var(--theme-amber-bg)')
               .attr('stroke', isSelected ? '#0284C7' : '#F59E0B')
               .attr('stroke-width', isSelected ? 2 : 1.2);
             gBr
@@ -632,7 +632,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               .attr('width', 76)
               .attr('height', 28)
               .attr('rx', 4)
-              .attr('fill', '#FFFFFF')
+              .attr('fill', 'var(--theme-surface)')
               .attr('stroke', isSelected ? '#0284C7' : '#D97706')
               .attr('stroke-width', 1.6);
             gBr
@@ -652,7 +652,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               .attr('font-size', 9.5)
               .attr('font-family', 'monospace')
               .attr('font-weight', 700)
-              .attr('fill', '#0F172A')
+              .attr('fill', 'var(--theme-text)')
               .text(zText);
           }
         } else {
@@ -678,7 +678,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('width', 92)
             .attr('height', 28)
             .attr('rx', 4)
-            .attr('fill', '#FFFFFF')
+            .attr('fill', 'var(--theme-surface)')
             .attr('stroke', isSelected ? '#0284C7' : seqAccent)
             .attr('stroke-width', isSelected ? 2 : 1.5);
 
@@ -689,7 +689,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('text-anchor', 'middle')
             .attr('font-size', 9)
             .attr('font-weight', 700)
-            .attr('fill', '#475569')
+            .attr('fill', 'var(--theme-muted)')
             .text(br.name);
 
           gBr
@@ -745,7 +745,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .attr('y1', bus.y - 20)
           .attr('x2', gx)
           .attr('y2', gy + 17)
-          .attr('stroke', isSel ? '#0284C7' : '#334155')
+          .attr('stroke', isSel ? '#0284C7' : 'var(--theme-wire)')
           .attr('stroke-width', isSel ? 2.6 : 1.8);
 
         gNode
@@ -753,8 +753,8 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .attr('cx', gx)
           .attr('cy', gy)
           .attr('r', 17)
-          .attr('fill', '#FFFFFF')
-          .attr('stroke', isSel ? '#0284C7' : '#0F172A')
+          .attr('fill', 'var(--theme-surface)')
+          .attr('stroke', isSel ? '#0284C7' : 'var(--theme-text)')
           .attr('stroke-width', isSel ? 2.6 : 2);
 
         gNode
@@ -764,7 +764,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .attr('text-anchor', 'middle')
           .attr('font-size', 13)
           .attr('font-weight', 800)
-          .attr('fill', '#0F172A')
+          .attr('fill', 'var(--theme-text)')
           .text('G');
 
         gNode
@@ -774,7 +774,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .attr('text-anchor', 'middle')
           .attr('font-size', 10)
           .attr('font-weight', 700)
-          .attr('fill', isSel ? '#0369A1' : '#0F172A')
+          .attr('fill', isSel ? '#0369A1' : 'var(--theme-text)')
           .text(`${gen.name} (${gen.grounded ? 'Yg' : 'Y'})`);
 
         gNode
@@ -783,7 +783,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           .attr('y', gy + 4)
           .attr('font-size', 9.5)
           .attr('font-family', 'monospace')
-          .attr('fill', '#475569')
+          .attr('fill', 'var(--theme-muted)')
           .text(convG ? `j${convG.z1Pu.im.toFixed(3)}` : '');
       } else {
         // Sequence diagram: drop vertically from Bus to Reference Busbar
@@ -813,7 +813,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('y1', midY + 14)
             .attr('x2', sx)
             .attr('y2', REF_BUS_Y)
-            .attr('stroke', '#CBD5E1')
+            .attr('stroke', 'var(--theme-border)')
             .attr('stroke-width', 1.4)
             .attr('stroke-dasharray', '4 4');
 
@@ -824,7 +824,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('width', 84)
             .attr('height', 26)
             .attr('rx', 4)
-            .attr('fill', '#FFFBEB')
+            .attr('fill', 'var(--theme-amber-bg)')
             .attr('stroke', isSel ? '#0284C7' : '#F59E0B')
             .attr('stroke-width', isSel ? 2 : 1.2);
 
@@ -871,7 +871,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('width', 80)
             .attr('height', 28)
             .attr('rx', 4)
-            .attr('fill', '#FFFFFF')
+            .attr('fill', 'var(--theme-surface)')
             .attr('stroke', strokeCol)
             .attr('stroke-width', isSel ? 2 : 1.5);
 
@@ -882,7 +882,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             .attr('text-anchor', 'middle')
             .attr('font-size', 9)
             .attr('font-weight', 700)
-            .attr('fill', '#475569')
+            .attr('fill', 'var(--theme-muted)')
             .text(viewMode === 'z0' ? `${gen.name} Z₀+3Zn` : gen.name);
 
           gNode
@@ -904,7 +904,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               .attr('cx', sx)
               .attr('cy', emfY)
               .attr('r', 13)
-              .attr('fill', '#ECFDF5')
+              .attr('fill', 'var(--theme-emerald-bg)')
               .attr('stroke', '#047857')
               .attr('stroke-width', 1.6);
             gNode
@@ -982,7 +982,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         .attr('width', 9)
         .attr('height', 46)
         .attr('rx', 2.5)
-        .attr('fill', isFault ? '#B91C1C' : isSel ? '#0284C7' : '#0F172A');
+        .attr('fill', isFault ? '#B91C1C' : isSel ? '#0284C7' : 'var(--theme-text)');
 
       // Bus name label
       g.append('text')
@@ -991,7 +991,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         .attr('text-anchor', 'middle')
         .attr('font-size', 11)
         .attr('font-weight', 700)
-        .attr('fill', isFault ? '#B91C1C' : '#0F172A')
+        .attr('fill', isFault ? '#B91C1C' : 'var(--theme-text)')
         .text(d.name);
 
       // Voltage base tag
@@ -1001,7 +1001,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         .attr('text-anchor', 'middle')
         .attr('font-size', 10)
         .attr('font-family', 'monospace')
-        .attr('fill', '#475569')
+        .attr('fill', 'var(--theme-muted)')
         .text(`${d.vBaseKv} kV`);
 
       // Fault marker symbol
@@ -1121,25 +1121,25 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
   return (
     <div className="space-y-6">
       {/* Main Interactive D3 Sequence Builder */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         {/* Header & System Base / Template Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
               Interactive D3.js Per-Unit &amp; Sequence Network Builder
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Draw multi-bus grids, convert MVA/kV/Ω ratings onto system base, switch Z₁ / Z₂ / Z₀ views, and solve live nodal faults.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-              <span className="text-slate-600 font-medium whitespace-nowrap">Template</span>
+            <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5">
+              <span className="text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">Template</span>
               <select
                 value={templateId}
                 onChange={(e) => loadTemplate(e.target.value)}
-                className="bg-transparent font-semibold text-slate-900 focus:outline-none"
+                className="bg-transparent font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
               >
                 {SEQUENCE_NETWORK_TEMPLATES.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -1150,8 +1150,8 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               </select>
             </label>
 
-            <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-              <span className="text-slate-600 font-medium whitespace-nowrap">S_base (MVA)</span>
+            <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5">
+              <span className="text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">S_base (MVA)</span>
               <input
                 type="number"
                 min={1}
@@ -1163,14 +1163,14 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     sBaseMva: Math.max(1, Number(e.target.value) || 100),
                   }))
                 }
-                className="w-16 bg-white rounded border border-slate-200 px-1.5 py-0.5 font-mono tabular-nums text-slate-900"
+                className="w-16 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 font-mono tabular-nums text-slate-900 dark:text-slate-100"
               />
             </label>
 
             <button
               type="button"
               onClick={clearCanvas}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0"
             >
               Blank Grid
             </button>
@@ -1180,7 +1180,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         {/* Authoring Tools + Sequence View Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Authoring Tool Palette */}
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
             {(
               [
                 { id: 'select', label: 'Select / Move', icon: MousePointer },
@@ -1207,8 +1207,8 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     active
                       ? t.id === 'delete'
                         ? 'bg-red-700 text-white'
-                        : 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
+                        : 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -1223,11 +1223,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             <div
               role="group"
               aria-label="Sequence Component Network Filter"
-              className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
+              className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1"
             >
               {(
                 [
-                  { id: 'one_line', label: 'One-Line', tone: 'bg-slate-900 text-white' },
+                  { id: 'one_line', label: 'One-Line', tone: 'bg-slate-900 dark:bg-sky-600 text-white' },
                   { id: 'z1', label: 'Z₁ Positive', tone: 'bg-emerald-700 text-white' },
                   { id: 'z2', label: 'Z₂ Negative', tone: 'bg-sky-700 text-white' },
                   { id: 'z0', label: 'Z₀ Zero', tone: 'bg-amber-700 text-white' },
@@ -1239,7 +1239,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                   aria-pressed={viewMode === m.id}
                   onClick={() => setViewMode(m.id)}
                   className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    viewMode === m.id ? m.tone : 'text-slate-600 hover:text-slate-950'
+                    viewMode === m.id ? m.tone : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {m.label}
@@ -1248,12 +1248,12 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             </div>
 
             {viewMode !== 'one_line' && (
-              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={filterOpenInSequence}
                   onChange={(e) => setFilterOpenInSequence(e.target.checked)}
-                  className="rounded border-slate-300 accent-slate-900"
+                  className="rounded border-slate-300 dark:border-slate-700 accent-slate-900"
                 />
                 <span>Active {viewMode.toUpperCase()} connections only</span>
               </label>
@@ -1265,10 +1265,10 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Interactive D3 Canvas */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-2.5">
-            <div className="relative rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+            <div className="relative rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
               {/* Top-left Mode Context + Top-right Zoom Controls */}
-              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-white/95 text-xs">
-                <span className="font-medium text-slate-700 truncate">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 text-xs">
+                <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
                   {viewMode === 'one_line'
                     ? toolHint
                     : `Sequence Filter: ${
@@ -1284,7 +1284,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     type="button"
                     onClick={() => zoomStep(1.2)}
                     title="Zoom in"
-                    className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-700 hover:bg-slate-50"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
                   </button>
@@ -1292,7 +1292,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     type="button"
                     onClick={() => zoomStep(0.84)}
                     title="Zoom out"
-                    className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-700 hover:bg-slate-50"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
@@ -1300,7 +1300,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     type="button"
                     onClick={resetZoom}
                     title="Reset zoom and pan"
-                    className="cursor-pointer rounded border border-slate-200 bg-white p-1 text-slate-700 hover:bg-slate-50"
+                    className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
@@ -1324,7 +1324,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                     height="24"
                     patternUnits="userSpaceOnUse"
                   >
-                    <circle cx="1" cy="1" r="1" fill="#CBD5E1" />
+                    <circle cx="1" cy="1" r="1" fill="var(--theme-grid-dot)" />
                   </pattern>
                 </defs>
                 <rect width={SVG_WIDTH} height={SVG_HEIGHT} fill="url(#seq-grid-pattern)" />
@@ -1360,15 +1360,15 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               </svg>
 
               {graph.buses.length === 0 && (
-                <div className="px-4 py-3 text-xs text-slate-600 border-t border-slate-200 bg-white">
+                <div className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   Canvas is empty. Select Add Bus and click the grid to place Bus 1.
                 </div>
               )}
             </div>
 
             {solved.warnings.length > 0 && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
                 <div>{solved.warnings[0]}</div>
               </div>
             )}
@@ -1377,9 +1377,9 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
           {/* Right Inspector & Live Sequence / Fault Telemetry Deck */}
           <div className="lg:col-span-5 xl:col-span-4 space-y-4">
             {/* 1. Selected Element Editor */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Element Inspector
                 </h3>
                 {selected && (
@@ -1390,7 +1390,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       else if (selected.kind === 'generator') deleteGenerator(selected.id);
                       else deleteBranch(selected.id);
                     }}
-                    className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-red-700 hover:text-red-900"
+                    className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-red-700 dark:text-red-300 hover:text-red-900 dark:hover:text-red-200"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Remove</span>
@@ -1399,7 +1399,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               </div>
 
               {!selectedBus && !selectedGen && !selectedBranch && (
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Click any bus, generator, line, or transformer on the D3 diagram to inspect and edit its ratings and per-unit conversion.
                 </p>
               )}
@@ -1409,16 +1409,16 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                 <div className="space-y-3 text-xs">
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">Bus Name</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Bus Name</label>
                       <input
                         type="text"
                         value={selectedBus.name}
                         onChange={(e) => updateBus(selectedBus.id, { name: e.target.value })}
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                         Zone V_base (kV)
                       </label>
                       <input
@@ -1431,11 +1431,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             vBaseKv: Math.max(0.4, Number(e.target.value) || 0.4),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono tabular-nums text-xs"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono tabular-nums text-xs"
                       />
                     </div>
                   </div>
-                  <div className="flex items-center justify-between rounded border border-slate-200 bg-white px-3 py-2 font-mono tabular-nums text-[11px] text-slate-700">
+                  <div className="flex items-center justify-between rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300">
                     <span>
                       Z_base ={' '}
                       {((selectedBus.vBaseKv * selectedBus.vBaseKv) / graph.sBaseMva).toFixed(2)} Ω
@@ -1445,7 +1445,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       onClick={() =>
                         setGraph((prev) => ({ ...prev, faultBusId: selectedBus.id }))
                       }
-                      className="cursor-pointer font-sans font-semibold text-red-700 hover:underline"
+                      className="cursor-pointer font-sans font-semibold text-red-700 dark:text-red-300 hover:underline"
                     >
                       {graph.faultBusId === selectedBus.id ? 'Active Fault Bus' : 'Set as Fault Bus'}
                     </button>
@@ -1458,16 +1458,16 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                 <div className="space-y-3 text-xs">
                   <div className="grid grid-cols-3 gap-2">
                     <div className="col-span-1">
-                      <label className="block text-[11px] text-slate-600 mb-1">Name</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Name</label>
                       <input
                         type="text"
                         value={selectedGen.name}
                         onChange={(e) => updateGenerator(selectedGen.id, { name: e.target.value })}
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-semibold"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">S_rated (MVA)</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">S_rated (MVA)</label>
                       <input
                         type="number"
                         min={1}
@@ -1478,11 +1478,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             sRatedMva: Math.max(1, Number(e.target.value) || 1),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">V_rated (kV)</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">V_rated (kV)</label>
                       <input
                         type="number"
                         min={0.4}
@@ -1493,7 +1493,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             vRatedKv: Math.max(0.4, Number(e.target.value) || 0.4),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -1508,7 +1508,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       ] as const
                     ).map((f) => (
                       <div key={f.key}>
-                        <label className="block text-[11px] text-slate-600 mb-1">{f.label}</label>
+                        <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">{f.label}</label>
                         <input
                           type="number"
                           step={0.01}
@@ -1519,31 +1519,31 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                               [f.key]: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                         />
                       </div>
                     ))}
                   </div>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-200">
                     <input
                       type="checkbox"
                       checked={selectedGen.grounded}
                       onChange={(e) =>
                         updateGenerator(selectedGen.id, { grounded: e.target.checked })
                       }
-                      className="rounded border-slate-300 accent-amber-700"
+                      className="rounded border-slate-300 dark:border-slate-700 accent-amber-700"
                     />
                     <span>Neutral Grounded (includes X₀ + 3X_n in Z₀)</span>
                   </label>
 
                   {solved.convertedGenerators[selectedGen.id] && (
-                    <div className="rounded border border-slate-200 bg-white p-2.5 font-mono tabular-nums text-[11px] text-slate-700 space-y-1">
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
                       <div>
                         Base scale = ×
                         {solved.convertedGenerators[selectedGen.id].conversionScale.toFixed(3)}
                       </div>
-                      <div className="text-slate-950 font-semibold">
+                      <div className="text-slate-950 dark:text-slate-50 font-semibold">
                         Z₁=j{solved.convertedGenerators[selectedGen.id].z1Pu.im.toFixed(4)} · Z₂=j
                         {solved.convertedGenerators[selectedGen.id].z2Pu.im.toFixed(4)} · Z₀=
                         {selectedGen.grounded
@@ -1564,9 +1564,9 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       type="text"
                       value={selectedBranch.name}
                       onChange={(e) => updateBranch(selectedBranch.id, { name: e.target.value })}
-                      className="flex-1 rounded border border-slate-200 bg-white px-2.5 py-1 font-semibold"
+                      className="flex-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 font-semibold"
                     />
-                    <div className="flex rounded border border-slate-200 bg-white p-0.5 text-[11px]">
+                    <div className="flex rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 text-[11px]">
                       {(['pu', 'ohm'] as const).map((m) => (
                         <button
                           key={m}
@@ -1574,8 +1574,8 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                           onClick={() => updateBranch(selectedBranch.id, { inputMode: m })}
                           className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${
                             selectedBranch.inputMode === m
-                              ? 'bg-slate-900 text-white'
-                              : 'text-slate-600'
+                              ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                              : 'text-slate-600 dark:text-slate-400'
                           }`}
                         >
                           {m === 'pu' ? 'p.u.' : 'Ω'}
@@ -1587,7 +1587,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                   {selectedBranch.inputMode === 'pu' && (
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                           S_orig (MVA)
                         </label>
                         <input
@@ -1600,11 +1600,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                               sOrigMva: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                           V_orig (kV)
                         </label>
                         <input
@@ -1617,7 +1617,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                               vOrigKv: Math.max(0.4, Number(e.target.value) || 0.4),
                             })
                           }
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                         />
                       </div>
                     </div>
@@ -1633,7 +1633,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       ] as const
                     ).map((f) => (
                       <div key={f.key}>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                           {f.label} ({selectedBranch.inputMode})
                         </label>
                         <input
@@ -1646,21 +1646,21 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                               [f.key]: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                          className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                         />
                       </div>
                     ))}
                   </div>
 
                   {solved.convertedBranches[selectedBranch.id] && (
-                    <div className="rounded border border-slate-200 bg-white p-2.5 font-mono tabular-nums text-[11px] text-slate-700 space-y-0.5">
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300 space-y-0.5">
                       <div>
                         Z_base = {solved.convertedBranches[selectedBranch.id].zBaseOhm.toFixed(2)} Ω
                       </div>
-                      <div className="text-slate-950 font-semibold">
+                      <div className="text-slate-950 dark:text-slate-50 font-semibold">
                         Z₁=Z₂={cFmtRect(solved.convertedBranches[selectedBranch.id].z1Pu, 3)} pu
                       </div>
-                      <div className="text-amber-800 font-semibold">
+                      <div className="text-amber-800 dark:text-amber-300 font-semibold">
                         Z₀={cFmtRect(solved.convertedBranches[selectedBranch.id].z0Pu, 3)} pu
                       </div>
                     </div>
@@ -1672,16 +1672,16 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                 <div className="space-y-3 text-xs">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">Name</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Name</label>
                       <input
                         type="text"
                         value={selectedBranch.name}
                         onChange={(e) => updateBranch(selectedBranch.id, { name: e.target.value })}
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-semibold"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                         Winding Topology
                       </label>
                       <select
@@ -1691,7 +1691,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             winding: e.target.value as TxWindingConfig,
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-semibold"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-semibold"
                       >
                         {Object.entries(WINDING_LABELS).map(([k, lbl]) => (
                           <option key={k} value={k}>
@@ -1704,7 +1704,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">S_rated (MVA)</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">S_rated (MVA)</label>
                       <input
                         type="number"
                         min={1}
@@ -1715,11 +1715,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             sRatedMva: Math.max(1, Number(e.target.value) || 1),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">V_pri (kV)</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">V_pri (kV)</label>
                       <input
                         type="number"
                         min={0.4}
@@ -1730,11 +1730,11 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             vPrimaryKv: Math.max(0.4, Number(e.target.value) || 0.4),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">X_t (pu)</label>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">X_t (pu)</label>
                       <input
                         type="number"
                         min={0.005}
@@ -1745,18 +1745,18 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                             xPu: Math.max(0.005, Number(e.target.value) || 0.01),
                           })
                         }
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono tabular-nums"
+                        className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono tabular-nums"
                       />
                     </div>
                   </div>
 
                   {solved.convertedBranches[selectedBranch.id] && (
-                    <div className="rounded border border-slate-200 bg-white p-2.5 font-mono tabular-nums text-[11px] text-slate-700 space-y-0.5">
+                    <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 font-mono tabular-nums text-[11px] text-slate-700 dark:text-slate-300 space-y-0.5">
                       <div>
                         Base scale = ×
                         {solved.convertedBranches[selectedBranch.id].conversionScale.toFixed(3)}
                       </div>
-                      <div className="text-slate-950 font-semibold">
+                      <div className="text-slate-950 dark:text-slate-50 font-semibold">
                         Z₁=Z₂=j{solved.convertedBranches[selectedBranch.id].z1Pu.im.toFixed(4)} pu · Z₀ mode:{' '}
                         {solved.convertedBranches[selectedBranch.id].z0Mode.replace('_', ' ')}
                       </div>
@@ -1767,36 +1767,36 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             </div>
 
             {/* 2. Thévenin Equivalents at Fault Bus */}
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Thévenin Z at {solved.faultBus?.name ?? 'Bus'}
                 </h3>
-                <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                   V_base = {solved.faultBus?.vBaseKv ?? 0} kV
                 </span>
               </div>
 
               <div className="space-y-1.5 font-mono tabular-nums text-xs">
-                <div className="flex items-center justify-between rounded border border-emerald-200 bg-emerald-50/70 px-3 py-1.5">
-                  <span className="font-bold text-emerald-900">Z₁ (Pos)</span>
-                  <span className="text-emerald-950 font-semibold">
+                <div className="flex items-center justify-between rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 px-3 py-1.5">
+                  <span className="font-bold text-emerald-900 dark:text-emerald-200">Z₁ (Pos)</span>
+                  <span className="text-emerald-950 dark:text-emerald-100 font-semibold">
                     {solved.thevenin1.isOpenCircuit
                       ? '∞ (Open)'
                       : `${cFmtRect(solved.thevenin1.zEq, 4)} pu`}
                   </span>
                 </div>
-                <div className="flex items-center justify-between rounded border border-sky-200 bg-sky-50/70 px-3 py-1.5">
-                  <span className="font-bold text-sky-900">Z₂ (Neg)</span>
-                  <span className="text-sky-950 font-semibold">
+                <div className="flex items-center justify-between rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/35 px-3 py-1.5">
+                  <span className="font-bold text-sky-900 dark:text-sky-200">Z₂ (Neg)</span>
+                  <span className="text-sky-950 dark:text-sky-100 font-semibold">
                     {solved.thevenin2.isOpenCircuit
                       ? '∞ (Open)'
                       : `${cFmtRect(solved.thevenin2.zEq, 4)} pu`}
                   </span>
                 </div>
-                <div className="flex items-center justify-between rounded border border-amber-200 bg-amber-50/70 px-3 py-1.5">
-                  <span className="font-bold text-amber-900">Z₀ (Zero)</span>
-                  <span className="text-amber-950 font-semibold">
+                <div className="flex items-center justify-between rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 px-3 py-1.5">
+                  <span className="font-bold text-amber-900 dark:text-amber-200">Z₀ (Zero)</span>
+                  <span className="text-amber-950 dark:text-amber-100 font-semibold">
                     {solved.thevenin0.isOpenCircuit
                       ? '∞ (Isolated)'
                       : `${cFmtRect(solved.thevenin0.zEq, 4)} pu`}
@@ -1806,12 +1806,12 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             </div>
 
             {/* 3. Live Fault Solver Control & Current Readout */}
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Fault Simulation
                 </h3>
-                <div className="flex items-center gap-1 rounded border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
+                <div className="flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px]">
                   {(
                     [
                       { id: '3ph', label: '3ϕ' },
@@ -1829,7 +1829,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${
                         graph.faultType === f.id
                           ? 'bg-red-700 text-white'
-                          : 'text-slate-600 hover:text-slate-950'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       {f.label}
@@ -1839,7 +1839,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
               </div>
 
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-slate-600">Fault Impedance R_f (pu)</span>
+                <span className="text-slate-600 dark:text-slate-400">Fault Impedance R_f (pu)</span>
                 <input
                   type="number"
                   min={0}
@@ -1852,33 +1852,33 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                       rfPu: Math.max(0, Number(e.target.value) || 0),
                     }))
                   }
-                  className="w-20 rounded border border-slate-200 px-2 py-1 font-mono tabular-nums text-xs"
+                  className="w-20 rounded border border-slate-200 dark:border-slate-800 px-2 py-1 font-mono tabular-nums text-xs"
                 />
               </div>
 
               {solved.faultResult ? (
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                      <div className="font-sans text-[11px] text-slate-500">Fault MVA</div>
-                      <div className="text-sm font-bold text-slate-950">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                      <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">Fault MVA</div>
+                      <div className="text-sm font-bold text-slate-950 dark:text-slate-50">
                         {solved.faultResult.faultMva.toFixed(1)} MVA
                       </div>
                     </div>
-                    <div className="rounded-lg border border-red-200 bg-red-50/70 px-3 py-2">
-                      <div className="font-sans text-[11px] text-red-700">Max |I_fault|</div>
-                      <div className="text-sm font-bold text-red-900">
+                    <div className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/35 px-3 py-2">
+                      <div className="font-sans text-[11px] text-red-700 dark:text-red-300">Max |I_fault|</div>
+                      <div className="text-sm font-bold text-red-900 dark:text-red-200">
                         {solved.faultResult.faultCurrentKa.toFixed(3)} kA
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 font-mono tabular-nums text-[11px] space-y-1 text-slate-800">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-2.5 font-mono tabular-nums text-[11px] space-y-1 text-slate-800 dark:text-slate-200">
                     <div className="flex justify-between">
                       <span>I_base @ {solved.faultBus?.vBaseKv} kV</span>
                       <span>{solved.faultResult.iBaseKa.toFixed(3)} kA</span>
                     </div>
-                    <div className="flex justify-between border-t border-slate-200 pt-1">
+                    <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-1">
                       <span>I₀ / I₁ / I₂ (pu)</span>
                       <span>
                         {cMag(solved.faultResult.i0).toFixed(2)} /{' '}
@@ -1901,7 +1901,7 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
                   </div>
                 </div>
               ) : (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400">
                   No active Positive-sequence source reaches the selected Fault Bus.
                 </div>
               )}
@@ -1935,21 +1935,21 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
       />
 
       {/* Standalone Quick Per-Unit Base Converter Strip */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-950">
+            <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Quick Per-Unit Base Impedance Formula Check
             </h3>
-            <p className="text-xs text-slate-500 font-mono">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
               Z_new = Z_old · (S_new / S_old) · (V_old / V_new)²
             </p>
           </div>
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-right">
-            <div className="text-[10px] font-semibold uppercase text-emerald-800">
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-1.5 text-right">
+            <div className="text-[10px] font-semibold uppercase text-emerald-800 dark:text-emerald-300">
               Converted Z_new
             </div>
-            <div className="font-mono tabular-nums text-sm font-bold text-emerald-950">
+            <div className="font-mono tabular-nums text-sm font-bold text-emerald-950 dark:text-emerald-100">
               {qZNew.toFixed(4)} pu
             </div>
           </div>
@@ -1964,13 +1964,13 @@ export const SequenceNetworkD3Section: React.FC<SequenceNetworkD3SectionProps> =
             { label: 'V_new (kV)', val: qVNew, set: setQVNew, step: 0.5 },
           ].map((f) => (
             <div key={f.label}>
-              <label className="block text-[11px] text-slate-600 mb-1">{f.label}</label>
+              <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">{f.label}</label>
               <input
                 type="number"
                 step={f.step}
                 value={f.val}
                 onChange={(e) => f.set(Number(e.target.value))}
-                className="w-full rounded border border-slate-200 px-2.5 py-1.5 font-mono tabular-nums text-xs"
+                className="w-full rounded border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 font-mono tabular-nums text-xs"
               />
             </div>
           ))}

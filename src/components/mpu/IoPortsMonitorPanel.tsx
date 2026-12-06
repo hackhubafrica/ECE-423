@@ -227,32 +227,32 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
 
   const portAddress = (offset: number) => fmtHex2((state.basePort + offset) & 0xff);
   const activeBorder =
-    accentTheme === 'indigo' ? 'border-indigo-200' : 'border-amber-200';
+    accentTheme === 'indigo' ? 'border-indigo-200 dark:border-indigo-800/70' : 'border-amber-200 dark:border-amber-800/70';
 
   return (
     <section
       aria-label="I/O Ports Monitor"
-      className={`rounded-xl border ${activeBorder} bg-white overflow-hidden`}
+      className={`rounded-xl border ${activeBorder} bg-white dark:bg-slate-900 overflow-hidden`}
     >
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 border-b border-slate-200 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5">
-            <Cpu className="h-4 w-4 text-slate-800 shrink-0" />
-            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-950">
+            <Cpu className="h-4 w-4 text-slate-800 dark:text-slate-200 shrink-0" />
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-950 dark:text-slate-50">
               I/O Ports Monitor
             </h2>
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-600 dark:text-slate-400">
             8255A PPI ({portAddress(0)}–{portAddress(3)})
           </span>
-          <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-800 border border-slate-200 bg-white rounded px-2 py-0.5">
+          <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded px-2 py-0.5">
             CWR={fmtHex2(state.modeSetWord)}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600">
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
             <span>Base</span>
             <select
               value={state.basePort}
@@ -267,7 +267,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
                 }));
               }}
               aria-label="8255 PPI Base Port Address"
-              className="rounded border border-slate-200 bg-white px-2 py-1 font-mono text-[11px] font-semibold text-slate-900"
+              className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-[11px] font-semibold text-slate-900 dark:text-slate-100"
             >
               <option value={0x80}>80H–83H (ECE 481 Default)</option>
               <option value={0x60}>60H–63H (Partial Lab)</option>
@@ -283,7 +283,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
           <button
             type="button"
             onClick={() => onChange(INITIAL_PPI_8255_STATE)}
-            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset Ports</span>
@@ -292,7 +292,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
-            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="cursor-pointer inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 whitespace-nowrap"
           >
             {expanded ? (
               <>
@@ -311,7 +311,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
 
       {/* Compact Summary when collapsed */}
       {!expanded && (
-        <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono tabular-nums bg-white">
+        <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono tabular-nums bg-white dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-4">
             <span>
               <strong>PA</strong> ({paIsOut ? 'OUT' : 'IN'}): {fmtHex2(paVal)} (
@@ -325,7 +325,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
               <strong>PC</strong>: {fmtHex2(pcVal)} ({fmtBin8Grouped(pcVal)})
             </span>
           </div>
-          <span className="font-sans text-[11px] text-slate-600">{state.lastEvent}</span>
+          <span className="font-sans text-[11px] text-slate-600 dark:text-slate-400">{state.lastEvent}</span>
         </div>
       )}
 
@@ -335,7 +335,7 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
           {/* Quick Mode / Direction Preset Strip + Activity Note */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-slate-600 mr-0.5">8255 Mode:</span>
+              <span className="font-semibold text-slate-600 dark:text-slate-400 mr-0.5">8255 Mode:</span>
               {[
                 { label: '90H (PA In · PB/PC Out)', val: 0x90 },
                 { label: '80H (All Output)', val: 0x80 },
@@ -350,15 +350,15 @@ export const IoPortsMonitorPanel: React.FC<IoPortsMonitorPanelProps> = ({
                   }
                   className={`cursor-pointer rounded border px-2 py-0.5 font-semibold transition-colors whitespace-nowrap ${
                     state.modeSetWord === m.val
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      ? 'border-slate-900 dark:border-sky-500 bg-slate-900 dark:bg-sky-600 text-white'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {m.label}
                 </button>
               ))}
             </div>
-            <div className="font-mono text-[11px] text-slate-600 truncate max-w-full">
+            <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 truncate max-w-full">
               {state.lastEvent}
             </div>
           </div>
@@ -453,10 +453,10 @@ const PortCard: React.FC<PortCardProps> = ({
 
   const headerStyles =
     accent === 'emerald'
-      ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+      ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100'
       : accent === 'indigo'
-      ? 'border-indigo-200 bg-indigo-50/70 text-indigo-950'
-      : 'border-amber-200 bg-amber-50/70 text-amber-950';
+      ? 'border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/35 text-indigo-950 dark:text-indigo-100'
+      : 'border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100';
 
   const highBitStyles =
     accent === 'emerald'
@@ -466,7 +466,7 @@ const PortCard: React.FC<PortCardProps> = ({
       : 'border-amber-600 bg-amber-600 text-white';
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/40 overflow-hidden flex flex-col">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/35 overflow-hidden flex flex-col">
       <div className={`flex items-center justify-between gap-2 border-b px-3 py-2 ${headerStyles}`}>
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-xs font-bold truncate">{portName}</span>
@@ -481,12 +481,12 @@ const PortCard: React.FC<PortCardProps> = ({
         {/* Hex & Binary Live Readout + Direct Verify Input */}
         <div className="flex items-center justify-between gap-2">
           <div className="font-mono tabular-nums">
-            <div className="text-lg font-bold text-slate-950 leading-tight">{fmtHex2(value)}</div>
-            <div className="text-[11px] text-slate-600">{fmtBin8Grouped(value)}₂</div>
+            <div className="text-lg font-bold text-slate-950 dark:text-slate-50 leading-tight">{fmtHex2(value)}</div>
+            <div className="text-[11px] text-slate-600 dark:text-slate-400">{fmtBin8Grouped(value)}₂</div>
           </div>
 
           <label className="text-right">
-            <span className="block text-[9px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+            <span className="block text-[9px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-0.5">
               {isUniformOutput ? 'Verify Out' : 'Drive In'}
             </span>
             <input
@@ -504,7 +504,7 @@ const PortCard: React.FC<PortCardProps> = ({
                 if (parsed !== null) onApplyByte(parsed);
               }}
               aria-label={`${portName} hex input`}
-              className="w-16 rounded border border-slate-300 bg-white px-2 py-1 text-right font-mono tabular-nums text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className="w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-right font-mono tabular-nums text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </label>
         </div>
@@ -523,7 +523,7 @@ const PortCard: React.FC<PortCardProps> = ({
                 className={`cursor-pointer rounded border py-1 text-center transition-colors ${
                   bitHigh
                     ? highBitStyles
-                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 <div className="text-[8px] opacity-80">b{b}</div>
@@ -533,7 +533,7 @@ const PortCard: React.FC<PortCardProps> = ({
           })}
         </div>
 
-        <div className="text-[10px] text-slate-600 truncate">{subNote}</div>
+        <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">{subNote}</div>
       </div>
     </div>
   );

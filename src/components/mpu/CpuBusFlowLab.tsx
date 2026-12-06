@@ -134,13 +134,13 @@ export const CpuBusFlowLab: React.FC = () => {
   const isBusActive = (bus: 'addr' | 'data' | 'ctrl' | 'internal') => st.activeBuses.includes(bus);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
             ECE 382 CPU Internal Architecture, Bus Organization &amp; Word Flow Lab
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Step through instruction word flow (M1 Fetch → IR) versus data word flow (ALU / Memory / Stack) across Address, Data, and Control buses.
           </p>
         </div>
@@ -149,7 +149,7 @@ export const CpuBusFlowLab: React.FC = () => {
           <button
             type="button"
             onClick={() => setStageIdx(0)}
-            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
@@ -177,12 +177,12 @@ export const CpuBusFlowLab: React.FC = () => {
             }}
             className={`cursor-pointer rounded-lg border p-2.5 text-left transition-colors ${
               demoId === d.id
-                ? 'border-indigo-600 bg-indigo-50/70'
-                : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100'
+                ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/35'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <div className="font-mono text-xs font-bold text-indigo-900">{d.mnemonic}</div>
-            <div className="text-[11px] text-slate-600 mt-0.5">{d.addressingMode}</div>
+            <div className="font-mono text-xs font-bold text-indigo-900 dark:text-indigo-200">{d.mnemonic}</div>
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{d.addressingMode}</div>
           </button>
         ))}
       </div>
@@ -191,13 +191,13 @@ export const CpuBusFlowLab: React.FC = () => {
         <div className="lg:col-span-8">
           <svg
             viewBox="0 0 640 280"
-            className="w-full rounded-lg border border-slate-200 bg-slate-50/50"
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40"
             role="img"
             aria-label="Microprocessor internal CPU blocks and system buses"
           >
             {/* Internal CPU Boundary */}
-            <rect x="16" y="14" width="420" height="252" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-            <text x="28" y="34" fontSize="10.5" fontWeight="700" fill="#334155">
+            <rect x="16" y="14" width="420" height="252" rx="8" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.5" />
+            <text x="28" y="34" fontSize="10.5" fontWeight="700" fill="var(--theme-wire)">
               Z80 Microprocessor Core ({st.phase})
             </text>
 
@@ -207,7 +207,7 @@ export const CpuBusFlowLab: React.FC = () => {
               y1="145"
               x2="410"
               y2="145"
-              stroke={isBusActive('internal') ? '#4f46e5' : '#cbd5e1'}
+              stroke={isBusActive('internal') ? '#4f46e5' : 'var(--theme-border)'}
               strokeWidth={isBusActive('internal') ? 3.5 : 2}
             />
             <text x="220" y="138" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#4338ca">
@@ -232,8 +232,8 @@ export const CpuBusFlowLab: React.FC = () => {
                     width={blk.w}
                     height={blk.h}
                     rx={6}
-                    fill={active ? '#eef2ff' : '#f8fafc'}
-                    stroke={active ? '#4338ca' : '#64748b'}
+                    fill={active ? 'var(--theme-indigo-bg)' : 'var(--theme-surface-muted)'}
+                    stroke={active ? '#4338ca' : 'var(--theme-muted)'}
                     strokeWidth={active ? 2 : 1.2}
                   />
                   <text
@@ -242,7 +242,7 @@ export const CpuBusFlowLab: React.FC = () => {
                     textAnchor="middle"
                     fontSize="9.5"
                     fontWeight="700"
-                    fill="#0f172a"
+                    fill="var(--theme-text)"
                   >
                     {blk.title}
                   </text>
@@ -268,7 +268,7 @@ export const CpuBusFlowLab: React.FC = () => {
               y1="66"
               x2="515"
               y2="66"
-              stroke={isBusActive('addr') ? '#0284c7' : '#cbd5e1'}
+              stroke={isBusActive('addr') ? '#0284c7' : 'var(--theme-border)'}
               strokeWidth={isBusActive('addr') ? 3.5 : 2}
             />
             <text x="476" y="57" textAnchor="middle" fontSize="9" fontWeight="700" fill="#0369a1">
@@ -281,7 +281,7 @@ export const CpuBusFlowLab: React.FC = () => {
               y1="145"
               x2="515"
               y2="145"
-              stroke={isBusActive('data') ? '#059669' : '#cbd5e1'}
+              stroke={isBusActive('data') ? '#059669' : 'var(--theme-border)'}
               strokeWidth={isBusActive('data') ? 3.5 : 2}
             />
             <text x="476" y="136" textAnchor="middle" fontSize="9" fontWeight="700" fill="#047857">
@@ -294,7 +294,7 @@ export const CpuBusFlowLab: React.FC = () => {
               y1="215"
               x2="515"
               y2="215"
-              stroke={isBusActive('ctrl') ? '#b45309' : '#cbd5e1'}
+              stroke={isBusActive('ctrl') ? '#b45309' : 'var(--theme-border)'}
               strokeWidth={isBusActive('ctrl') ? 3.5 : 2}
             />
             <text x="476" y="206" textAnchor="middle" fontSize="9" fontWeight="700" fill="#b45309">
@@ -302,17 +302,17 @@ export const CpuBusFlowLab: React.FC = () => {
             </text>
 
             {/* Memory / I/O Block */}
-            <rect x="515" y="34" width="110" height="212" rx="8" fill="#ffffff" stroke="#0f172a" strokeWidth="1.5" />
-            <text x="570" y="56" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f172a">
+            <rect x="515" y="34" width="110" height="212" rx="8" fill="var(--theme-surface)" stroke="var(--theme-wire)" strokeWidth="1.5" />
+            <text x="570" y="56" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--theme-text)">
               Memory / I/O
             </text>
-            <text x="570" y="88" textAnchor="middle" fontSize="9" fill="#64748b">
+            <text x="570" y="88" textAnchor="middle" fontSize="9" fill="var(--theme-muted)">
               MAR Address
             </text>
             <text x="570" y="104" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="700" fill="#0369a1">
               {st.regs.mar}
             </text>
-            <text x="570" y="146" textAnchor="middle" fontSize="9" fill="#64748b">
+            <text x="570" y="146" textAnchor="middle" fontSize="9" fill="var(--theme-muted)">
               MDR Word
             </text>
             <text x="570" y="162" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="700" fill="#047857">
@@ -325,15 +325,15 @@ export const CpuBusFlowLab: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 space-y-3 text-xs">
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 space-y-2">
-            <div className="text-[11px] font-semibold text-indigo-800">{st.phase} STATE</div>
-            <div className="text-sm font-bold text-slate-950">{st.label}</div>
-            <p className="text-slate-700 leading-relaxed">{st.note}</p>
+          <div className="rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/35 p-4 space-y-2">
+            <div className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">{st.phase} STATE</div>
+            <div className="text-sm font-bold text-slate-950 dark:text-slate-50">{st.label}</div>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{st.note}</p>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 font-mono tabular-nums">
-            <div className="font-sans text-[11px] font-bold text-slate-900">Active Control Bus Strobes</div>
-            <div className="text-xs font-semibold text-amber-900">{st.controlSignals}</div>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 space-y-1.5 font-mono tabular-nums">
+            <div className="font-sans text-[11px] font-bold text-slate-900 dark:text-slate-100">Active Control Bus Strobes</div>
+            <div className="text-xs font-semibold text-amber-900 dark:text-amber-200">{st.controlSignals}</div>
           </div>
 
           <div className="flex gap-1.5">
@@ -345,7 +345,7 @@ export const CpuBusFlowLab: React.FC = () => {
                 className={`cursor-pointer flex-1 rounded border py-1.5 text-[11px] font-semibold ${
                   stageIdx === idx
                     ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                 }`}
               >
                 Step {idx + 1}

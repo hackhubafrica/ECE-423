@@ -121,12 +121,12 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Controls: 2nd-Order Spec & PID Comparison Controls */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-950">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">
               Second-Order Theoretical Target
             </h2>
-            <p className="font-mono text-xs text-sky-700 mt-0.5">
+            <p className="font-mono text-xs text-sky-700 dark:text-sky-300 mt-0.5">
               T(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)
             </p>
           </div>
@@ -146,7 +146,7 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
                   setZeta(p.z);
                   setWn(p.w);
                 }}
-                className="cursor-pointer rounded border border-slate-200 bg-slate-50 py-1.5 font-mono text-[11px] font-semibold text-slate-800 hover:border-sky-400"
+                className="cursor-pointer rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:border-sky-400"
               >
                 {p.label}
               </button>
@@ -156,10 +156,10 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
           {/* Natural Frequency wn */}
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between">
-              <label htmlFor="sa-wn" className="font-semibold text-slate-800">
+              <label htmlFor="sa-wn" className="font-semibold text-slate-800 dark:text-slate-200">
                 Natural Frequency (ωₙ)
               </label>
-              <span className="font-mono font-semibold text-sky-700 tabular-nums">
+              <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                 {wn.toFixed(2)} rad/s
               </span>
             </div>
@@ -178,10 +178,10 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
           {/* Damping Ratio zeta */}
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between">
-              <label htmlFor="sa-zeta" className="font-semibold text-slate-800">
+              <label htmlFor="sa-zeta" className="font-semibold text-slate-800 dark:text-slate-200">
                 Damping Ratio (ζ)
               </label>
-              <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+              <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 {zeta.toFixed(3)} ({proto.regime})
               </span>
             </div>
@@ -198,13 +198,13 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
           </div>
 
           {/* Live PID Overlay Gains */}
-          <div className="border-t border-slate-100 pt-4 space-y-3 text-xs">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-950">PID Overlay Gains</span>
+              <span className="font-bold text-slate-950 dark:text-slate-50">PID Overlay Gains</span>
               <button
                 type="button"
                 onClick={handleAutoTunePidToSpec}
-                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                className="cursor-pointer inline-flex items-center gap-1 rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Match Spec Poles</span>
@@ -214,8 +214,8 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
             <div className="space-y-2">
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-slate-700 font-semibold">Kp</span>
-                  <span className="font-mono font-semibold text-sky-700 tabular-nums">
+                  <span className="text-slate-700 dark:text-slate-300 font-semibold">Kp</span>
+                  <span className="font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
                     {kp.toFixed(2)}
                   </span>
                 </div>
@@ -234,8 +234,8 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
 
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-slate-700 font-semibold">Ki</span>
-                  <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                  <span className="text-slate-700 dark:text-slate-300 font-semibold">Ki</span>
+                  <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                     {ki.toFixed(2)}
                   </span>
                 </div>
@@ -254,8 +254,8 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
 
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-slate-700 font-semibold">Kd</span>
-                  <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                  <span className="text-slate-700 dark:text-slate-300 font-semibold">Kd</span>
+                  <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                     {kd.toFixed(2)}
                   </span>
                 </div>
@@ -274,7 +274,7 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
             </div>
 
             <div className="space-y-2 pt-1">
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showEnvelope}
@@ -283,7 +283,7 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
                 />
                 <span>Show 2nd-order exponential decay envelope</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showPidOverlay}
@@ -295,11 +295,11 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-slate-600 font-mono">Time Window:</span>
+              <span className="text-slate-600 dark:text-slate-400 font-mono">Time Window:</span>
               <select
                 value={tEnd}
                 onChange={(e) => setTEnd(parseInt(e.target.value, 10))}
-                className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-mono text-xs"
               >
                 <option value={5}>5 s</option>
                 <option value={8}>8 s</option>
@@ -312,13 +312,13 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
         {/* Right Column: Comparison Scorecard & Recharts Plot */}
         <div className="lg:col-span-8 space-y-5">
           {/* Theoretical vs PID Performance Scorecard */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Second-Order Theoretical Bounds vs. PID Controller
                 </h3>
-                <p className="font-mono text-[11px] text-slate-500">
+                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                   Poles s = {proto.poles[0].re.toFixed(2)} ± j{Math.abs(proto.poles[0].im).toFixed(2)} · τ ={' '}
                   {Number.isFinite(proto.timeConstantTau)
                     ? `${proto.timeConstantTau.toFixed(2)} s`
@@ -328,36 +328,36 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold">
                 {osPass && tsPass && trPass ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span className="text-emerald-700">PID Meets Theoretical Spec Bounds</span>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300">PID Meets Theoretical Spec Bounds</span>
                   </>
                 ) : (
                   <>
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
-                    <span className="text-amber-700">PID Exceeds Target Bound (Tune Kd or Kp)</span>
+                    <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <span className="text-amber-700 dark:text-amber-300">PID Exceeds Target Bound (Tune Kd or Kp)</span>
                   </>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Max Overshoot (%OS)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Max Overshoot (%OS)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                   Bound: {proto.overshootPct.toFixed(1)}%
                 </div>
                 <div
                   className={`mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                    osPass ? 'text-sky-700' : 'text-red-600'
+                    osPass ? 'text-sky-700 dark:text-sky-300' : 'text-red-600 dark:text-red-400'
                   }`}
                 >
                   PID: {pidSim.overshootPct.toFixed(1)}%
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Settling Time (±2%)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Settling Time (±2%)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                   4/ζωₙ:{' '}
                   {Number.isFinite(proto.settlingFormula4Tau)
                     ? `${proto.settlingFormula4Tau.toFixed(2)}s`
@@ -365,33 +365,33 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
                 </div>
                 <div
                   className={`mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                    tsPass ? 'text-sky-700' : 'text-red-600'
+                    tsPass ? 'text-sky-700 dark:text-sky-300' : 'text-red-600 dark:text-red-400'
                   }`}
                 >
                   PID: {pidSim.settlingTime.toFixed(2)}s
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Rise Time (10%→90%)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Rise Time (10%→90%)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                   Target: {proto.riseTime1090.toFixed(2)}s
                 </div>
                 <div
                   className={`mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                    trPass ? 'text-sky-700' : 'text-amber-700'
+                    trPass ? 'text-sky-700 dark:text-sky-300' : 'text-amber-700 dark:text-amber-300'
                   }`}
                 >
                   PID: {pidSim.riseTime.toFixed(2)}s
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Peak Time (tp = π/ωd)</div>
-                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Peak Time (tp = π/ωd)</div>
+                <div className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                   {proto.peakTime !== null ? `${proto.peakTime.toFixed(2)}s` : 'No Peak'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-slate-600 tabular-nums">
+                <div className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                   PID: {pidPeakTime !== null ? `${pidPeakTime.toFixed(2)}s` : 'No Peak'}
                 </div>
               </div>
@@ -399,13 +399,13 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
           </div>
 
           {/* Recharts Overlay Graph */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <div>
-                <h3 className="text-sm font-bold text-slate-950">
+                <h3 className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   Step Response &amp; Theoretical Performance Bounds Overlay
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Green: Prototype 2nd-order · Blue: Live PID loop · Dashed amber: Peak OS bound ({peakBoundY.toFixed(2)}) &amp; ±2% settling rails
                 </p>
               </div>
@@ -417,20 +417,20 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
                   data={chartData}
                   margin={{ top: 12, right: 20, left: 0, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickFormatter={(v) => `${v}s`}
                   />
                   <YAxis
                     domain={[0, 'auto']}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     width={44}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-chart-tooltip-bg)', color: 'var(--theme-text)',
                       borderColor: '#cbd5e1',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -444,7 +444,7 @@ export const StepAnalyzerSection: React.FC<StepAnalyzerSectionProps> = ({
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
 
                   {/* Settling ±2% Band & Overshoot Ceiling */}
-                  <ReferenceLine y={1.0} stroke="#64748b" strokeDasharray="4 4" />
+                  <ReferenceLine y={1.0} stroke="var(--theme-chart-axis)" strokeDasharray="4 4" />
                   <ReferenceLine y={1.02} stroke="#cbd5e1" strokeDasharray="2 3" />
                   <ReferenceLine y={0.98} stroke="#cbd5e1" strokeDasharray="2 3" />
                   {proto.overshootPct > 0.1 && (

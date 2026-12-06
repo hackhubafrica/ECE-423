@@ -160,11 +160,11 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
   if (phase === 'lobby') {
     return (
       <div className="space-y-6">
-        <div className="border-b border-slate-200 pb-4">
-          <h1 className="text-2xl font-bold text-slate-950">
+        <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             COE 363 Timed Assessment &amp; Module Drills
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Practice OOP fundamentals, vtable polymorphism, C++/Java/Object Pascal semantics, and
             Windows event-driven software engineering.
           </p>
@@ -199,11 +199,11 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
           ].map((card) => (
             <div
               key={card.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4"
             >
               <div>
-                <h2 className="text-base font-bold text-slate-950">{card.title}</h2>
-                <p className="text-xs text-slate-600 mt-1">{card.desc}</p>
+                <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">{card.title}</h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{card.desc}</p>
               </div>
               <button
                 type="button"
@@ -211,7 +211,7 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
                 className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold ${
                   card.primary
                     ? 'bg-cyan-600 text-white hover:bg-cyan-700'
-                    : 'border border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                    : 'border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 Launch Quiz
@@ -221,13 +221,13 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
         </div>
 
         {attempts.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <h2 className="text-sm font-bold text-slate-950">Recent Quiz Attempts</h2>
-            <div className="divide-y divide-slate-100 text-xs">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <h2 className="text-sm font-bold text-slate-950 dark:text-slate-50">Recent Quiz Attempts</h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {attempts.slice(0, 6).map((a) => (
                 <div key={a.id} className="py-2 flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">{a.mode.replace(/_/g, ' ')}</span>
-                  <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{a.mode.replace(/_/g, ' ')}</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     {a.score}/{a.total} ({Math.round((a.score / a.total) * 100)}%) ·{' '}
                     {formatClock(a.durationSeconds)}
                   </span>
@@ -246,19 +246,19 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
 
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
             Question {currentIdx + 1} of {questions.length} · {OOP_MODULE_META[q.module].shortLabel}
           </div>
           <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
-              <Clock className="h-4 w-4 text-cyan-600" />
+            <div className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              <Clock className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               <span>{formatClock(secondsLeft)}</span>
             </div>
             <button
               type="button"
               onClick={finishQuiz}
-              className="cursor-pointer rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              className="cursor-pointer rounded-lg bg-slate-900 dark:bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-sky-500"
             >
               Submit Assessment
             </button>
@@ -266,16 +266,16 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-950 leading-relaxed">{q.question}</h2>
+              <h2 className="text-base font-bold text-slate-950 dark:text-slate-50 leading-relaxed">{q.question}</h2>
               <button
                 type="button"
                 onClick={() => setFlagged((f) => ({ ...f, [q.id]: !f[q.id] }))}
                 className={`cursor-pointer rounded border p-1.5 ${
                   flagged[q.id]
-                    ? 'border-amber-400 bg-amber-50 text-amber-700'
-                    : 'border-slate-200 text-slate-400 hover:text-slate-700'
+                    ? 'border-amber-400 dark:border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                 }`}
                 aria-label="Flag question"
               >
@@ -293,8 +293,8 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
                     onClick={() => setAnswers((a) => ({ ...a, [q.id]: idx }))}
                     className={`cursor-pointer w-full rounded-lg border px-4 py-3 text-left text-xs font-medium transition-colors ${
                       selected
-                        ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-semibold'
-                        : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                        ? 'border-cyan-600 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-950 dark:text-cyan-100 font-semibold'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <span className="font-mono font-bold mr-2">
@@ -306,11 +306,11 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
               <button
                 type="button"
                 onClick={() => setShowHint((h) => !h)}
-                className="cursor-pointer text-xs font-semibold text-cyan-700 hover:underline"
+                className="cursor-pointer text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline"
               >
                 {showHint ? 'Hide Concept Hint' : 'Show Concept Hint'}
               </button>
@@ -323,7 +323,7 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
                     setCurrentIdx((i) => Math.max(0, i - 1));
                     setShowHint(false);
                   }}
-                  className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40"
+                  className="cursor-pointer rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -342,14 +342,14 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
             </div>
 
             {showHint && (
-              <div className="rounded-lg border border-cyan-200 bg-cyan-50/50 px-3.5 py-2 font-mono text-xs text-cyan-950">
+              <div className="rounded-lg border border-cyan-200 dark:border-cyan-800/70 bg-cyan-50/50 dark:bg-cyan-950/30 px-3.5 py-2 font-mono text-xs text-cyan-950 dark:text-cyan-100">
                 {q.formulaHint}
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-            <div className="text-xs font-bold text-slate-800">Question Navigator</div>
+          <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+            <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Question Navigator</div>
             <div className="grid grid-cols-5 gap-1.5">
               {questions.map((item, idx) => {
                 const answered = answers[item.id] !== undefined;
@@ -366,8 +366,8 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
                       isCur
                         ? 'border-cyan-600 bg-cyan-600 text-white'
                         : answered
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 bg-slate-50 text-slate-700'
+                          ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {idx + 1}
@@ -390,13 +390,13 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs text-slate-500">Assessment Complete</div>
-          <h1 className="text-2xl font-bold text-slate-950 font-mono tabular-nums">
+          <div className="text-xs text-slate-500 dark:text-slate-400">Assessment Complete</div>
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50 font-mono tabular-nums">
             Score: {score} / {questions.length} ({pct}%)
           </h1>
-          <div className="text-xs text-slate-600 mt-1">
+          <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Elapsed: {formatClock(latest?.durationSeconds ?? elapsedSeconds)}
           </div>
         </div>
@@ -415,9 +415,9 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
           {MODULE_ORDER.map((m) => {
             const stat = latest.moduleBreakdown[m];
             return (
-              <div key={m} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
-                <div className="font-semibold text-slate-600">{OOP_MODULE_META[m].shortLabel}</div>
-                <div className="font-mono text-base font-bold text-slate-950 mt-1 tabular-nums">
+              <div key={m} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs">
+                <div className="font-semibold text-slate-600 dark:text-slate-400">{OOP_MODULE_META[m].shortLabel}</div>
+                <div className="font-mono text-base font-bold text-slate-950 dark:text-slate-50 mt-1 tabular-nums">
                   {stat.correct}/{stat.total}
                 </div>
               </div>
@@ -431,28 +431,28 @@ export const OopQuizView: React.FC<OopQuizViewProps> = ({
           const picked = answers[q.id];
           const ok = picked === q.correctIndex;
           return (
-            <div key={q.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
+            <div key={q.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-xs">
               <div className="flex items-start gap-2">
                 {ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                  <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 )}
-                <div className="font-bold text-slate-950">
+                <div className="font-bold text-slate-950 dark:text-slate-50">
                   {idx + 1}. {q.question}
                 </div>
               </div>
-              <div className="text-slate-700">
+              <div className="text-slate-700 dark:text-slate-300">
                 Your answer:{' '}
                 <span className="font-semibold">
                   {picked !== undefined ? q.options[picked] : 'Unanswered'}
                 </span>{' '}
                 · Correct answer:{' '}
-                <span className="font-semibold text-emerald-700">
+                <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                   {q.options[q.correctIndex]}
                 </span>
               </div>
-              <p className="text-slate-600">{q.explanation}</p>
+              <p className="text-slate-600 dark:text-slate-400">{q.explanation}</p>
             </div>
           );
         })}

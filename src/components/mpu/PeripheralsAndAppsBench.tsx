@@ -104,18 +104,18 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
       : ((stepIdx % seq.length) * 90) % 360;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
             Z80 PIO Keypad→7-Seg, 8255 PPI, 8253 PIT, ADC/DAC &amp; Stepper Motor Bench
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Simulate Exam Q7 keypad display via Z80 PIO, build Intel 8255 control words, size 8253 timers, and step a 4-phase stepper motor.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 p-1">
           {[
             { id: 'keypad_pio', label: '1. Exam Q7 Keypad → 7-Seg' },
             { id: 'ppi_8255', label: '2. 8255 PPI Builder' },
@@ -130,8 +130,8 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
               }
               className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 subTab === t.id
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t.label}
@@ -146,7 +146,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
       {subTab === 'keypad_pio' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-4 space-y-3">
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
               Push-Button Keypad (Port A Input)
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -158,7 +158,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                   className={`cursor-pointer rounded-lg border py-2.5 font-mono text-sm font-bold transition-colors ${
                     pressedKey === k
                       ? 'border-amber-700 bg-amber-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {k}
@@ -168,32 +168,32 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
             <button
               type="button"
               onClick={() => setCommonCathode((v) => !v)}
-              className="cursor-pointer w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+              className="cursor-pointer w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               LED Polarity: {commonCathode ? 'Common Cathode (Active 1)' : 'Common Anode (Active 0)'}
             </button>
           </div>
 
-          <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
-            <div className="font-bold text-slate-950">Z80 PIO Signal &amp; Register Trace</div>
+          <div className="lg:col-span-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3 text-xs">
+            <div className="font-bold text-slate-950 dark:text-slate-50">Z80 PIO Signal &amp; Register Trace</div>
             <div className="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
-              <div className="rounded border border-slate-200 bg-white p-2.5">
-                <div className="font-sans text-[10px] font-semibold text-slate-500">Port A Input (84H)</div>
-                <div className="text-sm font-bold text-slate-950">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+                <div className="font-sans text-[10px] font-semibold text-slate-500 dark:text-slate-400">Port A Input (84H)</div>
+                <div className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   {keyNumeric.toString(16).toUpperCase().padStart(2, '0')}H
                 </div>
-                <div className="text-[11px] text-slate-500">{keyNumeric.toString(2).padStart(8, '0')}₂</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">{keyNumeric.toString(2).padStart(8, '0')}₂</div>
               </div>
-              <div className="rounded border border-emerald-200 bg-emerald-50/70 p-2.5">
-                <div className="font-sans text-[10px] font-semibold text-emerald-900">Port B Output (85H)</div>
-                <div className="text-sm font-bold text-emerald-950">
+              <div className="rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-2.5">
+                <div className="font-sans text-[10px] font-semibold text-emerald-900 dark:text-emerald-200">Port B Output (85H)</div>
+                <div className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
                   {portBHexByte.toString(16).toUpperCase().padStart(2, '0')}H
                 </div>
-                <div className="text-[11px] text-emerald-800">{portBHexByte.toString(2).padStart(8, '0')}₂</div>
+                <div className="text-[11px] text-emerald-800 dark:text-emerald-300">{portBHexByte.toString(2).padStart(8, '0')}₂</div>
               </div>
             </div>
 
-            <div className="rounded border border-slate-200 bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-700 space-y-1">
+            <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 font-mono text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 space-y-1">
               <div>; Init Z80 PIO Simple I/O (86H=Ctrl A, 87H=Ctrl B)</div>
               <div>LD A, 4FH &nbsp;; Port A Mode 1/Input (or CFH+FFH Mode 3)</div>
               <div>OUT (86H), A</div>
@@ -203,7 +203,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
             </div>
           </div>
 
-          <div className="lg:col-span-3 flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-950 p-5 space-y-2">
+          <div className="lg:col-span-3 flex flex-col items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-950 p-5 space-y-2">
             <svg viewBox="0 0 120 180" className="w-28 h-40" role="img" aria-label={`7-segment display showing ${pressedKey}`}>
               {[
                 { key: 'a', x: 30, y: 15, w: 60, h: 12 },
@@ -255,8 +255,8 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                   onClick={() => updateCw8255(p.val)}
                   className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-semibold ${
                     cw8255 === p.val
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-950'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   {p.label}
@@ -264,7 +264,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
               ))}
             </div>
 
-            <div className="font-mono text-sm font-bold text-indigo-900">
+            <div className="font-mono text-sm font-bold text-indigo-900 dark:text-indigo-200">
               Control Word = {cw8255.toString(16).toUpperCase().padStart(2, '0')}H (
               {cw8255.toString(2).padStart(8, '0')}₂)
             </div>
@@ -289,38 +289,38 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                   onClick={() => toggleCwBit(bit.b)}
                   className={`cursor-pointer rounded-lg border p-2.5 text-center transition-colors ${
                     on
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                      : 'border-slate-200 bg-slate-50 text-slate-700'
+                      ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  <div className="font-sans text-[10px] text-slate-500">{bit.lbl}</div>
+                  <div className="font-sans text-[10px] text-slate-500 dark:text-slate-400">{bit.lbl}</div>
                   <div className="text-base font-bold mt-0.5">{on ? '1' : '0'}</div>
                 </button>
               );
             })}
           </div>
 
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 space-y-2 text-xs">
-            <div className="font-bold text-emerald-950">{decoded8255.summary}</div>
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-4 space-y-2 text-xs">
+            <div className="font-bold text-emerald-950 dark:text-emerald-100">{decoded8255.summary}</div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 font-mono">
-              <div className="rounded bg-white border border-emerald-200 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-500 font-sans">Group A</div>
+              <div className="rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-2.5 py-1.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">Group A</div>
                 <div className="font-bold">{decoded8255.groupAMode}</div>
               </div>
-              <div className="rounded bg-white border border-emerald-200 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-500 font-sans">Port A (00)</div>
+              <div className="rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-2.5 py-1.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">Port A (00)</div>
                 <div className="font-bold">{decoded8255.portADir}</div>
               </div>
-              <div className="rounded bg-white border border-emerald-200 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-500 font-sans">Port B (01)</div>
+              <div className="rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-2.5 py-1.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">Port B (01)</div>
                 <div className="font-bold">{decoded8255.portBDir}</div>
               </div>
-              <div className="rounded bg-white border border-emerald-200 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-500 font-sans">PC Upper</div>
+              <div className="rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-2.5 py-1.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">PC Upper</div>
                 <div className="font-bold">{decoded8255.portCHiDir}</div>
               </div>
-              <div className="rounded bg-white border border-emerald-200 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-500 font-sans">PC Lower</div>
+              <div className="rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-2.5 py-1.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">PC Lower</div>
                 <div className="font-bold">{decoded8255.portCLoDir}</div>
               </div>
             </div>
@@ -333,36 +333,36 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
       {/* ================================================================= */}
       {subTab === 'pit_8253' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start text-xs">
-          <div className="lg:col-span-5 space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+          <div className="lg:col-span-5 space-y-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
             <label className="block">
-              <span className="block font-semibold text-slate-700 mb-1">
+              <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Input Clock f_clk (Hz)
               </span>
               <input
                 type="number"
                 value={pitClockHz}
                 onChange={(e) => setPitClockHz(Number(e.target.value) || 1)}
-                className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
               />
             </label>
             <label className="block">
-              <span className="block font-semibold text-slate-700 mb-1">
+              <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Target Output Frequency f_out (Hz)
               </span>
               <input
                 type="number"
                 value={pitDesiredHz}
                 onChange={(e) => setPitDesiredHz(Number(e.target.value) || 1)}
-                className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono"
+                className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono"
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">8253 Mode</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">8253 Mode</span>
                 <select
                   value={pitMode}
                   onChange={(e) => setPitMode(Number(e.target.value))}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
                 >
                   <option value={0}>Mode 0 (Int Terminal)</option>
                   <option value={2}>Mode 2 (Rate Gen)</option>
@@ -370,11 +370,11 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                 </select>
               </label>
               <label className="block">
-                <span className="block font-semibold text-slate-700 mb-1">Count Format</span>
+                <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Count Format</span>
                 <select
                   value={pitBcd ? 'bcd' : 'bin'}
                   onChange={(e) => setPitBcd(e.target.value === 'bcd')}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono"
                 >
                   <option value="bin">Binary (16-bit)</option>
                   <option value="bcd">BCD (Max 9999)</option>
@@ -385,27 +385,27 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
 
           <div className="lg:col-span-7 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono tabular-nums">
-              <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
-                <div className="font-sans text-[10px] font-semibold text-indigo-900">Divisor Count N</div>
-                <div className="text-base font-bold text-indigo-950">{pitCalc.clampedN}</div>
-                <div className="text-[11px] text-indigo-800">{pitCalc.hexN}</div>
+              <div className="rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/35 p-3">
+                <div className="font-sans text-[10px] font-semibold text-indigo-900 dark:text-indigo-200">Divisor Count N</div>
+                <div className="text-base font-bold text-indigo-950 dark:text-indigo-100">{pitCalc.clampedN}</div>
+                <div className="text-[11px] text-indigo-800 dark:text-indigo-300">{pitCalc.hexN}</div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="font-sans text-[10px] font-semibold text-slate-500">Load LSB First</div>
-                <div className="text-base font-bold text-slate-950">{pitCalc.lsbHex}</div>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <div className="font-sans text-[10px] font-semibold text-slate-500 dark:text-slate-400">Load LSB First</div>
+                <div className="text-base font-bold text-slate-950 dark:text-slate-50">{pitCalc.lsbHex}</div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="font-sans text-[10px] font-semibold text-slate-500">Load MSB Second</div>
-                <div className="text-base font-bold text-slate-950">{pitCalc.msbHex}</div>
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <div className="font-sans text-[10px] font-semibold text-slate-500 dark:text-slate-400">Load MSB Second</div>
+                <div className="text-base font-bold text-slate-950 dark:text-slate-50">{pitCalc.msbHex}</div>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
-                <div className="font-sans text-[10px] font-semibold text-emerald-900">Actual f_out</div>
-                <div className="text-base font-bold text-emerald-950">{pitCalc.actualHz.toFixed(1)} Hz</div>
-                <div className="text-[11px] text-emerald-800">T = {pitCalc.periodMs.toFixed(2)} ms</div>
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-3">
+                <div className="font-sans text-[10px] font-semibold text-emerald-900 dark:text-emerald-200">Actual f_out</div>
+                <div className="text-base font-bold text-emerald-950 dark:text-emerald-100">{pitCalc.actualHz.toFixed(1)} Hz</div>
+                <div className="text-[11px] text-emerald-800 dark:text-emerald-300">T = {pitCalc.periodMs.toFixed(2)} ms</div>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 font-mono text-[11px] text-slate-700 space-y-1">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-3 font-mono text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
               <div>
                 ; Counter 0 Control Word (LSB then MSB, Mode {pitMode}, {pitBcd ? 'BCD' : 'Binary'})
               </div>
@@ -426,15 +426,15 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
       {subTab === 'adc_stepper' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start text-xs">
           {/* ADC/DAC Panel */}
-          <div className="lg:col-span-6 rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-            <div className="font-bold text-sm text-slate-950">ADC &amp; DAC Conversion Analyzer</div>
+          <div className="lg:col-span-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/45 p-4 space-y-3">
+            <div className="font-bold text-sm text-slate-950 dark:text-slate-50">ADC &amp; DAC Conversion Analyzer</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <label className="block">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">Bits (n)</span>
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Bits (n)</span>
                 <select
                   value={adcBits}
                   onChange={(e) => setAdcBits(Number(e.target.value))}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                 >
                   {[4, 6, 8, 10, 12].map((b) => (
                     <option key={b} value={b}>{b}-bit</option>
@@ -442,64 +442,64 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                 </select>
               </label>
               <label className="block">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">V_ref (V)</span>
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">V_ref (V)</span>
                 <input
                   type="number"
                   step="0.01"
                   value={vRef}
                   onChange={(e) => setVRef(Number(e.target.value) || 5)}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                 />
               </label>
               <label className="block">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">ADC V_in (V)</span>
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">ADC V_in (V)</span>
                 <input
                   type="number"
                   step="0.05"
                   value={vIn}
                   onChange={(e) => setVIn(Number(e.target.value) || 0)}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                 />
               </label>
               <label className="block">
-                <span className="block text-[10px] font-semibold text-slate-600 mb-1">DAC Code</span>
+                <span className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">DAC Code</span>
                 <input
                   type="number"
                   value={dacCode}
                   onChange={(e) => setDacCode(Number(e.target.value) || 0)}
-                  className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono"
+                  className="w-full rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 font-mono"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
-              <div className="rounded border border-slate-200 bg-white p-2.5">
-                <div className="font-sans text-[10px] text-slate-500">1 LSB Step (ΔV = V_ref/2ⁿ)</div>
-                <div className="text-sm font-bold text-slate-950">{adcCalc.lsbStepMv.toFixed(2)} mV</div>
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+                <div className="font-sans text-[10px] text-slate-500 dark:text-slate-400">1 LSB Step (ΔV = V_ref/2ⁿ)</div>
+                <div className="text-sm font-bold text-slate-950 dark:text-slate-50">{adcCalc.lsbStepMv.toFixed(2)} mV</div>
               </div>
-              <div className="rounded border border-indigo-200 bg-indigo-50/70 p-2.5">
-                <div className="font-sans text-[10px] text-indigo-900">ADC Output Code</div>
-                <div className="text-sm font-bold text-indigo-950">
+              <div className="rounded border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/35 p-2.5">
+                <div className="font-sans text-[10px] text-indigo-900 dark:text-indigo-200">ADC Output Code</div>
+                <div className="text-sm font-bold text-indigo-950 dark:text-indigo-100">
                   {adcCalc.adcCode} ({adcCalc.adcHex})
                 </div>
               </div>
-              <div className="rounded border border-slate-200 bg-white p-2.5">
-                <div className="font-sans text-[10px] text-slate-500">Quantized V / Error</div>
-                <div className="text-sm font-bold text-slate-950">
+              <div className="rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+                <div className="font-sans text-[10px] text-slate-500 dark:text-slate-400">Quantized V / Error</div>
+                <div className="text-sm font-bold text-slate-950 dark:text-slate-50">
                   {adcCalc.quantizedV.toFixed(3)} V ({adcCalc.quantErrorMv.toFixed(1)} mV)
                 </div>
               </div>
-              <div className="rounded border border-emerald-200 bg-emerald-50/70 p-2.5">
-                <div className="font-sans text-[10px] text-emerald-900">DAC Output Voltage</div>
-                <div className="text-sm font-bold text-emerald-950">{adcCalc.dacOutV.toFixed(3)} V</div>
+              <div className="rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 p-2.5">
+                <div className="font-sans text-[10px] text-emerald-900 dark:text-emerald-200">DAC Output Voltage</div>
+                <div className="text-sm font-bold text-emerald-950 dark:text-emerald-100">{adcCalc.dacOutV.toFixed(3)} V</div>
               </div>
             </div>
           </div>
 
           {/* 4-Phase Stepper Motor Bench */}
-          <div className="lg:col-span-6 rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+          <div className="lg:col-span-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-bold text-sm text-slate-950">4-Phase Stepper Motor Controller</div>
+              <div className="font-bold text-sm text-slate-950 dark:text-slate-50">4-Phase Stepper Motor Controller</div>
               <div className="flex gap-1">
                 {(['wave', 'full', 'half'] as const).map((m) => (
                   <button
@@ -511,8 +511,8 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                     }}
                     className={`cursor-pointer rounded border px-2 py-1 text-[11px] font-semibold capitalize ${
                       stepMode === m
-                        ? 'border-amber-600 bg-amber-50 text-amber-950'
-                        : 'border-slate-200 bg-white text-slate-700'
+                        ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {m}
@@ -523,7 +523,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
 
             <div className="flex flex-wrap items-center gap-5">
               <svg viewBox="0 0 180 180" className="w-36 h-36 shrink-0" role="img" aria-label="4-phase stepper rotor">
-                <circle cx="90" cy="90" r="66" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+                <circle cx="90" cy="90" r="66" fill="var(--theme-surface-muted)" stroke="var(--theme-border)" strokeWidth="1.5" />
                 {[
                   { name: 'A', bit: 0, x: 90, y: 20 },
                   { name: 'B', bit: 1, x: 160, y: 90 },
@@ -537,8 +537,8 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                         cx={coil.x}
                         cy={coil.y}
                         r={13}
-                        fill={on ? '#f59e0b' : '#ffffff'}
-                        stroke={on ? '#b45309' : '#64748b'}
+                        fill={on ? '#f59e0b' : 'var(--theme-surface)'}
+                        stroke={on ? '#b45309' : 'var(--theme-muted)'}
                         strokeWidth={1.6}
                       />
                       <text
@@ -548,7 +548,7 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                         fontSize="10"
                         fontWeight="700"
                         fontFamily="monospace"
-                        fill={on ? '#ffffff' : '#334155'}
+                        fill={on ? '#ffffff' : 'var(--theme-wire)'}
                       >
                         {coil.name}
                       </text>
@@ -557,23 +557,23 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                 })}
                 {/* Rotor Arrow */}
                 <g transform={`translate(90,90) rotate(${stepAngleDeg})`}>
-                  <line x1="0" y1="16" x2="0" y2="-40" stroke="#0f172a" strokeWidth="3.5" strokeLinecap="round" />
+                  <line x1="0" y1="16" x2="0" y2="-40" stroke="var(--theme-wire)" strokeWidth="3.5" strokeLinecap="round" />
                   <polygon points="0,-46 -6,-34 6,-34" fill="#dc2626" />
-                  <circle cx="0" cy="0" r="7" fill="#0f172a" />
+                  <circle cx="0" cy="0" r="7" fill="var(--theme-text)" />
                 </g>
               </svg>
 
               <div className="flex-1 space-y-2.5 font-mono tabular-nums">
                 <div>
-                  <span className="font-sans text-slate-600">Out Port Byte: </span>
-                  <strong className="text-sm text-slate-950">
+                  <span className="font-sans text-slate-600 dark:text-slate-400">Out Port Byte: </span>
+                  <strong className="text-sm text-slate-950 dark:text-slate-50">
                     0{currentCoilBits.toString(16).toUpperCase()}H ({currentCoilBits.toString(2).padStart(4, '0')}₂)
                   </strong>
                 </div>
                 <div>
-                  <span className="font-sans text-slate-600">Rotor Angle: </span>
-                  <strong className="text-sm text-indigo-900">{stepAngleDeg}°</strong>
-                  <span className="font-sans text-slate-500 ml-1">(Step #{stepIdx})</span>
+                  <span className="font-sans text-slate-600 dark:text-slate-400">Rotor Angle: </span>
+                  <strong className="text-sm text-indigo-900 dark:text-indigo-200">{stepAngleDeg}°</strong>
+                  <span className="font-sans text-slate-500 dark:text-slate-400 ml-1">(Step #{stepIdx})</span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1 font-sans">
                   <button
@@ -587,14 +587,14 @@ export const PeripheralsAndAppsBench: React.FC<PeripheralsAndAppsBenchProps> = (
                   <button
                     type="button"
                     onClick={() => setStepIdx((i) => (i - 1 + seq.length * 100) % seq.length)}
-                    className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    className="cursor-pointer rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
                     Step CCW
                   </button>
                   <button
                     type="button"
                     onClick={() => setStepIdx(0)}
-                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Zero</span>

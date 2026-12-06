@@ -197,20 +197,20 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
   return (
     <aside
       aria-label="Control Bench Simulator Navigation"
-      className={`hidden lg:flex lg:flex-col shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 bg-white overflow-hidden transition-[width] duration-200 ease-out max-h-[calc(100vh-6rem)] ${
+      className={`hidden lg:flex lg:flex-col shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden transition-[width] duration-200 ease-out max-h-[calc(100vh-6rem)] ${
         collapsed ? 'lg:w-[68px]' : 'lg:w-[252px]'
       }`}
     >
       {/* Top Bar: Title + Collapse Toggle */}
       <div
-        className={`flex items-center border-b border-slate-200 bg-slate-50/70 px-3 py-2.5 shrink-0 ${
+        className={`flex items-center border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2.5 shrink-0 ${
           collapsed ? 'justify-center' : 'justify-between gap-2'
         }`}
       >
         {!collapsed && (
           <div className="min-w-0">
-            <span className="text-xs font-bold text-slate-900">Simulators</span>
-            <span className="ml-1.5 font-mono text-[11px] text-slate-500 tabular-nums">
+            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Simulators</span>
+            <span className="ml-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
               ({items.length})
             </span>
           </div>
@@ -220,7 +220,7 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand simulator sidebar' : 'Collapse simulator sidebar'}
           title={collapsed ? 'Expand simulator sidebar' : 'Collapse simulator sidebar'}
-          className="cursor-pointer rounded-md p-1.5 text-slate-600 hover:bg-slate-200/70 hover:text-slate-950 transition-colors focus-visible:outline-2 focus-visible:outline-sky-600"
+          className="cursor-pointer rounded-md p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-sky-600"
         >
           {collapsed ? (
             <PanelLeftOpen className="h-4 w-4" />
@@ -232,9 +232,9 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
 
       {/* Quick-Jump Filter Box (Expanded Mode) */}
       {!collapsed && (
-        <div className="border-b border-slate-100 px-3 py-2.5 shrink-0">
+        <div className="border-b border-slate-100 dark:border-slate-800 px-3 py-2.5 shrink-0">
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               value={filterQuery}
@@ -242,7 +242,7 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
               placeholder="Jump to simulator..."
               aria-label="Filter Control Bench simulators"
               title="Type a simulator name, topic, or short code to filter"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 py-1.5 pl-8 pr-7 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
             />
             {filterQuery && (
               <button
@@ -250,7 +250,7 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
                 onClick={() => onFilterChange('')}
                 aria-label="Clear simulator filter"
                 title="Clear filter"
-                className="cursor-pointer absolute right-2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                className="cursor-pointer absolute right-2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -267,11 +267,11 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
       >
         {groupedItems.length === 0 ? (
           <div className="px-2 py-6 text-center space-y-2">
-            <p className="text-xs text-slate-500">No matching simulators.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">No matching simulators.</p>
             <button
               type="button"
               onClick={() => onFilterChange('')}
-              className="cursor-pointer text-xs font-semibold text-sky-700 hover:underline"
+              className="cursor-pointer text-xs font-semibold text-sky-700 dark:text-sky-300 hover:underline"
             >
               Clear filter
             </button>
@@ -280,10 +280,10 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
           groupedItems.map((group, groupIdx) => (
             <div
               key={group.category}
-              className={groupIdx > 0 ? 'border-t border-slate-100 pt-2.5' : ''}
+              className={groupIdx > 0 ? 'border-t border-slate-100 dark:border-slate-800 pt-2.5' : ''}
             >
               {!collapsed && (
-                <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400">
+                <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 dark:text-slate-500">
                   {group.category}
                 </div>
               )}
@@ -308,8 +308,8 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
                           : 'px-2.5 py-1.5 text-left text-xs truncate'
                       } ${
                         isActive
-                          ? 'bg-sky-50 text-sky-900 font-semibold ring-1 ring-inset ring-sky-200'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950 font-medium'
+                          ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 font-semibold ring-1 ring-inset ring-sky-200'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-950 dark:hover:text-white font-medium'
                       }`}
                     >
                       {collapsed ? item.shortCode : item.label}
@@ -327,12 +327,12 @@ export const ControlBenchSidebar: React.FC<ControlBenchSidebarProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="border-t border-slate-200 bg-slate-50/70 px-3 py-2.5 text-[11px] leading-snug text-slate-600 shrink-0"
+          className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400 shrink-0"
         >
-          <div className="font-semibold text-slate-900 truncate">
+          <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
             {previewItem.label}
           </div>
-          <p className="mt-0.5 line-clamp-2 text-slate-500">
+          <p className="mt-0.5 line-clamp-2 text-slate-500 dark:text-slate-400">
             {previewItem.description}
           </p>
         </div>

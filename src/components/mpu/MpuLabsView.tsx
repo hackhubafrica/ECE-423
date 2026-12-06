@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { MpuCourseCode, MpuLabType } from '../../types/microprocessor';
+import { SearchHighlightTarget } from '../../types/knowledgeGraph';
 import { CpuBusFlowLab } from './CpuBusFlowLab';
 import { Decoder74LS138Lab } from './Decoder74LS138Lab';
 import { ESP32PeripheralLab } from './ESP32PeripheralLab';
@@ -18,6 +19,7 @@ interface MpuLabsViewProps {
   activeLab: MpuLabType;
   onSelectLab: (lab: MpuLabType) => void;
   onOpenTheory: (subTab?: 'principles' | 'isa' | 'timeline' | 'essays') => void;
+  highlightTarget?: SearchHighlightTarget | null;
 }
 
 const LAB_CATALOG: Record<
@@ -125,21 +127,45 @@ export const MpuLabsView: React.FC<MpuLabsViewProps> = ({
   activeLab,
   onSelectLab,
   onOpenTheory,
+  highlightTarget,
 }) => {
   const is382 = course === 'ece382';
   const catalog = LAB_CATALOG[course];
+  const [highlightedLabId, setHighlightedLabId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (highlightTarget && highlightTarget.course === course) {
+      setHighlightedLabId(highlightTarget.targetId);
+      const scrollTimer = window.setTimeout(() => {
+        document
+          .getElementById(`mpu-lab-card-${course}-${highlightTarget.targetId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedLabId((cur) => (cur === highlightTarget.targetId ? null : cur));
+      }, 4500);
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
+  }, [highlightTarget, course]);
+
   const activeBorder = is382
-    ? 'border-indigo-600 bg-indigo-50/70'
-    : 'border-amber-600 bg-amber-50/70';
+    ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/35'
+    : 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/35';
+  const highlightRing = is382
+    ? 'ring-2 ring-indigo-500 dark:ring-indigo-400'
+    : 'ring-2 ring-amber-500 dark:ring-amber-400';
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-950">
+          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">
             {is382 ? 'ECE 382 Interactive Microprocessor Labs' : 'ECE 481 Interactive Interfacing Labs'}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             {is382
               ? 'Visualize CPU bus transfers, step live Z80 machine code, inspect T-state timing, and decode EPROM/SRAM banks.'
               : 'Verify 74LS138 port maps (84H–87H), test IM 0 RST 30H hardware vectors, simulate NAND key debouncers, and control 8255/8253/Stepper devices.'}
@@ -149,7 +175,7 @@ export const MpuLabsView: React.FC<MpuLabsViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenTheory('essays')}
-          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 shrink-0"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 shrink-0"
         >
           <BookOpen className="h-3.5 w-3.5" />
           <span>Past Paper Theory</span>
@@ -160,23 +186,32 @@ export const MpuLabsView: React.FC<MpuLabsViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {catalog.map((item) => {
           const active = activeLab === item.id;
+          const isHighlighted = highlightedLabId === item.id;
           return (
             <button
               key={item.id}
+              id={`mpu-lab-card-${course}-${item.id}`}
               type="button"
               onClick={() => onSelectLab(item.id)}
-              className={`cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
-                active ? activeBorder : 'border-slate-200 bg-white hover:bg-slate-50'
-              }`}
+              className={`cursor-pointer rounded-xl border p-3.5 text-left transition-all ${
+                active ? activeBorder : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+              } ${isHighlighted ? `${highlightRing} ring-offset-1 dark:ring-offset-slate-950` : ''}`}
             >
-              <div className="text-xs font-bold text-slate-950">{item.title}</div>
-              <div className="text-[11px] text-slate-600 mt-0.5">{item.subtitle}</div>
+              <div className="text-xs font-bold text-slate-950 dark:text-slate-50">{item.title}</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{item.subtitle}</div>
             </button>
           );
         })}
       </div>
 
       {/* Active Lab Canvas */}
+      <div
+        className={`rounded-2xl transition-all ${
+          highlightedLabId === activeLab
+            ? `${highlightRing} ring-offset-2 dark:ring-offset-slate-950 p-1 -m-1`
+            : ''
+        }`}
+      >
       {activeLab === MpuLabType.CPU_BUS_FLOW && <CpuBusFlowLab />}
       {activeLab === MpuLabType.Z80_STEPPER && (
         <Z80StepperBench
@@ -209,6 +244,7 @@ export const MpuLabsView: React.FC<MpuLabsViewProps> = ({
       {activeLab === MpuLabType.INTEL_X86_ISA && <IntelX86IsaLab />}
       {activeLab === MpuLabType.INTEL_ARCHITECTURE && <IntelArchitectureLab />}
       {activeLab === MpuLabType.PIPELINING_HAZARDS && <PipeliningHazardsLab />}
+      </div>
     </div>
   );
 };
