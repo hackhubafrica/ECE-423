@@ -11,6 +11,7 @@ export enum WorkspaceTab {
   BENCH = 'bench',
   SOLVER = 'solver',
   QUIZ = 'quiz',
+  NOTES = 'notes',
 }
 
 export enum LabType {

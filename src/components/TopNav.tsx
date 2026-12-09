@@ -115,7 +115,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   onToggleTheme,
   onOpenSearch,
 }) => {
-  const navItems =
+  const baseNavItems =
     course === 'tec103'
       ? NAV_ITEMS_103
       : course === 'tec101'
@@ -135,6 +135,10 @@ export const TopNav: React.FC<TopNavProps> = ({
       : course === 'ece433'
       ? NAV_ITEMS_433
       : NAV_ITEMS_423;
+  const navItems: { id: WorkspaceTab; label: string }[] = [
+    ...baseNavItems,
+    { id: WorkspaceTab.NOTES, label: 'Notes' },
+  ];
   const wordmark =
     course === 'tec103'
       ? 'TEC 103 Lab'
@@ -177,7 +181,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         {/* Zone 2: Single-line navigation links */}
         <nav
           aria-label="Primary workspace navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-[var(--text-muted)]"
+          className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium text-[var(--text-muted)]"
         >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;

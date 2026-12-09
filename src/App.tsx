@@ -151,6 +151,13 @@ import { KnowledgeGraphModal } from './components/knowledge/KnowledgeGraphModal'
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { GlobalSearchItem } from './data/globalSearchData';
 import { SearchHighlightTarget, TopicJumpTarget } from './types/knowledgeGraph';
+import { NotesView } from './components/notes/NotesView';
+import { StudyNote } from './types/notes';
+import {
+  loadStudyNotes,
+  mergeIncomingNotes,
+  saveStudyNotes,
+} from './utils/notesStorage';
 
 const STORAGE_KEY_423 = 'ece423_study_progress_v1';
 const STORAGE_KEY_433 = 'ece433_control_progress_v1';
@@ -599,6 +606,7 @@ export default function App() {
   const [solverHighlightTarget, setSolverHighlightTarget] = useState<SearchHighlightTarget | null>(
     null
   );
+  const [studyNotes, setStudyNotes] = useState<StudyNote[]>(loadStudyNotes);
 
   // Reinforcement confetti + toast
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurstEvent | null>(null);
@@ -723,6 +731,36 @@ export default function App() {
       // Ignore storage quota issues cleanly
     }
   }, [math2Progress]);
+
+  useEffect(() => {
+    saveStudyNotes(studyNotes);
+  }, [studyNotes]);
+
+  const handleSaveStudyNote = (note: StudyNote) => {
+    setStudyNotes((prev) => {
+      const exists = prev.some((n) => n.id === note.id);
+      if (exists) {
+        return prev.map((n) => (n.id === note.id ? note : n));
+      }
+      return [note, ...prev];
+    });
+    triggerReinforcement(
+      'subtle',
+      `${COURSE_CATALOG_MAP[note.course].code} note saved · ${note.title}`
+    );
+  };
+
+  const handleDeleteStudyNote = (noteId: string) => {
+    setStudyNotes((prev) => prev.filter((n) => n.id !== noteId));
+  };
+
+  const handleImportStudyNotes = (incoming: StudyNote[], sourceLabel: string) => {
+    setStudyNotes((prev) => mergeIncomingNotes(prev, incoming));
+    triggerReinforcement(
+      'subtle',
+      `Synced ${incoming.length} Markdown note(s) from ${sourceLabel}`
+    );
+  };
 
   // =========================================================================
   // ECE 423 Handlers
@@ -2501,7 +2539,17 @@ export default function App() {
         </section>
 
         {/* Active Course Views */}
-        {activeCourse === 'tec103' ? (
+        {activeTab === WorkspaceTab.NOTES ? (
+          <NotesView
+            activeCourse={activeCourse}
+            notes={studyNotes}
+            onSaveNote={handleSaveStudyNote}
+            onImportNotes={handleImportStudyNotes}
+            onDeleteNote={handleDeleteStudyNote}
+            onInspectTopic={handleInspectTopic}
+            onJumpToTopic={handleJumpToCourseTopic}
+          />
+        ) : activeCourse === 'tec103' ? (
           <>
             {activeTab === WorkspaceTab.SPRINT && (
               <Math2StudySprintView
